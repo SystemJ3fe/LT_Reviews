@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isometric Outcome Banner</title>
+<style>
+/* Option I v0.4: 3D overview first; "Findings - All" = one dot per finding, across = family, down = review area, colour = severity; product + API-group filters; filtered-out findings are removed (OP-H10..H12). Corrections SC-1..SC-5 in OPEN-POINTS_hero-01.md */
+:root{--bg:#0B111E;--card:#131C2E;--border:#1E293B;--ink:#F8FAFC;--ink2:#94A3B8;--sky:#38BDF8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 16px 40px}
+.mock{font-size:12px;color:var(--ink2);margin-bottom:12px}
+.mock b{color:var(--ink)}
+.shell{border:1px solid var(--border);border-radius:14px;padding:20px}
+.k{font:600 12px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin:0 0 8px}
+h1{font-size:clamp(22px,3vw,36px);line-height:1.12;margin:0 0 6px;letter-spacing:-.015em}
+.sub{color:var(--ink2);margin:0 0 14px;max-width:92ch;min-height:2.9em}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}
+.groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media (max-width:980px){.groups{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.groups button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--border);background:var(--card);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.groups button b{font:600 13px/1.25 system-ui;color:var(--ink)}
+.groups button small{font-size:11px;line-height:1.3;color:var(--ink2)}
+.groups button .n{font:600 18px/1.1 system-ui;color:var(--ink);font-variant-numeric:tabular-nums}
+.groups button .n.z{font:500 11.5px/1.6 system-ui;color:#64748b;font-style:italic}
+.groups button[aria-pressed=true]{background:rgba(14,165,233,.16);border-color:#38BDF8}
+.groups button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{border:1px solid var(--border);background:var(--card);color:var(--ink2);font:500 12px system-ui;padding:5px 10px;border-radius:7px;cursor:pointer}
+.pills button span{margin-left:6px;padding:1px 6px;border-radius:4px;background:#1e293b;font-size:10.5px}
+.pills button[aria-pressed=true]{background:rgba(14,165,233,.2);border-color:#38BDF8;color:#fff}
+.seg{display:inline-flex;flex-wrap:wrap;gap:3px;border:1px solid var(--border);border-radius:8px;padding:3px;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink2);font:500 12px system-ui;padding:5px 10px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#F8FAFC;color:#0B111E}
+.l{font-size:11.5px;color:var(--ink2);margin-right:6px}
+select{background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:8px;font:500 12px system-ui;padding:6px 8px}
+select:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.btn{border:1px solid var(--border);background:var(--card);color:var(--ink);font:500 12px system-ui;padding:6px 11px;border-radius:7px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+[hidden]{display:none!important}
+.dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.dots i{width:14px;height:4px;border-radius:2px;background:var(--border);display:block}
+.dots i.on{background:#F8FAFC}
+.banner{position:relative;border-radius:12px;border:1px solid var(--border);background:rgba(15,23,42,.8);overflow:hidden}
+svg{display:block;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none}
+svg.drag{cursor:grabbing}
+svg.sc{cursor:default}
+.sph,.dot{cursor:pointer}
+.sph text{pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;padding:8px 14px;border-top:1px solid rgba(30,41,59,.8);background:rgba(11,17,30,.85);font-size:12px}
+.legend .t{color:#64748b}
+.legend button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#cbd5e1;padding:2px 6px;border-radius:5px}
+.legend button.hi{background:rgba(248,250,252,.12);color:#fff;font-weight:600}
+.legend button.off{opacity:.4;text-decoration:line-through}
+.legend button:focus-visible{outline:2px solid var(--sky)}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.legend i.o{outline:1.5px solid #94A3B8;outline-offset:-1.5px}
+.cards{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media (max-width:860px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px;font-weight:600}
+.card .t{font-weight:600;font-size:14.5px}
+.card .m{color:var(--ink2);font-size:12.5px;margin-top:3px}
+.sevrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sevrow span{font-size:12px;border:1px solid var(--border);border-radius:6px;padding:3px 8px;color:#cbd5e1}
+.sevrow span b{color:#fff}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:8px 0 10px}
+.bar span{display:block;height:100%}
+.mix div{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px solid var(--border)}
+.mix i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+/* hover tip (transient) and pinned pop-up (closable) share one look */
+.info{width:290px;padding:12px 14px;border-radius:10px;background:rgba(19,28,46,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #334155;box-shadow:0 12px 32px rgba(0,0,0,.5);font-size:12px}
+#tip{position:fixed;z-index:20;pointer-events:none;opacity:0;transition:opacity .12s}
+#pop{position:absolute;z-index:15;padding-right:34px}
+#pop .x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font:600 15px/1 system-ui;cursor:pointer}
+#pop .x:hover{background:#1e293b;color:#fff}
+.info .a{display:flex;align-items:center;gap:8px;font-weight:600;color:#fff}
+.info .a i{width:10px;height:10px;border-radius:50%;flex:none}
+.info .f{color:var(--ink2);margin:2px 0 8px}
+.info .r{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--border)}
+.info .r span:first-child{color:var(--ink2)}
+.info .r span:last-child{color:#fff;font-weight:600;text-align:right}
+.info .ttl{color:#e2e8f0;margin:4px 0 8px;line-height:1.4}
+.info .hint{color:#64748b;margin-top:6px;font-size:11px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;margin-bottom:16px}
+th,td{border-bottom:1px solid var(--border);padding:7px 8px;text-align:center}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:600}
+caption{text-align:left;color:#94A3B8;padding-bottom:6px;font-size:12px}
+.tablewrap{padding:14px;overflow-x:auto}
+.pend{margin-top:14px;font-size:12.5px;color:var(--ink2);border-left:3px solid #f99a70;padding:8px 12px;background:rgba(249,154,112,.06);border-radius:0 8px 8px 0}
+.pend b{color:var(--ink)}
+.notes{margin-top:10px;font-size:12px;color:var(--ink2)}
+.notes li{margin:2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mock"><b>Chart lab · Hero 01 · Option I v0.4: isometric outcome banner + Findings - All</b> · Mock-up v0.4 (01.12.2026) · Base: v0.3 + Jeff's decisions OP-H10 to OP-H12 · Data: overview-data_v0.1_271126.json (179 counted findings), file-manifest.csv (template inventory) · DERIVED</div>
+  <div class="shell">
+    <p class="k" id="kick">Liquid template audit · overall outcome</p>
+    <h1 id="h" aria-live="polite"></h1>
+    <p class="sub" id="sub"></p>
+
+    <div class="groups" id="groups" role="group" aria-label="API group"></div>
+    <div class="row">
+      <span><button class="btn" id="play" type="button">▶ Play story</button><span class="dots" id="dots" aria-hidden="true"></span></span>
+      <span class="l">Fix status</span><div class="pills" id="pills" role="group" aria-label="Filter by fix status"></div>
+    </div>
+    <div class="row">
+      <span><span class="l">View</span><span class="seg" id="view" role="group" aria-label="View"></span></span>
+      <span id="depthW"><span class="l">Depth rows</span><span class="seg" id="depth" role="group" aria-label="Depth axis"></span></span>
+      <span id="modeW"><span class="l">Labels</span><span class="seg" id="mode" role="group" aria-label="Label mode"></span></span>
+      <span id="grpW"><span class="l">API group</span><select id="grpSel" aria-label="API group"></select></span>
+      <span id="prodW"><span class="l">Product</span><span class="seg" id="prod" role="group" aria-label="Product"></span></span>
+      <button class="btn" id="reset" type="button">Reset view</button>
+    </div>
+
+    <div class="banner" id="banner">
+      <svg id="svg" viewBox="0 0 1240 565" role="img" aria-label="Findings by area and family of problem"></svg>
+      <div class="info" id="pop" role="dialog" aria-label="Details" hidden></div>
+      <div class="tablewrap" id="tablewrap" hidden></div>
+      <div class="legend" id="legend"></div>
+      <div class="legend" id="areas"></div>
+    </div>
+    <div class="cards">
+      <div class="card" id="sel"></div>
+      <div class="card"><h3>Status mix</h3><div class="m" id="mixT"></div><div class="bar" id="mixBar"></div><div class="mix" id="mix"></div></div>
+    </div>
+  </div>
+  <div class="pend" id="pend"></div>
+  <ul class="notes" id="notes"></ul>
+</div>
+<div class="info" id="tip" role="tooltip"></div>
+<script>
+const F = [{"id": "DC-BX-23", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "CC", "title": "When there are no non-email documents the attachment array holds one object with an empty self (the empty CSV string splits to one item).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F1"}, {"id": "DC-BX-24", "sev": "Medium", "action": "Fix recommended", "area": "W2a", "product": "CC", "title": "Only classification is validated.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-BX-25", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "Subject reference uses top-level BusinessObjectId while L39-40 read the metadata label businessObjectId (documentpolicy fills it from DocumentRef) an…", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-BX-32", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "direction is 'A'; the DT workbook says 'E' or 'C'.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-33", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "The DT workbook maps subject to IN_AOMS_EmailSubject; the template builds its own from InsuredName, the reference and a suffix.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-44", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "deliveryMethod is 'I'; the FnD table says 'E' for all document types; documentpolicy sends 'E'.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-26", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "Template reads createdFrom while the Instanda samples carry CreatedFrom (the email-event payload is not in the project); works only because this engi…", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-BX-27", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "No reinstatement branch (documentpolicy routes reinstatementconfirmation); renewal salecomplete without an autorenew label also falls through.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-BX-28", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "P-BREAK dismissed as a defect (break works).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F1"}, {"id": "DC-BX-29", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "to, cc and bcc wrap the metadata value as one array element; a list such as a;b would become one address.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F1"}, {"id": "DC-BX-30", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "Hardcoded type, source '16', brand '1', owner '15', line of business '2', fileName.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-BX-31", "sev": "Low", "action": "Fix recommended", "area": "W2a", "product": "CC", "title": "Trailing whitespace on 25 lines and blank-with-space lines inside the JSON.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-BX-34", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "14 metadata labels sent; the DT workbook defines 5.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-46", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "documentLink classId is ...core.document.Document; the D&C thread's hardcode list says ...core.document.DocumentLink.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-35", "sev": "High", "action": "Fix drafted", "area": "W2a", "product": "CC", "title": "hh (12-hour) in date: yyyy-MM-ddThh:mm:ssZ.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-36", "sev": "Medium", "action": "Fix recommended", "area": "W2a", "product": "CC", "title": "No validation: a missing OpaqueDataXMLBase64 gives \"data\": \"\", a missing DocumentName gives documentName '-', a missing CorrelationId gives ''.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-BX-40", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "No CreateDocumentRequest contract in the project.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-37", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "ProductName | downcase is never used in a comparison but lowercases the emitted metadata value ('complete computer').", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-BX-38", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "Any SaleStage other than 'quote' falls through to PolicyNumber.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-BX-39", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "mimeType is '2' only for names containing confirmation or notification; confirmedclaimsexperience and importantpolicyupdate get '1' like schedules.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-BX-41", "sev": "Low", "action": "Fix recommended", "area": "W2a", "product": "CC", "title": "A 12-branch and a 20-branch chain key on the same 20 names, and the 8 confirmation codes repeat in the email template.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-BX-42", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "EmailRequired is 'True' for every document type; documentChannel is '1'.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-BX-43", "sev": "Low", "action": "Fix recommended", "area": "W2a", "product": "CC", "title": "Dead assign DocumentRef = '' (always overwritten); mixed indentation.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-BX-45", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "documentType codes vs the 25-code tab: CRIMPUP (importantpolicyupdate) and CRREINE (renewaldetailsnotification) are not in the tab; adjustment codes…", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-47", "sev": "High", "action": "Fix drafted", "area": "W2a", "product": "CC", "title": "hh in EventTimeStamp (L15) and AgreementCancellationDate (L56).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-48", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "CC", "title": "AgreementCancellationDate emitted as a date-time; the XSD says xs:date (mandatory) and the mapped sample is date-only.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-50", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "ACOM IDs default to numeric 0; PolicyWording, PolicyOverview and SubsidiaryCompany are not in the XSD.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-BX-52", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "TotalReturnPremium reads IN_AOMS_TotalReturnPremium; the mapped sample says the refund maps to CancellationRefund, which the BX confirmation uses.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-BX-53", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "Output root is Response with Status and Header; the XSD root is DocumentModel with DocumentMetaData.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-49", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "PostTown reads IN_AOMS_PostTown, which is absent from the dictionary and the samples.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-BX-54", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "CC", "title": "EffectiveDate and AgreementCancellationDate emitted as date-times (yyyy-MM-ddT00:00:00); the XSD says xs:date, both mandatory.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-55", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "TotalReturnPremium reads CancellationRefund (matches the mapped sample).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-BX-56", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "CC", "title": "Both date slots read IN_AOMS_PolicyEffectiveDate; the mapped sample shows two different dates.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-BX-57", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "CC", "title": "Bare .size on docsandcomms.ClaimsHistory, which can be absent.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F1"}, {"id": "DC-BX-58", "sev": "Medium", "action": "Fix recommended", "area": "W2a", "product": "CC", "title": "No defaults inside the claims loop; a claim missing fields gives empty mandatory DateOfLoss and amounts (xs:double).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-BX-59", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "Header says DateOfLoss is now dd-MM-yyyy but there is no date filter: the loop passes upstream's format through.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-60", "sev": "Medium", "action": "Fix recommended", "area": "W2a", "product": "CC", "title": "Dates built by splitting text: missing inputs give '--' in mandatory EffectiveFromDate/ToDate.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-61", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "A blank (empty-string) trade passes the 'n/a' and null test and emits an NA activity at 0%.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-BX-62", "sev": "Low", "action": "Fix drafted", "area": "W2a", "product": "CC", "title": "PolicyNumber defaults to 0 (all other templates use NA).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-BX-65", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "Literal Z after the local 'now' assumes a UTC server clock.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-66", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "CC", "title": "EffectiveDate emitted as a date-time; every email-body XSD declares xs:date and the mapped samples are date-only.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-67", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "TotalFirstPremium is not in either NB XSD (PremiumDetails offers PremiumIncludingIPT, PremiumExcludingIPT, AnnualPremium, TotalAnnualPremium).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-BX-68", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "CC", "title": "Broker FirstName is filled from SalespersonName (a full name in the sample).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-BX-69", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "CC", "title": "OrganisationName has no default; a missing insured name gives an empty mandatory element (XSD minOccurs 1).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-18", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "InsuredName unescaped in the subject.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F1"}, {"id": "DC-LB-19", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "Empty attachment self when no non-email documents.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F1"}, {"id": "DC-LB-20", "sev": "Medium", "action": "Fix recommended", "area": "W2a", "product": "D&O", "title": "Only classification validated.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-21", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "D&O", "title": "Same reference and from bindings as BX.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-22", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "D&O", "title": "source '16', brand '1', owner '15', line of business '2' and the classification IDs (160, 190, 52, 162, 226, 56, 198, 164) are identical to BX.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-24", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "D&O", "title": "direction 'A', the locally built subject and the 9 undefined metadata labels.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-LB-23", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "D&O", "title": "D3: renewal branches exist but no LB renewal transform was supplied; no reinstatement branch.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-25", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "D&O", "title": "Eight subjectSuffix strings read 'Complete Directors And Officers ...'.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-26", "sev": "Low", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "FileName assigned and never used.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-LB-27", "sev": "Low", "action": "Fix recommended", "area": "W2a", "product": "D&O", "title": "isEmailSent/EmailRequired casing and trailing whitespace.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-LB-28", "sev": "High", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "No terminal else on the documentType chain.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-30", "sev": "High", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "hh in the time field. Twin of DC-BX-35.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-LB-29", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "InsuredName unescaped in metadata.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F1"}, {"id": "DC-LB-31", "sev": "Medium", "action": "Fix recommended", "area": "W2a", "product": "D&O", "title": "No validation. Twin of DC-BX-36.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-35", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "D&O", "title": "Same missing CreateDocumentRequest contract.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-LB-32", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "D&O", "title": "D3 settled: copied routing.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-33", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "D&O", "title": "BX values copied: ProductName lowercased, classification codes, brand constants, source.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-34", "sev": "Low", "action": "Fix recommended", "area": "W2a", "product": "D&O", "title": "SaleStage fallthrough, mimeType rule and EmailRequired always True are owner questions (twins of DC-BX-38, 39, 42); the dead assign is the only fix (…", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-36", "sev": "High", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "hh in both dates. Twin of DC-BX-47.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-LB-37", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "Date-time against xs:date.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-LB-38", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "D&O", "title": "TotalReturnPremium reads IN_AOMS_TotalReturnPremium (mapping sheet says CancellationRefund).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-39", "sev": "Medium", "action": "Open", "area": "W2a", "product": "D&O", "title": "Status always 'success' with NA and 0 defaults (N7); Response root vs XSD not raised.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-40", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "D&O", "title": "LB has no subsidiary loop and no PolicyWording/PolicyOverview; BuildingName is filled from CustomerAddressLine2 (mapped sample says send empty); Post…", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-41", "sev": "Low", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "Version '1.0.0' (3 parts) and blank lines before the root.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-LB-42", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "Date-time against xs:date.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-LB-43", "sev": "Medium", "action": "Closed or accepted by owner", "area": "W2a", "product": "D&O", "title": "LB TotalReturnPremium reads IN_AOMS_TotalReturnPremium; BX and the mapping sheet use CancellationRefund.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-44", "sev": "Medium", "action": "Open", "area": "W2a", "product": "D&O", "title": "Status always 'success' with NA and 0 defaults (N7).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-45", "sev": "Low", "action": "Waiting on an answer", "area": "W2a", "product": "D&O", "title": "No PolicyWording or PolicyOverview; BX added them on 15 Oct.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-LB-46", "sev": "High", "action": "Waiting on an answer", "area": "W2a", "product": "D&O", "title": "Url reads IN_AOMS_EmailLink_URL in 4 of 5 LB email bodies.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-47", "sev": "High", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "is not escaped. Twin of DC-BX-N5.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F1"}, {"id": "DC-LB-48", "sev": "Medium", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "EffectiveDate emitted as a date-time against xs:date.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-LB-49", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "D&O", "title": "TotalFirstPremium not in the NB XSDs.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F4"}, {"id": "DC-LB-50", "sev": "Medium", "action": "Waiting on an answer", "area": "W2a", "product": "D&O", "title": "Broker FirstName from SalespersonName; LastName variable not in the dictionary.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F3"}, {"id": "DC-LB-51", "sev": "Medium", "action": "Open", "area": "W2a", "product": "D&O", "title": "Status always success with NA and 0 defaults.", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-52", "sev": "Low", "action": "Closed or accepted by owner", "area": "W2a", "product": "D&O", "title": "ACOM IDs default to \"NA\" in LB and to 0 in BX; the LB NB quote body has no ACOM elements (BX added them in v1.6, 15 Oct).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F2"}, {"id": "DC-LB-53", "sev": "Low", "action": "Fix drafted", "area": "W2a", "product": "D&O", "title": "3-part version 1.0.0 in the headers (as DC-LB-41).", "src": "DC-W2a_code-audit_v1_1_241126", "fam": "F5"}, {"id": "DC-BX-70", "sev": "High", "action": "Fix drafted", "area": "W2b", "product": "CC", "title": "Customer or premises city is not escaped.", "src": "W2b_findings_v1_1_251126.json", "fam": "F1"}, {"id": "DC-BX-71", "sev": "Medium", "action": "Fix recommended", "area": "W2b", "product": "CC", "title": "The convictions loop miscounts when the count is text.", "src": "W2b_findings_v1_1_251126.json", "fam": "F1"}, {"id": "DC-BX-72", "sev": "Medium", "action": "Fix recommended", "area": "W2b", "product": "CC", "title": "Clause validation can never fire.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-BX-73", "sev": "Medium", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "A clause can print under the wrong address, with no error.", "src": "W2b_findings_v1_1_251126.json", "fam": "F3"}, {"id": "DC-BX-74", "sev": "Low", "action": "Fix recommended", "area": "W2b", "product": "CC", "title": "Bare .size on lists that may be missing.", "src": "W2b_findings_v1_1_251126.json", "fam": "F1"}, {"id": "DC-BX-75", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "The clause block is written twice", "src": "W2b_findings_v1_1_251126.json", "fam": "F4"}, {"id": "DC-BX-76", "sev": "Medium", "action": "Fix drafted", "area": "W2b", "product": "CC", "title": "Required elements have no default.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-BX-77", "sev": "Low", "action": "Fix drafted", "area": "W2b", "product": "CC", "title": "Spaces sit inside element values", "src": "W2b_findings_v1_1_251126.json", "fam": "F4"}, {"id": "DC-BX-78", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "A blank trade is not skipped.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-BX-79", "sev": "High", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "The templates read a different GetEndorsements shape from the one the API returns.", "src": "W2b_findings_v1_1_251126.json", "fam": "F3"}, {"id": "DC-BX-80", "sev": "Medium", "action": "Fix drafted", "area": "W2b", "product": "CC", "title": "A Yes/No element defaults to 0 or NA.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-BX-81", "sev": "Medium", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "The policy schedule writes its header elements out of XSD order.", "src": "W2b_findings_v1_1_251126.json", "fam": "F4"}, {"id": "DC-BX-82", "sev": "Medium", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "RenewalDate is mandatory but empty at the MTA-quote stage.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-BX-83", "sev": "Low", "action": "Fix recommended", "area": "W2b", "product": "CC", "title": "The wall and roof Percentage has no default.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-BX-84", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "Text elements default to the number 0.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-BX-85", "sev": "High", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "The renewal invitation needs its clause arrays at the root, but the real payload carries them inside the payload.", "src": "W2b_findings_v1_1_251126.json", "fam": "F3"}, {"id": "DC-BX-86", "sev": "Medium", "action": "Fix drafted", "area": "W2b", "product": "CC", "title": "Clause codes and titles are not escaped in the premises block.", "src": "W2b_findings_v1_1_251126.json", "fam": "F1"}, {"id": "DC-BX-87", "sev": "Medium", "action": "Fix drafted", "area": "W2b", "product": "CC", "title": "TotalLastYearPremium is written before AnnualPremium.", "src": "W2b_findings_v1_1_251126.json", "fam": "F4"}, {"id": "DC-BX-88", "sev": "Low", "action": "Fix drafted", "area": "W2b", "product": "CC", "title": "Filter order on TotalLastYearPremium.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-BX-89", "sev": "Medium", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "Two clause index models in one family.", "src": "W2b_findings_v1_1_251126.json", "fam": "F3"}, {"id": "DC-BX-90", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "Which invitation variant runs live cannot be proven from the files.", "src": "W2b_findings_v1_1_251126.json", "fam": "F5"}, {"id": "DC-BX-91", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "CC", "title": "Current equals Previous on the real renewal payload", "src": "W2b_findings_v1_1_251126.json", "fam": "F3"}, {"id": "DC-BX-92", "sev": "Low", "action": "Fix recommended", "area": "W2b", "product": "CC", "title": "Hygiene.", "src": "W2b_findings_v1_1_251126.json", "fam": "F5"}, {"id": "DC-LB-54", "sev": "High", "action": "Fix recommended", "area": "W2b", "product": "D&O", "title": "The LB policy schedules print the quote reference where the policy number belongs, and never print the policy number.", "src": "W2b_findings_v1_1_251126.json", "fam": "F3"}, {"id": "DC-LB-55", "sev": "High", "action": "Fix drafted", "area": "W2b", "product": "D&O", "title": "The LB templates depend on a syntax level the host may not run.", "src": "W2b_findings_v1_1_251126.json", "fam": "F3"}, {"id": "DC-LB-56", "sev": "Medium", "action": "Fix drafted", "area": "W2b", "product": "D&O", "title": "Excess amounts can print as invalid numbers.", "src": "W2b_findings_v1_1_251126.json", "fam": "F1"}, {"id": "DC-LB-57", "sev": "Medium", "action": "Fix drafted", "area": "W2b", "product": "D&O", "title": "Yes/No elements default to 0 or NA.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-LB-58", "sev": "High", "action": "Fix drafted", "area": "W2b", "product": "D&O", "title": "Customer city is not escaped in the MTA policy schedule.", "src": "W2b_findings_v1_1_251126.json", "fam": "F1"}, {"id": "DC-LB-59", "sev": "Medium", "action": "Fix recommended", "area": "W2b", "product": "D&O", "title": "Clause validation can never fire", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-LB-60", "sev": "Medium", "action": "Fix recommended", "area": "W2b", "product": "D&O", "title": "The convictions loop miscounts when the count is text", "src": "W2b_findings_v1_1_251126.json", "fam": "F1"}, {"id": "DC-LB-61", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "D&O", "title": "Gates compare exact-case text, and one gate names a trade.", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-LB-62", "sev": "Low", "action": "Fix drafted", "area": "W2b", "product": "D&O", "title": "No default on HasBreach in the MTA policy schedule", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-LB-63", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "D&O", "title": "Broker name and number default to 0 in the quote templates", "src": "W2b_findings_v1_1_251126.json", "fam": "F2"}, {"id": "DC-LB-64", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "D&O", "title": "The MTA quote lacks an element the MTA policy has.", "src": "W2b_findings_v1_1_251126.json", "fam": "F4"}, {"id": "DC-LB-65", "sev": "Low", "action": "Fix recommended", "area": "W2b", "product": "D&O", "title": "Hygiene.", "src": "W2b_findings_v1_1_251126.json", "fam": "F5"}, {"id": "DC-LB-66", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "D&O", "title": "RenewalDate has no date format in the NB quote", "src": "W2b_findings_v1_1_251126.json", "fam": "F4"}, {"id": "DC-LB-67", "sev": "Low", "action": "Waiting on an answer", "area": "W2b", "product": "D&O", "title": "An empty ProcessingBranch is written before the premium elements", "src": "W2b_findings_v1_1_251126.json", "fam": "F4"}, {"id": "RAD-BX-01", "sev": "High", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "The JSON is only valid if the engine trims all whitespace around tags.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-BX-02", "sev": "High", "action": "Waiting on an answer", "area": "W3", "product": "CC", "title": "The request depends on a hidden host step that decodes base64.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-03", "sev": "High", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "Amended premises excesses are never sent to Radar.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-04", "sev": "High", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "Typed text can break the request.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-BX-05", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "Commission rate is never sent.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-06", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "Agent is always empty. \"Agent\" reads policyPeriod.Agent, which no BX payload carries. The payloads carry AgentGroupName (for example \"T16447 - Marsh…", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-07", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "Numbers are written raw, with no default.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-BX-08", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "The postcode file key is sent to Radar as a peril enrichment.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-09", "sev": "Medium", "action": "Waiting on an answer", "area": "W3", "product": "CC", "title": "Floating and location work areas can never be sent.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-10", "sev": "Medium", "action": "Waiting on an answer", "area": "W3", "product": "CC", "title": "No adjustment can be sent from the renewal payloads supplied.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-11", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "Missing LexisNexis capstones are sent as five empty entries.", "src": "W3.json", "fam": "F2"}, {"id": "RAD-BX-12", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "Claim insured-interest ID and class code do not meet the hand-over acceptance criteria.", "src": "W3.json", "fam": "F4"}, {"id": "RAD-BX-13", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "The renewal request’s size tests are ignored, so empty work-area arrays are sent.", "src": "W3.json", "fam": "F2"}, {"id": "RAD-BX-14", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "Bare .size on optional arrays.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-BX-15", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "The renewal request sends the BI indemnity period with an empty value type.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-16", "sev": "Medium", "action": "Waiting on an answer", "area": "W3", "product": "CC", "title": "Renewal claims disappear if the period ID is not exactly \"current\" or \"previous\".", "src": "W3.json", "fam": "F2"}, {"id": "RAD-BX-17", "sev": "High", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "The NB/MTA response writes no commas between work areas.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-BX-18", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "A missing number in the Radar response breaks the output.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-BX-19", "sev": "Low", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "A response with no location entities leaves the marker in the output.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-BX-20", "sev": "Medium", "action": "Waiting on an answer", "area": "W3", "product": "CC", "title": "The renewal response’s submission ID probably never reaches Instanda.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-21", "sev": "Low", "action": "Waiting on an answer", "area": "W3", "product": "CC", "title": "Which BX templates price new business and MTA cannot be proven from the files.", "src": "W3.json", "fam": "F5"}, {"id": "RAD-BX-22", "sev": "Low", "action": "Waiting on an answer", "area": "W3", "product": "CC", "title": "The renewal request dropped the ERisks and BI questions.", "src": "W3.json", "fam": "F4"}, {"id": "RAD-BX-23", "sev": "Low", "action": "Waiting on an answer", "area": "W3", "product": "CC", "title": "The quote sub-ID is read from a field the Radar response does not have.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-BX-24", "sev": "Low", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "A blank trade is sent as a question with an empty answer.", "src": "W3.json", "fam": "F2"}, {"id": "RAD-BX-25", "sev": "Low", "action": "Fix recommended", "area": "W3", "product": "CC", "title": "Hygiene and hardcoded values.", "src": "W3.json", "fam": "F5"}, {"id": "RAD-LB-01", "sev": "High", "action": "Fix recommended", "area": "W3", "product": "D&O", "title": "The JSON is only valid if the engine trims all whitespace around tags.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-LB-02", "sev": "High", "action": "Fix recommended", "area": "W3", "product": "D&O", "title": "Typed text can break the request.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-LB-03", "sev": "High", "action": "Waiting on an answer", "area": "W3", "product": "D&O", "title": "The request depends on the same hidden base64 decode step.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-LB-04", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "D&O", "title": "A blank excess breaks the request.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-LB-05", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "D&O", "title": "Numbers are written raw, with no default.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-LB-06", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "D&O", "title": "The residents-association flats question can never be sent.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-LB-07", "sev": "Medium", "action": "Waiting on an answer", "area": "W3", "product": "D&O", "title": "The adjustment block is unreachable for LB.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-LB-08", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "D&O", "title": "Missing LexisNexis capstones are sent as five empty entries.", "src": "W3.json", "fam": "F2"}, {"id": "RAD-LB-09", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "D&O", "title": "Claim insured-interest ID and class code do not meet the hand-over acceptance criteria.", "src": "W3.json", "fam": "F4"}, {"id": "RAD-LB-10", "sev": "Medium", "action": "Fix recommended", "area": "W3", "product": "D&O", "title": "Bare .size on optional arrays.", "src": "W3.json", "fam": "F1"}, {"id": "RAD-LB-11", "sev": "Medium", "action": "Waiting on an answer", "area": "W3", "product": "D&O", "title": "The LB MTA payload carries the BX Radar key name.", "src": "W3.json", "fam": "F4"}, {"id": "RAD-LB-12", "sev": "Low", "action": "Waiting on an answer", "area": "W3", "product": "D&O", "title": "The quote sub-ID is read from a field the Radar response does not have.", "src": "W3.json", "fam": "F3"}, {"id": "RAD-LB-13", "sev": "Low", "action": "Fix recommended", "area": "W3", "product": "D&O", "title": "Hygiene. The response header version is three-part (1.0.0); the request labels 1.0.0.3 \"(Minor)\"; trailing spaces on the metadata lines; {{- … -}} in…", "src": "W3.json", "fam": "F5"}, {"id": "N3", "sev": "Medium", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "Index scan tags have no - trim, so every iteration emits a blank line: O(P²) whitespace.", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F5"}, {"id": "N5", "sev": "High", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "No escape. A URL with a query string (?a=1&b=2) produces ill-formed XML", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F1"}, {"id": "N7", "sev": "Medium", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "Validation has been removed.", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F2"}, {"id": "N9", "sev": "Low", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "If the endorsement HTML lacks the expected markers, the whole text becomes ClauseReference (Free text…) with success", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F2"}, {"id": "N11", "sev": "Medium", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "DeltaView arrays (CurrentPolicyClauses …) are read as root-level variables.", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F3"}, {"id": "N12", "sev": "Medium", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "Free text emitted into JSON unescaped.", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F1"}, {"id": "N13", "sev": "High", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "if/elsif chains on FileName with no else.", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F2"}, {"id": "N14", "sev": "Low", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "Values padded with spaces: 1900-01-01T00:00:00 fails an xs:dateTime check; occurrence counts likewise.", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F4"}, {"id": "N15", "sev": "Low", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "Inconsistent defaults for the same field: HasClaims \"No\" vs \"NA\"; Yes/No fields defaulting to 0 (HasAmendmends, Legislation); counts defaulting to \"N…", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F2"}, {"id": "N16", "sev": "Medium", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "MTA and renewal use AnnualIPT; NB uses the first-premium IPT for both FirstPremiumTax and AnnualPremiumTax.", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F3"}, {"id": "N18", "sev": "Low", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "\\| escape \\| default : 0 order", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F2"}, {"id": "N19", "sev": "Medium", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "Premises clause code/title emitted without escape (policy clauses are escaped).", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F1"}, {"id": "N20", "sev": "Medium", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "The Terrorism section repeats all policy and premises clauses with wordings, not terrorism-specific clauses", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F4"}, {"id": "N21", "sev": "Low", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "EventTimeStamp uses server local time (B13)", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F4"}, {"id": "N22", "sev": "Low", "action": "Fix recommended", "area": "AOMS", "product": "CC", "title": "FileName assigned, never used", "src": "AOMS-BX-defect-resolution-review-1.1.md", "fam": "F5"}, {"id": "ABS-B12", "sev": "High", "action": "Fix recommended", "area": "ABS", "product": "Both", "title": "Reinstatement: middle = content.MTACancellationReinstatement_COUNT", "src": "ABS-booking-pass2.md", "fam": "F1"}, {"id": "ABS-B13", "sev": "High", "action": "Fix recommended", "area": "ABS", "product": "Both", "title": "Input binding: assign correlationId = Correlation-ID / assign content = Payload read root-level variables.", "src": "ABS-booking-pass2.md", "fam": "F3"}, {"id": "ABS-B14", "sev": "High", "action": "Fix recommended", "area": "ABS", "product": "Both", "title": "The template depends on lowercase filters (split, downcase, append).", "src": "ABS-booking-pass2.md", "fam": "F3"}, {"id": "ABS-B6", "sev": "Medium", "action": "Fix recommended", "area": "ABS", "product": "Both", "title": "IN_BC_CommissionAmount is emitted unquoted but never validated.", "src": "ABS-booking-pass2.md", "fam": "F1"}, {"id": "ABS-B15", "sev": "Medium", "action": "Fix recommended", "area": "ABS", "product": "Both", "title": "Strings are emitted without JSON escaping.", "src": "ABS-booking-pass2.md", "fam": "F1"}, {"id": "ABS-B16", "sev": "Medium", "action": "Fix recommended", "area": "ABS", "product": "Both", "title": "Validation checks == null only.", "src": "ABS-booking-pass2.md", "fam": "F1"}, {"id": "ABS-B17", "sev": "Low", "action": "Fix recommended", "area": "ABS", "product": "Both", "title": "The validation list still names IN_BC_BookingIDAccountingPremiumTax / IN_BC_BookingIDAccountingCommission, which are never emitted (= ABS-B4).", "src": "ABS-booking-pass2.md", "fam": "F2"}, {"id": "ABS-B18", "sev": "Low", "action": "Fix recommended", "area": "ABS", "product": "Both", "title": "installmentId is hard-coded 1001, while IN_BC_InstallmentRef (= 1001.0 in all samples) is emitted beside it.", "src": "ABS-booking-pass2.md", "fam": "F5"}, {"id": "ABS-B19", "sev": "Low", "action": "Fix recommended", "area": "ABS", "product": "Both", "title": "appliedPercentagePr emits fractions (IPTRate 0.12, Commission 0.25/0.3).", "src": "ABS-booking-pass2.md", "fam": "F4"}];
+const META = {"raw": 186, "families": [{"id": "F1", "name": "Unusual data breaks the output"}, {"id": "F2", "name": "Missing data slips through"}, {"id": "F3", "name": "Data read from the wrong place"}, {"id": "F4", "name": "Output does not match the agreed format"}, {"id": "F5", "name": "Housekeeping and control"}], "areas": [{"id": "W2a", "short": "Emails & routing"}, {"id": "W2b", "short": "Policy schedules"}, {"id": "W3", "short": "Pricing (Radar)"}, {"id": "AOMS", "short": "AOMS documents"}, {"id": "ABS", "short": "ABS bookings"}], "inventory": {"ABS": {"label": "ABS", "cc": 2, "dao": 2}, "CLAIMS HISTORY": {"label": "Claims history", "cc": 1, "dao": 0}, "DELTAVIEW": {"label": "DeltaView", "cc": 1, "dao": 0}, "DOCS&COMMS": {"label": "Docs & Comms", "cc": 22, "dao": 13}, "LEXISNEXIS": {"label": "LexisNexis", "cc": 7, "dao": 7}, "MDM": {"label": "MDM", "cc": 1, "dao": 1}, "PAYCOL": {"label": "Paycol", "cc": 2, "dao": 0}, "PE": {"label": "PE", "cc": 3, "dao": 0}, "RADAR": {"label": "Radar", "cc": 4, "dao": 2}, "SALESFORCE": {"label": "Salesforce", "cc": 1, "dao": 1}, "SPARTA": {"label": "Sparta", "cc": 2, "dao": 2}, "UAMC": {"label": "UAMC", "cc": 7, "dao": 0}}, "tpl": {"W2a": 23, "W2b": 11, "W3": 6, "AOMS": 16, "ABS": 2}, "pendingText": "Not yet in these figures (work-system reports, AS STATED): R11 28 findings (3 Blocking, 8 High, 10 Medium, 7 Low); R13 25 (1 Blocking, 7 High, 13 Medium, 4 Low; 6 already counted in W3); R12 17 (4 High, 7 Medium, 6 Low). When they are added, the severity view will show 4 Blocking."};
+const NS='http://www.w3.org/2000/svg';
+const sv=(t,a={})=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
+const h=(t,a={},...k)=>{const n=document.createElement(t);for(const x in a)x==='class'?n.className=a[x]:n.setAttribute(x,a[x]);k.flat().forEach(c=>c!=null&&n.append(c.nodeType?c:document.createTextNode(c)));return n};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N=F.length;
+
+/* ---------- vocabularies ---------- */
+const FAMS=[['F2','Missing data slips through'],['F3','Data read from the wrong place'],['F4','Output format mismatch'],['F1','Unusual data breaks output'],['F5','Housekeeping and control']];
+const AREAS=[['W2a','Emails & routing','#EF4444'],['W3','Pricing (Radar)','#F59E0B'],['W2b','Policy schedules','#10B981'],['AOMS','AOMS documents','#3B82F6'],['ABS','ABS bookings','#8B5CF6']];
+const AC=Object.fromEntries(AREAS.map(a=>[a[0],a]));
+/* API groups (Jeff, 01.12.2026). Integrations use file-manifest.csv names; areas are the reviews counted so far */
+const GROUPS=[
+  {id:'all',name:'All',sub:'Overview',integ:[],areas:AREAS.map(a=>a[0])},
+  {id:'UA',name:'User access & broker accounts',sub:'UAMC, Sparta',integ:['UAMC','SPARTA'],areas:[]},
+  {id:'PE',name:'Pricing & enrichment',sub:'LexisNexis, Pricing Enrichment (PE), Radar',integ:['LEXISNEXIS','PE','RADAR'],areas:['W3']},
+  {id:'UW',name:'Underwriting',sub:'UW Delta (DeltaView)',integ:['DELTAVIEW'],areas:[]},
+  {id:'DC',name:'Docs & comms',sub:'Emails, Documents',integ:['DOCS&COMMS'],areas:['W2a','W2b','AOMS']},
+  {id:'CRM',name:'Contracts & CRM',sub:'ABS, MDM, Salesforce',integ:['ABS','MDM','SALESFORCE'],areas:['ABS']},
+];
+const GR=Object.fromEntries(GROUPS.map(g=>[g.id,g]));
+const W={Low:1,Medium:2,High:3,Blocking:4,Critical:5};                 // SC-1
+const TIERS=['Low','Medium','High','Blocking','Critical'];
+const SEVO=['Critical','Blocking','High','Medium','Low'];
+const SEVC={Critical:'#ffd2bd',Blocking:'#ffa77f',High:'#ff7f4d',Medium:'#c8542f',Low:'#86453a'};   // OP-H4 trial: wider steps, muted Low (ordinal checks pass on #0f172a)
+const FIX=['Fix drafted','Fix recommended','Waiting on an answer','Closed or accepted by owner','Open'];
+const FIXC={'Fix drafted':'#3fb35e','Fix recommended':'#338ced','Waiting on an answer':'#d28e05','Closed or accepted by owner':'#6b7587','Open':'#94A3B8'};
+const SHORT={'Closed or accepted by owner':'Closed / accepted'};
+const PROD=[['CC','Complete Computers','#4fa3e3'],['D&O','Directors & Officers','#c98a14'],['Both','Shared (both)','#8b7fd6']];   // validated on dark, 01.12
+const PN=Object.fromEntries(PROD.map(p=>[p[0],p[1]])),PC=Object.fromEntries(PROD.map(p=>[p[0],p[2]]));
+const tierOf=s=>TIERS[Math.min(4,Math.max(0,Math.round(s)-1))];
+const count=(list,k)=>list.reduce((m,f)=>(m[f[k]]=(m[f[k]]||0)+1,m),{});
+const groupOf=a=>GROUPS.find(g=>g.id!=='all'&&g.areas.includes(a)).id;
+
+const areaRows=Object.entries(count(F,'area')).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+const prodRows=Object.entries(count(F,'product')).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+const DEPTH={
+  area:{label:'Review area',key:'area',rows:areaRows,name:k=>AC[k][1]},
+  product:{label:'Product',key:'product',rows:prodRows,name:k=>PN[k]},
+  sev:{label:'Weighted severity (spec)',key:null},
+};
+/* dot colour in "Findings - All" = severity (OP-H11) */
+const SEVCOL={label:'Severity',key:'sev',order:SEVO,c:k=>SEVC[k],name:k=>k};
+const AREAC={label:'Review area',key:'area',order:AREAS.map(a=>a[0]),c:k=>AC[k][2],name:k=>AC[k][1]};
+const STORY=[
+  {view:'3d',group:'all',filter:'all'},
+  {view:'3d',group:'DC',filter:'all'},
+  {view:'3d',group:'PE',filter:'all'},
+  {view:'scatter',group:'all',filter:'all'},
+  {view:'scatter',group:'all',filter:'Waiting on an answer'},
+  {view:'scatter',group:'all',filter:'Fix recommended'},
+  {view:'scatter',group:'all',filter:'Fix drafted'},
+  {view:'scatter',group:'all',filter:'Closed or accepted by owner'},
+];
+
+let st={group:'all',prod:'all',filter:'all',depth:'area',view:'3d',mode:'count',hidden:new Set(),hi:null,hover:null,sel:null,az:23.8,el:36,sway:0,touched:false,mix:0};
+
+/* ---------- scope ---------- */
+const inGroup=f=>st.group==='all'||GR[st.group].areas.includes(f.area);
+const inFilter=f=>st.filter==='all'||f.action===st.filter;
+const inProd=f=>st.prod==='all'||f.product===st.prod;
+const inScope=f=>inGroup(f)&&inProd(f)&&!st.hidden.has(f.area);
+const visible=()=>F.filter(f=>inScope(f)&&inFilter(f));
+const groupAreas=()=>st.group==='all'?AREAS.map(a=>a[0]):GR[st.group].areas;
+
+/* ---------- 3D geometry ---------- */
+const BW=10,BH=4.2,BD=6.5,YMAX=30;
+const xOf=fi=>-BW/2+1+fi*((BW-2)/4);
+const zRow=(k,R)=>R<=1?0:BD/2-.6-(k/(R-1))*(BD-1.2);
+const zSev=s=>BD/2-.6-((s-1)/4)*(BD-1.2);
+const yOf=c=>(c/YMAX)*(BH-.4);
+const DIST=14.07,K=52,CX=600,CY=250;
+let camAnim=null;
+function P(x,y,z){
+  const a=(st.az+st.sway)*Math.PI/180,e=st.el*Math.PI/180; y-=1.3;
+  const x1=x*Math.cos(a)-z*Math.sin(a), z1=x*Math.sin(a)+z*Math.cos(a);
+  const up=y*Math.cos(e)-z1*Math.sin(e), dep=z1*Math.cos(e)+y*Math.sin(e);
+  const s=DIST/(DIST-dep);
+  return {x:CX+x1*s*K,y:CY-up*s*K,s:s*K,d:dep};
+}
+
+/* ---------- scatter geometry (2D: x = family, y = severity, one dot per finding, packed so dots never touch) ---------- */
+const SC={L:200,R:1150,T:44,B:470,dot:7,pitch:18,MAXRH:120,y:{},h:{},rows:[]};
+SC.cw=(SC.R-SC.L)/5;
+/* rows = review areas in scope, largest at the top; filtered-out findings are removed, so the remaining dots re-pack */
+function bands(){const shown=F.filter(f=>inScope(f)&&inFilter(f)),c=count(shown,'area');
+  SC.rows=groupAreas().filter(a=>!st.hidden.has(a)&&c[a]).sort((x,y)=>c[y]-c[x]);
+  const n=SC.rows.length||1,rh=Math.min(SC.MAXRH,(SC.B-SC.T)/n);let y=SC.T+((SC.B-SC.T)-rh*SC.rows.length)/2;
+  SC.y={};SC.h={};SC.rows.forEach(a=>{SC.y[a]=y;SC.h[a]=rh;y+=rh});SC.top=SC.rows.length?SC.y[SC.rows[0]]:SC.T;SC.bot=y}
+function layoutScatter(){
+  const cellsMap=new Map();bands();
+  F.forEach(f=>{if(!inScope(f)||!inFilter(f))return;const k=f.fam+'|'+f.area;(cellsMap.get(k)||cellsMap.set(k,[]).get(k)).push(f)});
+  const perRow=Math.floor((SC.cw-26)/SC.pitch);
+  cellsMap.forEach((L,k)=>{const [fm,ar]=k.split('|'),fi=FAMS.findIndex(x=>x[0]===fm);
+    L.sort((a,b)=>SEVO.indexOf(a.sev)-SEVO.indexOf(b.sev)||(a.id<b.id?-1:1));
+    const n=L.length,rows=Math.ceil(n/perRow),cols=Math.min(n,perRow);
+    const x0=SC.L+fi*SC.cw+SC.cw/2-(cols-1)*SC.pitch/2,y0=SC.y[ar]+SC.h[ar]/2+5-(rows-1)*SC.pitch/2;
+    L.forEach((f,i)=>{f._sx=x0+(i%perRow)*SC.pitch;f._sy=y0+Math.floor(i/perRow)*SC.pitch});
+  });
+  return cellsMap;
+}
+
+/* ---------- sphere cells ---------- */
+let cells=[];
+function rowsNow(){const D=DEPTH[st.depth];const inG=F.filter(inScope);
+  if(!D.key)return groupAreas().filter(a=>inG.some(f=>f.area===a));
+  return D.rows.filter(r=>inG.some(f=>f[D.key]===r))}
+function buildCells(){
+  const D=DEPTH[st.depth], keep=new Map(cells.filter(c=>!c.retire).map(c=>[c.key,c]));
+  const rk=D.key||'area',next=[];
+  rowsNow().forEach(r=>FAMS.forEach(([fm],fi)=>{const key=rk+':'+r+'|'+fm;
+    next.push(keep.get(key)||{key,row:r,rk,fam:fm,fi,cur:null,dom:null})}));
+  cells.forEach(c=>{if(!next.includes(c)){c.retire=true;next.push(c)}});
+  cells=next;
+}
+const MAXN=()=>Math.max(...['area','product'].flatMap(k=>[...F.reduce((m,f)=>{const q=f[k]+'|'+f.fam;m.set(q,(m.get(q)||0)+1);return m},new Map()).values()]));
+function stats(list){const sev={},mix={};TIERS.forEach(t=>sev[t]=0);FIX.forEach(s=>mix[s]=0);list.forEach(f=>{sev[f.sev]++;mix[f.action]++});
+  const n=list.length;return{n,avg:n?list.reduce((s,f)=>s+W[f.sev],0)/n:0,sev,mix,list}}
+let scCells=new Map();
+function retarget(instant){
+  const D=DEPTH[st.depth], rows=rowsNow(), R=rows.length, MX=MAXN();
+  cells.forEach(c=>{
+    const L=c.retire?[]:F.filter(f=>f[c.rk]===c.row&&f.fam===c.fam&&inScope(f)&&inFilter(f));
+    c.st=stats(L);const n=L.length;
+    const r=n?.16+Math.sqrt(n/MX)*.46:0;                     // max .62: diameter below the row spacing, so spheres never intersect
+    const z=D.key?zRow(rows.indexOf(c.row),R):(n?zSev(c.st.avg):(c.cur?c.cur.z:zSev(1)));
+    c.to={x:xOf(c.fi),y:n?Math.max(r,yOf(n)):0,z:c.retire?(c.cur?c.cur.z:z):z,r,o:n?1:0};
+    if(!c.cur)c.cur={...c.to,r:0,o:0,y:0};
+    c.from={...c.cur};if(instant||reduced){c.cur={...c.to};c.from={...c.to}}
+  });
+  scCells=layoutScatter();
+  F.forEach((f,i)=>{const on=inScope(f)&&inFilter(f);const to={x:on?f._sx:(f.cur?f.cur.x:620),y:on?f._sy:(f.cur?f.cur.y:280),o:on?1:0};   // OP-H10: removed, not dimmed
+    if(!f.cur)f.cur={...to};f.from={...f.cur};f.to=to;if(instant||reduced){f.cur={...to};f.from={...to}}
+    if(f.delay==null)f.delay=((i*37)%100)/100*.3});
+  t0=performance.now();kick();
+}
+let t0=0,raf=null;const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let mixAnim=null;
+function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+function frame(){const now=performance.now();raf=null;let busy=false;
+  const k=Math.max(0,Math.min(1,(now-t0)/650)),e=ease(k);if(k<1)busy=true;
+  cells.forEach(c=>{for(const p in c.to)c.cur[p]=c.from[p]+(c.to[p]-c.from[p])*e});
+  F.forEach(f=>{for(const p in f.to)f.cur[p]=f.from[p]+(f.to[p]-f.from[p])*e});
+  if(k>=1&&cells.some(c=>c.retire)){cells.filter(c=>c.retire).forEach(c=>{if(c.dom){c.dom.g.remove();c.dom.stem.remove();c.dom.ring.remove()}});cells=cells.filter(c=>!c.retire)}
+  if(camAnim){const q=Math.max(0,Math.min(1,(now-camAnim.t)/650)),qe=ease(q);st.az=camAnim.a0+(camAnim.a1-camAnim.a0)*qe;st.el=camAnim.e0+(camAnim.e1-camAnim.e0)*qe;if(q<1)busy=true;else camAnim=null}
+  if(mixAnim){const q=Math.max(0,Math.min(1,(now-mixAnim.t)/1100));st.mix=mixAnim.m0+(mixAnim.m1-mixAnim.m0)*q;if(q<1)busy=true;else mixAnim=null}
+  if(st.view==='3d'&&st.mix<.01&&!st.touched&&!reduced){st.sway=5*Math.sin(now/2800);busy=true}else if(st.mix>.99)st.sway=0;
+  draw();hoverWatch();if(busy&&!document.hidden)kick()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
+function camTo(a1,e1){camAnim={t:performance.now(),a0:st.az,e0:st.el,a1,e1};if(reduced){st.az=a1;st.el=e1;camAnim=null}kick()}
+function mixTo(m){if(reduced||document.hidden){st.mix=m;mixAnim=null}else mixAnim={t:performance.now(),m0:st.mix,m1:m};kick()}
+
+/* ---------- SVG scaffold ---------- */
+const svg=document.getElementById('svg');const defs=sv('defs');svg.append(defs);
+const gradFor={};
+function grad(c){if(gradFor[c])return gradFor[c];const id='d'+Object.keys(gradFor).length;const g=sv('radialGradient',{id,cx:'35%',cy:'30%',r:'75%'});
+  const mx=(a,b,t)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+  [['0%',mx(c,'#ffffff',.3)],['28%',c],['100%',mx(c,'#000000',.22)]].forEach(([o,cc])=>g.append(sv('stop',{offset:o,'stop-color':cc})));defs.append(g);return gradFor[c]=id}
+const gBox=sv('g'),gFloor=sv('g'),gData=sv('g'),gAxis=sv('g'),gSc=sv('g'),gDots=sv('g');svg.append(gBox,gFloor,gData,gAxis,gSc,gDots);
+const pts=a=>a.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+const line=(a,b,attrs)=>{const p=P(...a),q=P(...b);return sv('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,...attrs})};
+function text(p,str,attrs){const t=sv('text',{x:p.x,y:p.y,...attrs});t.textContent=str;return t}
+
+/* ---------- pointer: transient tip, pinned pop-up ---------- */
+let lastPt=null;
+function bindHover(el,obj){
+  el.addEventListener('pointerenter',e=>{if(drag)return;st.hover=obj;tip(obj,e);kick()});
+  el.addEventListener('pointermove',e=>{if(st.hover===obj)tip(obj,e)});
+  el.addEventListener('pointerleave',()=>{if(st.hover===obj){st.hover=null;untip();kick()}});
+  el.addEventListener('focus',()=>{if(!el.matches(':focus-visible'))return;const r=el.getBoundingClientRect();st.hover=obj;tip(obj,{clientX:r.right,clientY:r.top});kick()});
+  el.addEventListener('blur',()=>{if(st.hover===obj){st.hover=null;untip();kick()}});
+  const pick=e=>{st.sel=st.sel===obj?null:obj;untip();st.hover=null;st.sel?openPop(obj,e):closePop(true);panel();kick()};
+  el.addEventListener('click',e=>{e.stopPropagation();if(moved)return;pick(e)});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const r=el.getBoundingClientRect();pick({clientX:r.right,clientY:r.top})}});
+}
+/* belt and braces: if nothing hoverable is under the pointer any more (sphere swayed away, view changed), drop the tip */
+addEventListener('pointermove',e=>{lastPt={x:e.clientX,y:e.clientY}},{passive:true});
+function hoverWatch(){if(!st.hover||!lastPt)return;if(document.activeElement&&document.activeElement.matches&&document.activeElement.matches(':focus-visible'))return;
+  const el=document.elementFromPoint(lastPt.x,lastPt.y),hit=el&&el.closest('.sph,.dot');
+  if(!hit||hit.__obj!==st.hover){st.hover=null;untip()}}
+svg.addEventListener('pointerleave',()=>{if(st.hover){st.hover=null;untip();kick()}});
+addEventListener('scroll',()=>{if(st.hover){st.hover=null;untip()}},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){untip();st.hover=null;if(st.sel){st.sel=null;closePop(true);panel();kick()}}});
+svg.addEventListener('click',()=>{if(moved)return;st.sel=null;closePop();panel();kick()});
+
+function ensureDom(c){if(c.dom)return c.dom;
+  const d={ring:sv('ellipse',{}),stem:sv('line',{}),g:sv('g',{class:'sph',tabindex:0,role:'button'}),shell:sv('circle',{}),rim:sv('circle',{fill:'none'}),spec:sv('ellipse',{fill:'#fff'}),refl:sv('path',{fill:'none','stroke-linecap':'round'}),lab:sv('text',{'text-anchor':'middle','font-weight':700,fill:'#fff','paint-order':'stroke',stroke:'rgba(0,0,0,.6)','stroke-width':3,'dominant-baseline':'central'})};
+  d.g.append(d.shell,d.rim,d.refl,d.spec,d.lab);d.g.__obj=c;bindHover(d.g,c);
+  return c.dom=d}
+const dotEls=F.map(f=>{const g=sv('g',{class:'dot',tabindex:-1,role:'button'});const c=sv('circle',{r:SC.dot});g.append(c);g.__obj=f;f.kind='finding';bindHover(g,f);gDots.append(g);return {g,c}});
+
+/* ---------- drawing ---------- */
+function drawBox(o){
+  gBox.replaceChildren();gAxis.replaceChildren();gBox.setAttribute('opacity',o);gAxis.setAttribute('opacity',o);if(o<.01)return;
+  const L=-BW/2,R=BW/2,Fz=BD/2,Bz=-BD/2,T=BH;
+  gBox.append(sv('polygon',{points:pts([P(L,0,Fz),P(R,0,Fz),P(R,0,Bz),P(L,0,Bz)]),fill:'rgba(19,28,46,.75)'}));
+  gBox.append(sv('polygon',{points:pts([P(L,0,Bz),P(R,0,Bz),P(R,T,Bz),P(L,T,Bz)]),fill:'rgba(15,23,42,.55)'}));
+  gBox.append(sv('polygon',{points:pts([P(L,0,Fz),P(L,0,Bz),P(L,T,Bz),P(L,T,Fz)]),fill:'rgba(19,28,46,.65)'}));
+  const gl={stroke:'rgba(148,163,184,.16)'};
+  const hc=st.hover&&st.hover.key?st.hover:(st.sel&&st.sel.key?st.sel:null), hiF=hc?hc.fi:-1;
+  const D=DEPTH[st.depth], rows=rowsNow(), rowsN=D.key?rows.length:5, zAt=i=>D.key?zRow(i,rowsN):zSev(i+1);
+  for(let i=0;i<5;i++){const x=xOf(i);gBox.append(line([x,0,Fz],[x,0,Bz],{...gl,stroke:i===hiF?'rgba(248,250,252,.4)':gl.stroke}),line([x,0,Bz],[x,T,Bz],gl))}
+  const hiRow=hc?(D.key?rows.indexOf(hc.row):(hc.st.n?Math.round(hc.st.avg)-1:-1)):-1;
+  for(let i=0;i<rowsN;i++){const z=zAt(i);gBox.append(line([L,0,z],[R,0,z],{...gl,stroke:i===hiRow?'rgba(248,250,252,.4)':gl.stroke}),line([L,0,z],[L,T,z],gl))}
+  for(let c=0;c<=YMAX;c+=5){const y=yOf(c);gBox.append(line([L,y,Fz],[L,y,Bz],gl),line([L,y,Bz],[R,y,Bz],gl))}
+  gBox.append(sv('polyline',{points:pts([P(L,0,Fz),P(R,0,Fz),P(R,0,Bz),P(R,T,Bz),P(L,T,Bz),P(L,T,Fz),P(L,0,Fz)]),fill:'none',stroke:'rgba(56,189,248,.35)','stroke-width':1.2}));
+  for(let c=0;c<=YMAX;c+=5)gAxis.append(text(P(L-.35,yOf(c),Fz),c,{'text-anchor':'middle','dominant-baseline':'central','font-size':11,'font-family':'ui-monospace,monospace',fill:'#94A3B8'}));
+  gAxis.append(text(P(L-.35,yOf(YMAX)+.45,Fz),'findings',{'text-anchor':'middle','font-size':11,fill:'#64748b'}));
+  FAMS.forEach((f,i)=>{const p=P(xOf(i),-.35,Fz+.35);const t=sv('text',{x:p.x,y:p.y+4,'text-anchor':'middle','font-size':11.5,fill:i===hiF?'#F8FAFC':'#cbd5e1','font-weight':i===hiF?700:400});
+    const w=f[1].split(' '),hf=Math.ceil(w.length/2);[w.slice(0,hf).join(' '),w.slice(hf).join(' ')].forEach((l,k)=>{const s=sv('tspan',{x:p.x,dy:k?14:0});s.textContent=l;t.append(s)});gAxis.append(t)});
+  for(let i=0;i<rowsN;i++){const lab=D.key?D.name(rows[i]):`${i+1}.0 ${TIERS[i]}`;
+    gAxis.append(text(P(R+.55,-.05,zAt(i)),lab,{'dominant-baseline':'central','font-size':11.5,fill:i===hiRow?'#F8FAFC':'#cbd5e1','font-weight':i===hiRow?700:400}));}
+  if(rowsN)gAxis.append(text(P(R+.55,-.05,zAt(rowsN-1)-.7),D.key?D.label.toLowerCase():'weighted severity',{'font-size':11,fill:'#64748b'}));
+  if(!D.key)gAxis.append(text(P(-1.2,.05,zSev(4.6)),'Nothing has reached Blocking or Critical',{'text-anchor':'middle','font-size':12,fill:'#64748b','font-style':'italic'}));
+  if(!visible().length)emptyState(gAxis,P(0,1.6,0));
+}
+function emptyState(g,p){const G=GR[st.group];const inv=META.inventory||{};
+  if(F.some(inGroup)){g.append(text({x:p.x,y:p.y},'No findings match these filters',{'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#cbd5e1'}));return}
+  const parts=G.integ.map(k=>{const v=inv[k];return v?`${v.label} ${v.cc} CC${v.dao?' + '+v.dao+' D&O':''}`:k});
+  g.append(text({x:p.x,y:p.y-14},'Not reviewed yet',{'text-anchor':'middle','font-size':22,'font-weight':700,fill:'#cbd5e1'}),
+    text({x:p.x,y:p.y+14},`Templates in scope (file-manifest.csv): ${parts.join(' · ')}`,{'text-anchor':'middle','font-size':13,fill:'#94A3B8'}),
+    text({x:p.x,y:p.y+36},'No findings are counted for this group in the 179.',{'text-anchor':'middle','font-size':12,fill:'#64748b','font-style':'italic'}));}
+function drawScatterAxes(o){
+  gSc.replaceChildren();gSc.setAttribute('opacity',o);if(o<.01)return;
+  const hf=st.hover&&st.hover.kind==='finding'?st.hover:(st.sel&&st.sel.kind==='finding'?st.sel:null),vis=visible();
+  const top=SC.top,bot=SC.bot;
+  SC.rows.forEach((a,i)=>{const y=SC.y[a],rh=SC.h[a];if(i%2===0)gSc.append(sv('rect',{x:SC.L,y,width:SC.R-SC.L,height:rh,fill:'rgba(148,163,184,.035)'}));
+    const on=hf&&hf.area===a,n=vis.filter(f=>f.area===a).length;
+    gSc.append(text({x:SC.L-186,y:y+rh/2},AC[a][1],{'dominant-baseline':'central','font-size':13,fill:on?'#fff':'#cbd5e1','font-weight':on?700:500}),
+      text({x:SC.L-14,y:y+rh/2},String(n),{'dominant-baseline':'central','text-anchor':'end','font-size':11.5,'font-family':'ui-monospace,monospace',fill:'#94A3B8'}))});
+  if(SC.rows.length){for(let i=0;i<=5;i++)gSc.append(sv('line',{x1:SC.L+i*SC.cw,x2:SC.L+i*SC.cw,y1:top,y2:bot,stroke:'rgba(148,163,184,.13)'}));
+    [...SC.rows.map(a=>SC.y[a]),bot].forEach(yy=>gSc.append(sv('line',{x1:SC.L,x2:SC.R,y1:yy,y2:yy,stroke:'rgba(148,163,184,.13)'})));}
+  scCells.forEach((L,k)=>{const [fm,ar]=k.split('|'),fi=FAMS.findIndex(x=>x[0]===fm);
+    gSc.append(text({x:SC.L+(fi+1)*SC.cw-8,y:SC.y[ar]+14},String(L.length),{'text-anchor':'end','font-size':11,'font-family':'ui-monospace,monospace',fill:'#64748b'}))});
+  FAMS.forEach((f,i)=>{const x=SC.L+i*SC.cw+SC.cw/2,on=hf&&hf.fam===f[0],n=vis.filter(q=>q.fam===f[0]).length;
+    const t=sv('text',{x,y:SC.B+20,'text-anchor':'middle','font-size':12,fill:on?'#fff':'#cbd5e1','font-weight':on?700:400});
+    const w=f[1].split(' '),hh=Math.ceil(w.length/2);[w.slice(0,hh).join(' '),w.slice(hh).join(' ')].forEach((l,k)=>{const s=sv('tspan',{x,dy:k?14:0});s.textContent=l;t.append(s)});
+    gSc.append(t,text({x,y:SC.B+56},String(n),{'text-anchor':'middle','font-size':12,'font-family':'ui-monospace,monospace',fill:'#94A3B8'}))});
+  const serious=vis.filter(f=>f.sev==='Critical'||f.sev==='Blocking').length;
+  gSc.append(text({x:SC.L-186,y:SC.T-14},'review area',{'font-size':11,fill:'#64748b'}),text({x:SC.L-14,y:SC.T-14},'findings',{'text-anchor':'end','font-size':11,fill:'#64748b'}),
+    text({x:SC.R,y:SC.T-14},`one dot = one finding · colour = severity${serious?'':' · nothing has reached Blocking or Critical'}`,{'text-anchor':'end','font-size':11,fill:'#64748b'}));
+  if(!vis.length)emptyState(gSc,{x:(SC.L+SC.R)/2,y:(SC.T+SC.B)/2});
+}
+function draw(){
+  const m=ease(Math.max(0,Math.min(1,st.mix)));
+  drawBox(Math.max(0,1-2*m));drawScatterAxes(Math.max(0,2*m-1));gFloor.replaceChildren();gData.replaceChildren();   // labels hand over rather than overlap
+  svg.classList.toggle('sc',st.view==='scatter');
+  const e=st.el*Math.PI/180,tot=visible().length;
+  const list=cells.map(c=>({c,ctr:P(c.cur.x,c.cur.y,c.cur.z),base:P(c.cur.x,0,c.cur.z)})).sort((a,b)=>{
+    const pa=(a.c===st.hover||a.c===st.sel)?1:0,pb=(b.c===st.hover||b.c===st.sel)?1:0;return pa-pb||a.ctr.d-b.ctr.d});
+  const at=new Map();
+  list.forEach(({c,ctr,base})=>{
+    if(!c.retire)at.set(c.rk+':'+c.row+'|'+c.fam,{ctr,R:c.cur.r*ctr.s});
+    if(c.cur.o<.01||c.cur.r<=0||m>.995)return;
+    const d=ensureDom(c),act=st.hover===c||st.sel===c,o=c.cur.o*(1-m);
+    const matchHi=!st.hi||(c.rk==='area'?c.row===st.hi:c.st.list.some(f=>f.area===st.hi));
+    const dim=(st.sel&&st.sel!==c)||!matchHi;
+    const R=c.cur.r*ctr.s*(act?1.12:1)*(1+m*.5);
+    const tint=c.rk==='area'?AC[c.row][2]:'#cbd5e1';
+    d.ring.setAttribute('cx',base.x);d.ring.setAttribute('cy',base.y);d.ring.setAttribute('rx',c.cur.r*.75*base.s);d.ring.setAttribute('ry',c.cur.r*.75*base.s*Math.sin(e));
+    d.ring.setAttribute('fill',act?'rgba(248,250,252,.25)':tint);d.ring.setAttribute('fill-opacity',act?.3:.14);d.ring.setAttribute('stroke',act?'#F8FAFC':tint);d.ring.setAttribute('stroke-opacity',.35);
+    d.ring.setAttribute('opacity',o*(dim?.25:1));gFloor.append(d.ring);
+    d.stem.setAttribute('x1',base.x);d.stem.setAttribute('y1',base.y);d.stem.setAttribute('x2',ctr.x);d.stem.setAttribute('y2',ctr.y);
+    d.stem.setAttribute('stroke',act?'#F8FAFC':tint);d.stem.setAttribute('stroke-width',act?1.5:1);d.stem.setAttribute('opacity',o*(dim?.12:act?.85:.4));
+    d.shell.setAttribute('cx',ctr.x);d.shell.setAttribute('cy',ctr.y);d.shell.setAttribute('r',Math.max(0,R));d.shell.setAttribute('fill',tint);d.shell.setAttribute('fill-opacity',.34);
+    d.rim.setAttribute('cx',ctr.x);d.rim.setAttribute('cy',ctr.y);d.rim.setAttribute('r',Math.max(0,R-.6));
+    d.rim.setAttribute('stroke',act?'#ffffff':tint);d.rim.setAttribute('stroke-opacity',act?.95:.75);d.rim.setAttribute('stroke-width',act?2:1.3);
+    d.spec.setAttribute('cx',ctr.x-R*.38);d.spec.setAttribute('cy',ctr.y-R*.42);d.spec.setAttribute('rx',R*.2);d.spec.setAttribute('ry',R*.12);
+    d.spec.setAttribute('transform',`rotate(-35 ${ctr.x-R*.38} ${ctr.y-R*.42})`);d.spec.setAttribute('opacity',.55);
+    d.refl.setAttribute('d',`M ${ctr.x-R*.55} ${ctr.y+R*.5} A ${R*.78} ${R*.78} 0 0 0 ${ctr.x+R*.58} ${ctr.y+R*.45}`);d.refl.setAttribute('stroke','#fff');d.refl.setAttribute('stroke-opacity',.18);d.refl.setAttribute('stroke-width',Math.max(1,R*.06));
+    d.lab.textContent=c.st.n?(st.mode==='count'?String(c.st.n):Math.round(c.st.n/Math.max(1,tot)*100)+'%'):'';
+    d.lab.setAttribute('x',ctr.x);d.lab.setAttribute('y',ctr.y);d.lab.setAttribute('font-size',c.st.n>=10?14:12);
+    d.g.setAttribute('opacity',o*(dim?.22:1));d.g.style.pointerEvents=o>.5?'auto':'none';d.g.setAttribute('tabindex',m<.5?0:-1);
+    d.g.setAttribute('aria-label',`${rowName(c)}, ${FAMS[c.fi][1]}: ${c.st.n} findings`);
+    gData.append(d.stem,d.g);
+  });
+  // findings: pour out of their sphere into the scatter (staggered), and back again
+  const col=SEVCOL,rk=DEPTH[st.depth].key||'area';
+  F.forEach((f,i)=>{const el=dotEls[i];const t=Math.max(0,Math.min(1,(m-f.delay)/.7));
+    if(t<=0||f.cur.o<.01){el.g.setAttribute('display','none');return}el.g.removeAttribute('display');
+    const src=at.get(rk+':'+f[rk]+'|'+f.fam);let sx=620,sy=280,sr=10;if(src){sx=src.ctr.x;sy=src.ctr.y;sr=src.R}
+    const an=i*2.39996,rr=sr*.55*Math.sqrt(((i*7)%13+.5)/13);sx+=rr*Math.cos(an);sy+=rr*Math.sin(an);
+    const te=ease(t),x=sx+(f.cur.x-sx)*te,y=sy+(f.cur.y-sy)*te,v=f[col.key],open=false;
+    const act=st.hover===f||st.sel===f,dimHi=st.hi&&v!==st.hi;
+    el.c.setAttribute('cx',x);el.c.setAttribute('cy',y);el.c.setAttribute('r',(1.5+(SC.dot-1.5)*te)*(act?1.35:1));
+    el.c.setAttribute('fill',open?'rgba(148,163,184,.12)':`url(#${grad(col.c(v))})`);
+    el.c.setAttribute('stroke',act?'#fff':open?'#cbd5e1':'rgba(11,17,30,.9)');el.c.setAttribute('stroke-width',act?2:open?1.2:1);
+    el.g.setAttribute('opacity',t*f.cur.o*(dimHi?.2:1)*((st.sel&&st.sel.kind==='finding'&&!act)?.55:1));
+    const live=m>.9&&f.cur.o>.5;el.g.style.pointerEvents=live?'auto':'none';el.g.setAttribute('tabindex',live?0:-1);
+    el.g.setAttribute('aria-label',`${f.id}: ${f.sev}, ${f.action}, ${AC[f.area][1]}`);
+    if(act)gDots.append(el.g);
+  });
+}
+const rowName=c=>c.rk==='area'?AC[c.row][1]:PN[c.row];
+
+/* ---------- info content (tip and pop share it) ---------- */
+const tipEl=document.getElementById('tip'),popEl=document.getElementById('pop'),banner=document.getElementById('banner');
+const mixBar=s=>h('div',{class:'bar'},FIX.filter(k=>s.mix[k]).map(k=>h('span',{style:`flex:${s.mix[k]};background:${k==='Open'?'transparent':FIXC[k]};${k==='Open'?'outline:1px solid #94A3B8;outline-offset:-1px':''}`})));
+const sevLine=s=>SEVO.filter(t=>s.sev[t]).map(t=>`${s.sev[t]} ${t}`).join(', ')||'none';
+function infoNodes(o,pinned){
+  if(o.kind==='finding'){const f=o;return[
+    h('div',{class:'a'},h('i',{style:`background:${SEVC[f.sev]}`}),`${f.id} · ${f.sev}`),
+    h('div',{class:'ttl'},pinned||f.title.length<=140?f.title:f.title.slice(0,137)+'…'),
+    h('div',{class:'r'},h('span',{},'Severity'),h('span',{},f.sev)),
+    h('div',{class:'r'},h('span',{},'Fix status'),h('span',{},f.action)),
+    h('div',{class:'r'},h('span',{},'Review area'),h('span',{},`${AC[f.area][1]} · ${GR[groupOf(f.area)].name}`)),
+    h('div',{class:'r'},h('span',{},'Product'),h('span',{},PN[f.product])),
+    h('div',{class:'r'},h('span',{},'Family of problem'),h('span',{},FAMS.find(x=>x[0]===f.fam)[1])),
+    h('div',{class:'r'},h('span',{},'Source report'),h('span',{},f.src)),
+    pinned?h('div',{class:'hint'},'Esc, × or click empty space to close'):h('div',{class:'hint'},'Click to pin these details')]}
+  const c=o,s=c.st,tot=visible().length;return[
+    h('div',{class:'a'},h('i',{style:`background:${c.rk==='area'?AC[c.row][2]:'#cbd5e1'}`}),rowName(c)),h('div',{class:'f'},FAMS[c.fi][1]),
+    h('div',{class:'r'},h('span',{},'Findings'),h('span',{},`${s.n} (${Math.round(s.n/Math.max(1,tot)*100)}% of view)`)),
+    h('div',{class:'r'},h('span',{},'Severity'),h('span',{},sevLine(s))),
+    h('div',{class:'r'},h('span',{},'Weighted severity'),h('span',{},`${s.avg.toFixed(2)} / 5.0 · ${tierOf(s.avg)}`)),
+    mixBar(s),pinned?h('div',{class:'hint'},'Esc, × or click empty space to close'):h('div',{class:'hint'},'Click to pin these details')]}
+function tip(o,e){if(st.sel===o)return;tipEl.replaceChildren(...infoNodes(o,false));
+  tipEl.style.opacity=1;const w=tipEl.offsetWidth,hh=tipEl.offsetHeight;tipEl.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+18))+'px';tipEl.style.top=(e.clientY-hh-14<8?e.clientY+18:e.clientY-hh-14)+'px'}
+function untip(){tipEl.style.opacity=0}
+let popFor=null;
+function openPop(o,e){popFor=o;const x=h('button',{type:'button',class:'x','aria-label':'Close details'},'×');
+  x.addEventListener('click',ev=>{ev.stopPropagation();st.sel=null;closePop(true);panel();kick()});
+  popEl.replaceChildren(x,...infoNodes(o,true));popEl.hidden=false;
+  const b=banner.getBoundingClientRect(),w=popEl.offsetWidth,hh=popEl.offsetHeight;
+  let lx=e.clientX-b.left+18,ly=e.clientY-b.top-hh/2;if(lx+w>b.width-8)lx=e.clientX-b.left-w-18;
+  popEl.style.left=Math.max(8,lx)+'px';popEl.style.top=Math.max(8,Math.min(b.height-hh-8,ly))+'px';x.focus({preventScroll:true})}
+function closePop(refocus){const o=popFor;popFor=null;popEl.hidden=true;popEl.replaceChildren();
+  if(refocus&&o){const el=o.kind==='finding'?dotEls[F.indexOf(o)].g:o.dom&&o.dom.g;if(el&&el.getAttribute('tabindex')==='0')el.focus({preventScroll:true})}}
+
+function panel(){
+  const vis=visible(),tot=vis.length,P_=document.getElementById('sel');let s,title;
+  P_.replaceChildren(h('h3',{},'Selection breakdown'));
+  if(st.sel&&st.sel.kind==='finding'){const f=st.sel;s=stats([f]);title=f.id;
+    P_.append(h('div',{class:'t'},`${f.id} · ${f.sev} · ${f.action}`),h('div',{class:'m'},f.title),h('div',{class:'m'},`${AC[f.area][1]} · ${PN[f.product]} · ${f.src}`));}
+  else if(st.sel){const c=st.sel;s=c.st;title=`${rowName(c)} × ${FAMS[c.fi][1]}`;
+    P_.append(h('div',{class:'t'},title),h('div',{class:'m'},`${s.n} findings · ${Math.round(s.n/Math.max(1,tot)*100)}% of view · weighted severity ${s.avg.toFixed(2)} (${tierOf(s.avg)})`));}
+  else{s=stats(vis);title=st.group==='all'?'All findings in view':`${GR[st.group].name}: findings in view`;const top=cells.filter(c=>!c.retire&&c.st&&c.st.n).sort((a,b)=>b.st.n-a.st.n)[0];
+    P_.append(h('div',{class:'t'},top?`Biggest cluster: ${rowName(top)} × ${FAMS[top.fi][1]}`:'Nothing counted in this scope yet'),
+      h('div',{class:'m'},top?`${top.st.n} findings · weighted severity ${top.st.avg.toFixed(2)} (${tierOf(top.st.avg)}) · select a sphere or dot to inspect it`:'See the empty-state note on the chart'));}
+  P_.append(h('div',{class:'sevrow'},SEVO.map(t=>h('span',{},h('b',{},String(s.sev[t])),' '+t))));
+  document.getElementById('mixT').textContent=title;
+  document.getElementById('mixBar').replaceWith(Object.assign(mixBar(s),{id:'mixBar'}));
+  document.getElementById('mix').replaceChildren(...FIX.map(k=>h('div',{},h('span',{},h('i',{style:k==='Open'?'outline:1.5px solid #94A3B8;outline-offset:-1.5px':`background:${FIXC[k]}`}),k),h('span',{},`${s.mix[k]}${s.n?' · '+Math.round(s.mix[k]/s.n*100)+'%':''}`))));
+}
+
+/* ---------- headline (computed) ---------- */
+function copy(){const scope=F.filter(inScope),vis=visible(),n=vis.length,s=stats(vis),serious=s.sev.Critical+s.sev.Blocking,G=GR[st.group];
+  const top=cells.filter(c=>!c.retire&&c.st&&c.st.n).sort((a,b)=>b.st.n-a.st.n)[0];
+  const where=top?`The biggest cluster is ${rowName(top).toLowerCase()} × ${FAMS[top.fi][1].toLowerCase()} (${top.st.n}).`:'';
+  const pre=[st.group==='all'?'':G.name,st.prod==='all'?'':PN[st.prod]].filter(Boolean).join(' · ')+((st.group!=='all'||st.prod!=='all')?': ':'');
+  if(!scope.length&&F.some(inGroup))return[`${pre}no findings`,'Nothing matches the product filter in this group.'];
+  if(!scope.length)return[`${G.name}: not reviewed yet`,`No findings are counted for ${G.sub} in the ${N}. The templates in scope are listed on the chart.`];
+  const P={'Waiting on an answer':`${n} are waiting on an owner's answer.`,'Fix recommended':`${n} have a recommended fix.`,'Fix drafted':`${n} already have a corrected version drafted.`,'Closed or accepted by owner':`${n} are closed or accepted by the owner.`,'Open':`${n} are open.`};
+  if(st.filter==='all')return[`${pre}${n} weaknesses found. ${serious?serious+' are critical or blocking.':'None are critical or blocking.'}`,
+    (st.group==='all'?`${META.raw} were first reported; ${META.raw-N} were the same problem raised twice. `:`${Math.round(n/N*100)}% of the ${N}. `)+`${s.sev.High} are High. ${where}`];
+  return[pre+P[st.filter],`That is ${Math.round(n/Math.max(1,scope.length)*100)}% of the ${scope.length}${st.group==='all'?'':' in this group'}. ${s.sev.High} of them are High. ${where}`];}
+
+/* ---------- legend rows ---------- */
+function legend(){
+  const sc=st.view==='scatter',col=sc?SEVCOL:AREAC,L=document.getElementById('legend'),A=document.getElementById('areas');const cnt=count(visible(),col.key);
+  const keys=col.order.filter(k=>col.key!=='area'||groupAreas().includes(k));
+  L.replaceChildren(h('span',{class:'t'},(sc?'Dot colour':'Sphere tint')+' · '+col.label.toLowerCase()+':'),...keys.map(k=>{const b=h('button',{type:'button',class:st.hi===k?'hi':'','aria-pressed':String(st.hi===k),title:'Select to highlight; select again to clear'},
+    h('i',{class:k==='Open'?'o':'',style:k==='Open'?'':`background:${col.c(k)}`}),`${col.name(k)} ${cnt[k]||0}`);
+    b.addEventListener('mouseenter',()=>{if(!st.lockHi){st.hi=k;kick()}});b.addEventListener('mouseleave',()=>{if(!st.lockHi){st.hi=null;kick()}});
+    b.addEventListener('click',()=>{st.lockHi=st.hi===k&&st.lockHi?false:true;st.hi=st.lockHi?k:null;legend();kick()});return b}),
+    h('span',{class:'t'},'· hover or select to highlight'));
+  const ga=groupAreas();
+  A.replaceChildren(h('span',{class:'t'},'Areas shown:'),...(ga.length?AREAS.filter(a=>ga.includes(a[0])).map(a=>{const b=h('button',{type:'button',class:st.hidden.has(a[0])?'off':'','aria-pressed':String(!st.hidden.has(a[0]))},h('i',{style:`background:${a[2]}`}),a[1]);
+    b.addEventListener('click',()=>{st.hidden.has(a[0])?st.hidden.delete(a[0]):st.hidden.add(a[0]);st.sel=null;closePop();buildCells();refresh()});return b}):[h('span',{class:'t'},'none reviewed yet')]),
+    h('span',{class:'t'},sc?'· select a dot to pin its details':'· drag to turn · select a sphere to pin its details'));
+}
+function table(){const T=document.getElementById('tablewrap'),D=DEPTH[st.depth],rows=rowsNow().slice().reverse(),rk=D.key||'area';
+  const nm=k=>rk==='area'?AC[k][1]:PN[k],vis=visible();
+  const t1=h('table',{},h('caption',{},`Findings in view by ${rk==='area'?'review area':'product'} and family of problem (count · weighted severity, 1 = Low … 5 = Critical)`),
+    h('tr',{},h('th',{},rk==='area'?'Area':'Product'),...FAMS.map(f=>h('th',{},f[1])),h('th',{},'Total')));
+  rows.forEach(r=>{const inR=vis.filter(f=>f[rk]===r);t1.append(h('tr',{},h('td',{},nm(r)),...FAMS.map(([fm])=>{const s=stats(inR.filter(f=>f.fam===fm));return h('td',{},s.n?`${s.n} · ${s.avg.toFixed(1)}`:'–')}),h('td',{},String(inR.length))))});
+  const t2=h('table',{},h('caption',{},'Findings in view by severity and family of problem (the scatter view, as numbers)'),
+    h('tr',{},h('th',{},'Severity'),...FAMS.map(f=>h('th',{},f[1])),h('th',{},'Total')));
+  SEVO.forEach(t=>{const inT=vis.filter(f=>f.sev===t);t2.append(h('tr',{},h('td',{},t),...FAMS.map(([fm])=>{const n=inT.filter(f=>f.fam===fm).length;return h('td',{},n?String(n):'–')}),h('td',{},String(inT.length))))});
+  T.replaceChildren(vis.length?'':h('p',{style:'color:#94A3B8'},'Nothing counted in this scope yet.'),t1,t2)}
+
+/* ---------- controls ---------- */
+const groupsEl=document.getElementById('groups');
+function drawGroups(){const sel=document.getElementById('grpSel');sel.replaceChildren(...GROUPS.map(g=>{const n=F.filter(f=>inProd(f)&&(g.id==='all'||g.areas.includes(f.area))).length;
+    const o=h('option',{value:g.id},`${g.id==='all'?'All API groups':g.name} (${n?n:F.some(f=>g.id==='all'||g.areas.includes(f.area))?0:'not reviewed yet'})`);if(g.id===st.group)o.selected=true;return o}));
+  groupsEl.replaceChildren(...GROUPS.map(g=>{const n=F.filter(f=>inProd(f)&&(g.id==='all'||g.areas.includes(f.area))).length;
+  const b=h('button',{type:'button','data-k':g.id,'aria-pressed':String(st.group===g.id),title:g.integ.length?`Integrations: ${g.sub}`:'All API groups'},
+    h('b',{},g.name),h('small',{},g.sub),n?h('span',{class:'n'},`${n} `,h('small',{style:'display:inline'},'findings')):h('span',{class:'n z'},F.some(f=>g.id==='all'||g.areas.includes(f.area))?'0 with this product filter':'not reviewed yet'));
+  b.addEventListener('click',()=>{stop();setGroup(g.id)});return b}))}
+function setGroup(g){st.group=g;st.hidden.clear();st.sel=null;st.hi=null;st.lockHi=false;closePop();buildCells();refresh()}
+const pills=document.getElementById('pills');
+function drawPills(){pills.replaceChildren(...[['all','All'],...FIX.map(k=>[k,SHORT[k]||k])].map(([k,l])=>{const n=F.filter(f=>inScope(f)&&(k==='all'||f.action===k)).length;
+  const b=h('button',{type:'button','data-k':k,'aria-pressed':String(st.filter===k)},l,h('span',{},String(n)));
+  b.addEventListener('click',()=>{stop();st.filter=k;st.sel=null;closePop();refresh()});return b}))}
+function seg(id,list,key,cb){const host=document.getElementById(id);host.replaceChildren(...list.map(([v,l])=>{const b=h('button',{type:'button','data-v':v},l);b.addEventListener('click',()=>{stop();st[key]=v;cb()});return b}))}
+seg('view',[['3d','Overview (3D)'],['scatter','Findings - All'],['table','Table']],'view',()=>setView(st.view));
+seg('depth',Object.entries(DEPTH).map(([k,v])=>[k,v.label]),'depth',()=>{st.sel=null;closePop();buildCells();refresh()});
+seg('prod',[['all','All'],...PROD.map(p=>[p[0],p[0]==='Both'?'Shared (both)':p[0]])],'prod',()=>{st.sel=null;st.hi=null;st.lockHi=false;closePop();buildCells();refresh()});
+document.getElementById('grpSel').addEventListener('change',e=>{stop();setGroup(e.target.value)});
+seg('mode',[['count','Count'],['pct','% of view']],'mode',()=>{sync();kick()});
+function setView(v){st.view=v;st.sel=null;st.hi=null;st.lockHi=false;closePop();untip();st.hover=null;
+  const t=v==='table';svg.hidden=t;document.getElementById('tablewrap').hidden=!t;
+  if(v==='scatter')mixTo(1);else if(v==='3d')mixTo(0);
+  refresh()}
+function sync(){
+  [['depth','depth'],['prod','prod'],['view','view'],['mode','mode']].forEach(([id,k])=>document.getElementById(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st[k]))));
+  document.getElementById('depthW').hidden=st.view!=='3d';document.getElementById('modeW').hidden=st.view!=='3d';document.getElementById('grpW').hidden=st.view!=='scatter';groupsEl.hidden=st.view==='scatter';
+  document.getElementById('reset').hidden=st.view!=='3d';
+  document.getElementById('kick').textContent=st.view==='scatter'?'Liquid template audit · every finding by review area and family of problem':'Liquid template audit · review area × family of problem';
+  const si=STORY.findIndex(s=>s.view===st.view&&s.group===st.group&&s.filter===st.filter);[...document.getElementById('dots').children].forEach((d,i)=>d.classList.toggle('on',i===si))}
+function refresh(instant){drawGroups();drawPills();sync();retarget(instant);const[hh,s]=copy();document.getElementById('h').textContent=hh;document.getElementById('sub').textContent=s;legend();panel();table();kick()}
+
+/* ---------- story player ---------- */
+const dots=document.getElementById('dots');STORY.forEach(()=>dots.append(document.createElement('i')));
+let timer=null,step=0;const playBtn=document.getElementById('play');
+function stop(){if(timer){clearInterval(timer);timer=null;playBtn.textContent='▶ Play story'}}
+playBtn.addEventListener('click',()=>{if(timer)return stop();step=0;
+  const go=()=>{const s=STORY[step];const gChanged=s.group!==st.group;st.group=s.group;st.filter=s.filter;st.hidden.clear();
+    if(gChanged)buildCells();if(s.view!==st.view)setView(s.view);else{st.sel=null;st.hi=null;st.lockHi=false;closePop();refresh()}step++;if(step>=STORY.length)stop()};
+  playBtn.textContent='❚❚ Pause';go();timer=setInterval(go,4200)});
+
+/* ---------- orbit (TSX limits: elevation 13.4°–50°; azimuth −36°…+45°) ---------- */
+let drag=null,moved=false;
+svg.addEventListener('pointerdown',e=>{if(st.view!=='3d')return;st.touched=true;drag={x:e.clientX,y:e.clientY,az:st.az,el:st.el};moved=false;svg.classList.add('drag')});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3){moved=true;untip();st.hover=null}
+  st.az=Math.max(-36,Math.min(45,drag.az-dx*.15));st.el=Math.max(13.4,Math.min(50,drag.el+dy*.12));kick()});
+addEventListener('pointerup',()=>{if(drag){drag=null;svg.classList.remove('drag');setTimeout(()=>moved=false,0)}});
+document.getElementById('reset').addEventListener('click',()=>{st.touched=false;camTo(23.8,36)});
+
+/* ---------- notes ---------- */
+document.getElementById('pend').append(h('b',{},'Not yet in these figures: '),META.pendingText.replace(/^Not yet in these figures \(work-system reports, AS STATED\): /,'work-system reports, AS STATED. '));
+document.getElementById('notes').append(
+  h('li',{},'API groups follow the list agreed on 01.12.2026. Counted findings sit in three of the five groups: Docs & comms (W2a, W2b, AOMS), Pricing & enrichment (W3 Radar) and Contracts & CRM (ABS). User access and Underwriting have no review counted yet. Claims history and Paycol templates are in the inventory but not yet assigned to a group (OP-H9).'),
+  h('li',{},'Findings - All: one dot per finding. Across = family of problem, down = review area (largest at the top), colour = severity. Filters (API group, product, fix status) remove the findings they exclude and the rest re-pack. Each cell holds at most 26 dots on a fixed grid, so no dot can hide another. The findings have no measured values, so this is a categorical dot plot rather than an x/y scatter.'),
+  h('li',{},'Overview (3D): one tinted-glass sphere per area × family; height and size = count; depth rows = review area (smallest at the front). "Weighted severity (spec)" restores the original axis for comparison.'),
+  h('li',{},'Pop-ups: hovering shows a quick tip that clears when the pointer leaves. Selecting pins a details card; close it with ×, Esc or a click on empty space.'),
+  h('li',{},'Corrections to the spec (SC-1 to SC-5, OPEN-POINTS_hero-01.md): Critical = 5 and Blocking = 4; figures computed from the 179 findings; count axis 0–30; SVG instead of WebGL (RD-16).'));
+
+const q=new URLSearchParams(location.search);
+if(GR[q.get('group')])st.group=q.get('group'); if(q.get('filter'))st.filter=q.get('filter'); if(DEPTH[q.get('depth')])st.depth=q.get('depth'); if(['CC','D&O','Both'].includes(q.get('prod')))st.prod=q.get('prod');
+if(q.get('still'))st.touched=true;
+buildCells();
+if(q.get('view')==='scatter'){st.view='scatter';st.mix=1}else if(q.get('view')==='table'){st.view='table';svg.hidden=true;document.getElementById('tablewrap').hidden=false}
+refresh(true);
+</script>
+</body>
+</html>
