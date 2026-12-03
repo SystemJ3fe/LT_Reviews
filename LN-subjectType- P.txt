@@ -1,0 +1,46 @@
+ {
+    "header_type": "E",
+    "header_channel": "IQ",
+    "header_client": "Y00012",
+    "header_insurer_scid": "C00027",
+    "header_PolicyInceptionDate": "2024-12-01",
+    "header_QuoteRef": "L29YKF",
+    "header_productType": "PON",
+    "header_businessSource": "AGG",
+    "header_eventType": "N",
+     "subjectType": "P",
+    "name_CustomerTitle": "Mr.",
+    "name_CustomerFirstName": "Joe ",
+    "name_middleNames": "",
+    "name_CustomerSurname": "Bloggs",
+    "dateOfBirth": "1980-01-01",
+    "CustomerAddressCountryCode": "GBR",
+    "CustomerAddressCity": "LONDON",
+    "CustomerAddressCountry": "GB",
+    "CustomerAddressLine1": "Comparison Tech",
+    "CustomerAddressLine2": "1 Valentine Place",
+    "CustomerAddressPostcode": "SE1 8QH",
+    "address": [
+        {
+            "addressType": "R",
+            "countryCode": "GBR",
+            "PremisesAddressAddressLine1": "Comparison Tech",
+            "PremisesAddressAddressLine2": "1 Valentine Place",
+            "PremisesAddressCity": "LONDON",
+            "PremisesAddressCountry": "GB",
+            "PremisesAddressPostcode": "SE1 8QH",
+            "FullAddress": "Comparison Tech 1 Valentine Place SE1 8QH LONDON"
+        },
+        {
+            "addressType": "R",
+            "countryCode": "GBR",
+            "PremisesAddressAddressLine1": "Comparison Tech",
+            "PremisesAddressAddressLine2": "1 Valentine Place",
+            "PremisesAddressCity": "LONDON",
+            "PremisesAddressCountry": "GB",
+            "PremisesAddressPostcode": "SE1 8QH",
+            "FullAddress": "Comparison Tech 1 Valentine Place SE1 8QH LONDON"
+       
+        }
+    ]
+}

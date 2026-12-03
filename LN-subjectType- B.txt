@@ -1,0 +1,45 @@
+ {
+    "header_type": "E",
+    "header_channel": "IQ",
+    "header_client": "Y00012",
+    "header_insurer_scid": "C00027",
+    "header_PolicyInceptionDate": "2024-12-01",
+    "header_QuoteRef": "L29YKF",
+    "header_productType": "PON",
+    "header_businessSource": "AGG",
+    "header_eventType": "N",
+    "subjectType": "B",
+    "name_InsuredName": "Best Clothing Ltd.",
+    "name_TradingName": "Best Clothing",
+    "CompanyRegNumber": "1234567A",
+    "name_nameString": "",
+    //additional fields for Middleware below
+    "CustomerAddressCountryCode": "GBR",
+    "CustomerAddressCity": "LONDON",
+    "CustomerAddressCountry": "GB",
+    "CustomerAddressLine1": "7 Belvoir Road",
+    "CustomerAddressLine2": "LONDON",
+    "CustomerAddressPostcode": "SE1 8QH",
+    "address": [
+        {
+            "addressType": "R",
+            "countryCode": "GBR",
+            "PremisesAddressAddressLine1": "3 Jackson Close, Speldhurst Road",
+            "PremisesAddressAddressLine2": "LONDON",
+            "PremisesAddressCity": "LONDON",
+            "PremisesAddressCountry": "GB",
+            "PremisesAddressPostcode": "SE22 0QY",
+             "FullAddress": "Comparison Tech 1 Valentine Place SE1 8QH LONDON"
+        },
+        {
+            "addressType": "R",
+            "countryCode": "GBR",
+            "PremisesAddressAddressLine1": "16 Park Vista",
+            "PremisesAddressAddressLine2": "LONDON",
+            "PremisesAddressCity": "LONDON",
+            "PremisesAddressCountry": "GB",
+            "PremisesAddressPostcode": "SE10 9LZ",
+            "FullAddress": "Comparison Tech 1 Valentine Place SE1 8QH LONDON1"
+        }
+    ]
+}

@@ -1,0 +1,36 @@
+Status: Success
+HttpStatus: OK
+Content: 
+<SOAP-ENV:Envelope SOAP-ENV:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns1="http://www.insuranceinitiatives.co.uk" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:SOAP-ENC="http://schemas.xmlsoap.org/soap/encoding/"><SOAP-ENV:Body><ns1:iiProcessRequestResponse><return xsi:type="xsd:string"><![CDATA[<response>
+<header>
+        <iilReference>348665564906240</iilReference>
+        <client>X00007</client>
+    
+        <message>
+            <type>W</type>
+            <code>123</code>
+            <description>Retrospective Date is missing. Set to 2024-01-19.</description>
+        </message>
+        <message>
+            <type>W</type>
+            <code>404</code>
+            <description>Address 1 for Subject 2 is Residential. Subject is Business Type.</description>
+        </message>
+        <message>
+            <type>W</type>
+            <code>760</code>
+            <description>Risk Insights Kel - Call Failed.</description>
+        </message>
+</header>
+<insurer client="C00027" iilReference="348665564907240">
+     <capstone>
+            <enrichmentData>00581W00</enrichmentData>
+            <enrichmentData>670WW481</enrichmentData>
+            <enrichmentData>IM86199W</enrichmentData>
+            <enrichmentData>30211110</enrichmentData>
+            <enrichmentData>99WWZW9Y</enrichmentData>
+     </capstone>
+<strategyOutput>
+	<outputs n="7136981155" v1="10377009" v2="100060404926" v3="000000000000" v4="00" v5="00" v6="00" v7="00" v8="00" v9="4.8" v10="7.6" v11="-1" v12="-1" v13="-1" v14="OS" v15="95.760999991778277" v16="1" v17="HP255939" v18="1" v19="95.7609999917783" v20="371.185650014108" v21="No" v22="HP255939" v23="1" v24="95.7609999917783" v25="371.185650014108" v26="No" v27="" v28="" v29="No" />
+</strategyOutput></insurer>
+</response>]]></return></ns1:iiProcessRequestResponse></SOAP-ENV:Body></SOAP-ENV:Envelope>
