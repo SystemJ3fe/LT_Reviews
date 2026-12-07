@@ -1,0 +1,1449 @@
+{
+ "wave": "W2b",
+ "date": "2026-11-25",
+ "findings": {
+  "DC-BX-70": {
+   "id": "DC-BX-70",
+   "sev": "High",
+   "text": "<b>Customer or premises city is not escaped.</b> The <code>PostTown</code> line ends <code>| default:\"NA\" |  }}</code>, a filter with no name, so the value goes out as typed. A city containing <code>&amp;</code> or <code>&lt;</code> makes the whole document not well-formed. The quote templates have <code>escape</code> on the same element.",
+   "was": "N4",
+   "cls": "BASELINE-ISSUE",
+   "host": "Both",
+   "ev": "proven (local, both syntax levels)",
+   "status": "open",
+   "fix": "<code>| default:\"NA\" | escape</code>",
+   "applied": "F1",
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "491 (premises city)"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "105 (customer city)"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-71": {
+   "id": "DC-BX-71",
+   "sev": "Medium",
+   "text": "<b>The convictions loop miscounts when the count is text.</b> <code>CountConvictions | minus: 1</code> throws at syntax level 20 for a numeric string or an empty string; the assign is skipped and <code>count</code> keeps the value 4 from an earlier loop, so 5 blocks are written whatever the real count. At level 22 numeric strings work but <code>\"\"</code> still fails. The samples carry <code>0.0</code>, so they never show it.",
+   "was": "N8",
+   "cls": "BASELINE-ISSUE",
+   "host": "Verify (syntax level)",
+   "ev": "proven (local); host level unknown",
+   "status": "carried-in",
+   "fix": "Do not do arithmetic on a possibly-text value, and use a dedicated variable instead of <code>count</code>. Needs a developer and BA choice.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "375"
+     ],
+     [
+      "bx-nbq",
+      "372"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "365"
+     ],
+     [
+      "bx-mtaq",
+      "374"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-inv",
+      "433"
+     ],
+     [
+      "bx-invw",
+      "357"
+     ],
+     [
+      "bx-rns",
+      "338"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-72": {
+   "id": "DC-BX-72",
+   "sev": "Medium",
+   "text": "<b>Clause validation can never fire.</b> The loops test the field <i>names</i> (and the list string starts with a space), so <code>errors</code> stays empty and <code>Status</code> is always <code>success</code>. <code>ClauseReference</code> and <code>ClauseTitle</code> are mandatory in the XSD. In the NB policy the premises gate also tests <code>Instances.endorsementList.size</code> on an array, which is always false.",
+   "was": "N6",
+   "cls": "BASELINE-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "carried-in",
+   "fix": "Test the assigned values and trim the list. Behaviour change when a clause cannot be parsed: needs BA approval.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "27, 41 (and 35)"
+     ],
+     [
+      "bx-nbq",
+      "28, 42"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "26, 40"
+     ],
+     [
+      "bx-mtaq",
+      "26, 40"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-73": {
+   "id": "DC-BX-73",
+   "sev": "Medium",
+   "text": "<b>A clause can print under the wrong address, with no error.</b> The premise address defaults to premise 1 (<code>docsindex</code> 0) when the clause index is not in <code>Premises_IndexList</code>, when the list is missing, or when it has spaces (<code>\"1, 3\"</code>). Clause matching itself is correct for lists <code>1,2,3</code> and <code>1,3</code>, with an integer or a text index.",
+   "was": "N2, N1",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local, both levels); index model unconfirmed",
+   "status": "carried-in",
+   "fix": "Compare after <code>strip</code>; default <code>-1</code> and print the address only when found. Settle the index model first (integration owner).",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "158\u2013164, 298\u2013304"
+     ],
+     [
+      "bx-nbq",
+      "155\u2013161, 295\u2013301"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "153\u2013163, 288\u2013299"
+     ],
+     [
+      "bx-mtaq",
+      "157\u2013168, 297\u2013308"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-invw",
+      "135\u2013146, 277\u2013288"
+     ],
+     [
+      "bx-rns",
+      "118\u2013129, 258\u2013269"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-74": {
+   "id": "DC-BX-74",
+   "sev": "Low",
+   "text": "<b>Bare <code>.size</code> on lists that may be missing.</b> A missing <code>endorsementList</code> or <code>Instances</code> logs an error and renders here; behaviour on the host is not known.",
+   "was": "N17",
+   "cls": "BASELINE-ISSUE",
+   "host": "Verify",
+   "ev": "inferred; no crash locally",
+   "status": "carried-in",
+   "fix": "Assign <code>| size</code> first, as the policy-level block already does. Host test 5.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "35, 144, 153, 280, 284, 293"
+     ],
+     [
+      "bx-nbq",
+      "36, 141, 150, 277, 281, 290"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "34, 143, 150, 270, 274, 283"
+     ],
+     [
+      "bx-mtaq",
+      "34, 143, 152, 279, 283, 292"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-inv",
+      "6 hits"
+     ],
+     [
+      "bx-invw",
+      "121, 130, 259, 263, 272"
+     ],
+     [
+      "bx-rns",
+      "5 hits"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-75": {
+   "id": "DC-BX-75",
+   "sev": "Low",
+   "text": "<b>The clause block is written twice</b>, under <code>&lt;Clause&gt;</code> and again under <code>&lt;Terrorism&gt;</code>. The XSD allows both and the agreed MTA example has clauses under <code>Terrorism</code>, so this is a question for Docs &amp; Comms (SQ-7). Duplicated code also doubles any fix.",
+   "was": "CF-2",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "inferred (code, XSD, example)",
+   "status": "carried-in",
+   "fix": "Ask Docs &amp; Comms. If intended, extract the shared logic.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "123 and 258"
+     ],
+     [
+      "bx-nbq",
+      "120 and 255"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "123 and 248"
+     ],
+     [
+      "bx-mtaq",
+      "122 and 257"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-invw",
+      "99 and 236"
+     ],
+     [
+      "bx-rns",
+      "83 and 218"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-76": {
+   "id": "DC-BX-76",
+   "sev": "Medium",
+   "text": "<b>Required elements have no default.</b> <code>DayOneUpliftPercentage</code>, the Terrorism <code>HasInsured</code> (mandatory <code>Yes</code>/<code>No</code>) and <code>HasBreach</code> render empty when the source is missing. The quote and NB siblings already have defaults for some of these, so the templates disagree with each other.",
+   "was": "",
+   "cls": "ONE-SIDED-FIX",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "<code>default:0</code> and <code>default:\"No\"</code>, as the siblings do.",
+   "applied": "F2",
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "259 (Terrorism HasInsured)"
+     ],
+     [
+      "bx-nbq",
+      "256 (Terrorism HasInsured)"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "193 (DayOneUplift), 249 (Terrorism HasInsured), 457 (HasBreach)"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-77": {
+   "id": "DC-BX-77",
+   "sev": "Low",
+   "text": "<b>Spaces sit inside element values</b> (<code>&gt; {{ x }}&lt;</code>), so the value arrives with spaces. One padded <code>xs:dateTime</code> (<code>MostRecentCCJDate</code>) is rejected by libxml2; a strict XSD whitespace rule would trim it, so acceptance depends on the consumer (SQ-10).",
+   "was": "",
+   "cls": "BASELINE-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Remove the spaces. Whitespace only.",
+   "applied": "F4",
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "6 values"
+     ],
+     [
+      "bx-nbq",
+      "6 values"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "414, 418, 422, 432, 479"
+     ],
+     [
+      "bx-mtaq",
+      "6 values"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-inv",
+      "7 values"
+     ],
+     [
+      "bx-invw",
+      "7 values (80, 407, 411, 415, 425, 472)"
+     ],
+     [
+      "bx-rns",
+      "6 values"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-78": {
+   "id": "DC-BX-78",
+   "sev": "Low",
+   "text": "<b>A blank trade is not skipped.</b> The trade loop skips <code>\"n/a\"</code> and missing values but not <code>\"\"</code>, so a blank trade becomes a business activity with <code>NA</code>.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Add <code>!= blank</code> once BA confirms (the W2a blank-trades question).",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "363"
+     ],
+     [
+      "bx-nbq",
+      "360"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "353"
+     ],
+     [
+      "bx-mtaq",
+      "362"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-79": {
+   "id": "DC-BX-79",
+   "sev": "High",
+   "text": "<b>The templates read a different GetEndorsements shape from the one the API returns.</b> They read <code>externalAPIName</code>, <code>multiItem.multiItem[]</code>, <code>VariableValue</code> and <code>Instances</code>. The API (YAML and two real responses) returns <code>multiItems</code>, <code>variableValue</code> and <code>instances</code>, with no <code>externalAPIName</code>. With only the name added, policy-level clauses print and <b>no premises clauses print at all</b>, with <code>Status</code> still <code>success</code>. Reshaped as in RCA 4.1, every clause lands on the right premise (MTA premises 1 to 3 get 2, 3 and 3 clauses; NB premises 1 and 2 get 2 and 3).",
+   "was": "N10",
+   "cls": "VALIDATE",
+   "host": "Verify",
+   "ev": "proven (local) with real responses; host reshape unknown",
+   "status": "carried-in",
+   "fix": "Integration owner: settle the contract (reshape in the Function App, or read the documented shape in the template) and add a check that fails loudly when premises endorsements exist but none are written.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "externalAPIName 22, 125, 261; premises path 34, 139, 279"
+     ],
+     [
+      "bx-nbq",
+      "externalAPIName 23, 122, 258; premises path 35, 136, 276"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "externalAPIName 21, 125, 251; premises path 33, 139, 269"
+     ],
+     [
+      "bx-mtaq",
+      "externalAPIName 21, 124, 260; premises path 33, 138, 278"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-invw",
+      "externalAPIName 101, 239; premises path 116, 258"
+     ],
+     [
+      "bx-rns",
+      "externalAPIName 85, 221; premises path 99, 239"
+     ]
+    ]
+   },
+   "layer": "2 or 5"
+  },
+  "DC-BX-80": {
+   "id": "DC-BX-80",
+   "sev": "Medium",
+   "text": "<b>A <code>Yes</code>/<code>No</code> element defaults to <code>0</code> or <code>NA</code>.</b> <code>HasAmendmends</code> (MTA quote), <code>Legislation</code>, <code>WelfareLegislation</code> and <code>HasClaims</code> (NB quote), <code>HasClaims</code> (invitation and invitation <code>-wodv</code>) and <code>HasFloodHistory</code> (invitation <code>-wodv</code>) fall back to a value the XSD does not allow. One-sided: the policy siblings have <code>\"No\"</code>. Proven by removing the source value.",
+   "was": "",
+   "cls": "ONE-SIDED-FIX",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "<code>default:\"No\"</code>.",
+   "applied": "F3",
+   "where": {
+    "NB": [
+     [
+      "bx-nbq",
+      "467, 468 (Legislation, WelfareLegislation), 520 (HasClaims)"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtaq",
+      "403 (HasAmendmends)"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-inv",
+      "582 (HasClaims)"
+     ],
+     [
+      "bx-invw",
+      "502 (HasFloodHistory), 506 (HasClaims)"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-81": {
+   "id": "DC-BX-81",
+   "sev": "Medium",
+   "text": "<b>The policy schedule writes its header elements out of XSD order.</b> <code>PolicyNumber</code>, <code>RenewalDate</code> and <code>ProcessingBranch</code> come before the premium elements; the XSD sequence puts them after. The older MTA quote example and the NB policy example have the same order, so the examples and the XSD disagree (SQ-2). The MTA quote template already follows the XSD.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Re-order as the MTA quote schedule does, once Docs &amp; Comms confirms the order (SQ-2).",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "66\u201370"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "65\u201367"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-82": {
+   "id": "DC-BX-82",
+   "sev": "Medium",
+   "text": "<b><code>RenewalDate</code> is mandatory but empty at the MTA-quote stage.</b> The Referred payload has no <code>IN_AOMS_RenewalDate</code>, so the element is empty (invalid <code>xs:dateTime</code>). The Bind payload has it.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Confirm whether the date exists when the MTA quote is produced (SQ-12); then agree a default or a stage rule.",
+   "applied": null,
+   "where": {
+    "MTA": [
+     [
+      "bx-mtaq",
+      "76"
+     ],
+     [
+      "bx-mtap",
+      "66"
+     ]
+    ]
+   },
+   "layer": "1 or 3"
+  },
+  "DC-BX-83": {
+   "id": "DC-BX-83",
+   "sev": "Low",
+   "text": "<b>The wall and roof <code>Percentage</code> has no default.</b> A material with a blank percentage gives an empty <code>xs:decimal</code>, which is invalid. In the current payloads the plain percentage field is <i>absent</i> when blank (an <code>_def</code> helper holds 0.0). The two invitation templates read the <code>_def</code> helper for the wall percentage and avoid the empty element; the MTA, NB and renewal schedule templates read the plain field and print it empty (proven with a synthetic wall material). The plain names are the data dictionary's, so this is a choice to confirm, not a mistake in itself.",
+   "was": "",
+   "cls": "BASELINE-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Default or skip when blank (agree with the owner).",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "502, 514"
+     ],
+     [
+      "bx-nbq",
+      "499, 511"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "492, 504"
+     ],
+     [
+      "bx-mtaq",
+      "501, 513"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-inv",
+      "561, 573"
+     ],
+     [
+      "bx-invw",
+      "485, 497"
+     ],
+     [
+      "bx-rns",
+      "470, 487"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-84": {
+   "id": "DC-BX-84",
+   "sev": "Low",
+   "text": "<b>Text elements default to the number 0.</b> A missing branch phone number, broker name or number, or insured name prints <code>0</code>; the siblings use <code>NA</code>.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Default <code>\"NA\"</code> after the BA answer.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "69 (BranchPhoneNumber)"
+     ],
+     [
+      "bx-nbq",
+      "107\u2013108 (broker name and number)"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-inv",
+      "173 (OrganisationName)"
+     ],
+     [
+      "bx-invw",
+      "50 (OrganisationName)"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-85": {
+   "id": "DC-BX-85",
+   "sev": "High",
+   "text": "<b>The renewal invitation needs its clause arrays at the root, but the real payload carries them inside the payload.</b> It reads <code>CurrentPolicyClauses</code>, <code>PreviousPolicyClauses</code>, <code>CurrentPremisesClauses</code> and <code>PreviousPremisesClauses</code> as bare root variables (by design, per the clause-array note). The real renewal payload has them beside <code>Premises</code>, which the template sees as <code>docsandcomms</code>. As supplied, <b>no clause statuses print</b>. With the arrays at root it is correct, including a simulated underwriting change (Added, Removed, Current).",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Verify",
+   "ev": "proven (local) on a real renewal payload; host binding unknown",
+   "status": "open",
+   "fix": "Document the root-level requirement and add a visible check when the arrays are empty; or read <code>docsandcomms.</code> if that is where they arrive. Settle with one correlated BX renewal run.",
+   "applied": null,
+   "where": {
+    "RN": [
+     [
+      "bx-inv",
+      "22\u2013141 (policy level), 225\u2013282 and 340\u2013401 (premises)"
+     ]
+    ]
+   },
+   "layer": "2"
+  },
+  "DC-BX-86": {
+   "id": "DC-BX-86",
+   "sev": "Medium",
+   "text": "<b>Clause codes and titles are not escaped in the premises block.</b> Twelve emits lack <code>escape</code>; a title containing <code>&amp;</code> or <code>&lt;</code> makes the document not well-formed (proven). The policy-level titles in the same template are escaped. Twenty numeric excess emits across the three renewal templates (8, 4 and 8) also lack <code>escape</code>. The invitation <code>-wodv</code> has no clause-code or title defect: its clause emits are escaped.",
+   "was": "",
+   "cls": "BASELINE-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Add <code>| escape</code> to all twelve clause emits and the excess emits.",
+   "applied": "F5",
+   "where": {
+    "RN": [
+     [
+      "bx-inv",
+      "244, 245, 252, 253, 271, 272, 361, 362, 370, 371, 390, 391; excess 203\u2013218"
+     ],
+     [
+      "bx-invw",
+      "80, 81, 84, 85, 90, 91, 94, 95 (excess)"
+     ],
+     [
+      "bx-rns",
+      "75, 76, 79, 80 (excess)"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-87": {
+   "id": "DC-BX-87",
+   "sev": "Medium",
+   "text": "<b><code>TotalLastYearPremium</code> is written before <code>AnnualPremium</code>.</b> The XSD puts it straight after <code>TotalAnnualPremium</code> (position 19 of the sequence), and the valid invitation example does too. All three renewal templates break the sequence.",
+   "was": "",
+   "cls": "BASELINE-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Move the element after <code>TotalAnnualPremium</code>.",
+   "applied": "F6",
+   "where": {
+    "RN": [
+     [
+      "bx-inv",
+      "157"
+     ],
+     [
+      "bx-invw",
+      "35"
+     ],
+     [
+      "bx-rns",
+      "32"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-88": {
+   "id": "DC-BX-88",
+   "sev": "Low",
+   "text": "<b>Filter order on <code>TotalLastYearPremium</code>.</b> <code>| escape | default: 0</code> in the renewal schedule. On the local engine a missing or empty value still gives <code>0</code>, so the default does fire; this is hygiene, not a defect here.",
+   "was": "",
+   "cls": "BASELINE-ISSUE",
+   "host": "Verify",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Order <code>default</code> then <code>escape</code>, as the invitation does. Host test 8.",
+   "applied": "F6",
+   "where": {
+    "RN": [
+     [
+      "bx-rns",
+      "32"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-BX-89": {
+   "id": "DC-BX-89",
+   "sev": "Medium",
+   "text": "<b>Two clause index models in one family.</b> The invitation matches a clause index to the premise's <i>array position</i>; the NB, MTA and renewal-schedule templates map the index through <code>Premises_IndexList</code>. After a removal (list <code>1,3</code>), one model loses premise 3's clauses and the other prints them. Proven both ways; which model Instanda and DeltaView use is not known.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Integration owner settles one model; then align.",
+   "applied": null,
+   "where": {
+    "RN": [
+     [
+      "bx-inv",
+      "227, 344"
+     ]
+    ]
+   },
+   "layer": "1 or 3"
+  },
+  "DC-BX-90": {
+   "id": "DC-BX-90",
+   "sev": "Low",
+   "text": "<b>Which invitation variant runs live cannot be proven from the files.</b> The with-DeltaView invitation, the without-DeltaView invitation (1.1.0.0, reviewed here) and the renewal schedule take different inputs and print different clause information: Current, Added and Removed; <code>Current</code> for every clause; or no status.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Verify",
+   "ev": "inferred (clause-array note)",
+   "status": "open",
+   "fix": "Integration owner confirms the selection rule.",
+   "applied": null,
+   "where": {
+    "RN": [
+     [
+      "bx-inv",
+      "n/a"
+     ]
+    ]
+   },
+   "layer": "2 or 5"
+  },
+  "DC-BX-91": {
+   "id": "DC-BX-91",
+   "sev": "Low",
+   "text": "<b>Current equals Previous on the real renewal payload</b>, so every clause shows as Current. This fits the mirror-then-replace proposal (UTS-19331), where genuinely updated current clauses exist only after underwriting applies them at Quote stage. Not a template defect; the Added and Removed output depends on that state.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "n/a",
+   "ev": "real payload; clause-array note (inferred)",
+   "status": "open",
+   "fix": "Confirm whether the workaround is deployed and at which stage the schedule is produced.",
+   "applied": null,
+   "where": {
+    "RN": [
+     [
+      "bx-inv",
+      "n/a"
+     ]
+    ]
+   },
+   "layer": "3"
+  },
+  "DC-BX-92": {
+   "id": "DC-BX-92",
+   "sev": "Low",
+   "text": "<b>Hygiene.</b> Trailing whitespace (19 to 27 lines per BX template), spaces before pipes, and a stale byte-identical copy of the renewal schedule (<code>renewalschedule-transform-request</code>, SHA <code>6ff67c2e9d</code>) that should be synced or retired.",
+   "was": "",
+   "cls": "BASELINE-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Trim trailing whitespace at the next release; retire or sync the duplicate.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "bx-nbp",
+      "19 lines"
+     ],
+     [
+      "bx-nbq",
+      "27 lines"
+     ]
+    ],
+    "MTA": [
+     [
+      "bx-mtap",
+      "20 lines"
+     ],
+     [
+      "bx-mtaq",
+      "24 lines"
+     ]
+    ],
+    "RN": [
+     [
+      "bx-inv",
+      "27 lines"
+     ],
+     [
+      "bx-invw",
+      "27 lines"
+     ],
+     [
+      "bx-rns",
+      "25 lines"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-54": {
+   "id": "DC-LB-54",
+   "sev": "High",
+   "text": "<b>The LB policy schedules print the quote reference where the policy number belongs, and never print the policy number.</b> <code>AgreementReferenceNumber</code> reads <code>QuoteRef</code>; there is no <code>PolicyNumber</code> element. The LB payload carries a policy number. The BX policy schedules emit <code>PolicyNumber</code>. The 1.0.0.5 MTA fix (C2) put the policy number in <code>AgreementReferenceNumber</code>, but the deployed version is 1.0.0.1. The agreed D&amp;O policy examples carry <code>AgreementReferenceNumber</code> only, so which identifier belongs there is a schema question (SQ-18).",
+   "was": "Q46, C2",
+   "cls": "DEFECT",
+   "host": "Both",
+   "ev": "proven (local); payload and examples checked",
+   "status": "carried-in",
+   "fix": "Held back: set <code>AgreementReferenceNumber</code> from <code>PolicyNumber</code> (fall back to <code>QuoteRef</code>) once Docs &amp; Comms and the BA confirm (SQ-18).",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "lb-nbp",
+      "47"
+     ]
+    ],
+    "MTA": [
+     [
+      "lb-mtap",
+      "47"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-55": {
+   "id": "DC-LB-55",
+   "sev": "High",
+   "text": "<b>The LB templates depend on a syntax level the host may not run.</b> They write values as <code>&lt;X&gt;</code>, a new line, <code>{{- ... -}}</code>, a new line, <code>&lt;/X&gt;</code> and rely on the dashes to trim. At DotLiquid syntax level 20 (the default) the dashes on output tags do not trim, so values arrive as <code>\"\\nNo\\t\\t\"</code>: <b>6, 6, 10 and 9 XSD errors</b> in the four templates, against 1, 1, 0 and 0 at level 22. The BX templates give identical results at both levels.",
+   "was": "",
+   "cls": "DEFECT",
+   "host": "Verify (syntax level)",
+   "ev": "proven (local, levels 20 and 22); host level unknown",
+   "status": "open",
+   "fix": "Write each value on one line, <code>&lt;X&gt;{{ ... }}&lt;/X&gt;</code>. Output is identical at either level (proven).",
+   "applied": "F7",
+   "where": {
+    "NB": [
+     [
+      "lb-nbp",
+      "78 emits"
+     ],
+     [
+      "lb-nbq",
+      "77 emits"
+     ]
+    ],
+    "MTA": [
+     [
+      "lb-mtap",
+      "49 emits"
+     ],
+     [
+      "lb-mtaq",
+      "48 emits"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-56": {
+   "id": "DC-LB-56",
+   "sev": "Medium",
+   "text": "<b>Excess amounts can print as invalid numbers.</b> <code>| append: '.00' | default: 0</code> adds <code>.00</code> to every value, so <code>\u00a31,000.50</code> becomes <code>1000.50.00</code> and a blank becomes <code>.00</code>; the default can never fire because the appended text is never blank.",
+   "was": "DMS2",
+   "cls": "BASELINE-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Add <code>.00</code> only when the amount has no decimal point. Valid outputs do not change.",
+   "applied": "F8",
+   "where": {
+    "NB": [
+     [
+      "lb-nbp",
+      "92, 96, 101, 106"
+     ],
+     [
+      "lb-nbq",
+      "88, 92, 97, 102"
+     ]
+    ],
+    "MTA": [
+     [
+      "lb-mtap",
+      "89, 93, 98, 103"
+     ],
+     [
+      "lb-mtaq",
+      "88, 92, 97, 102"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-57": {
+   "id": "DC-LB-57",
+   "sev": "Medium",
+   "text": "<b><code>Yes</code>/<code>No</code> elements default to <code>0</code> or <code>NA</code>.</b> Thirteen defaults across the four templates: <code>IsOperatingInHighRiskSector</code> (<code>NA</code>), <code>ChangesMadeToMembersBenefitsInPast12Months</code> (<code>0</code>), <code>HasAmendmends</code> in the MTA quote (<code>0</code>) and <code>Legislation</code>, <code>WelfareLegislation</code> in the NB templates (<code>0</code>). Several sit behind gates, so the sample never reaches them; proven with targeted payloads.",
+   "was": "",
+   "cls": "SHARED-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "<code>default: 'No'</code>.",
+   "applied": "F3",
+   "where": {
+    "NB": [
+     [
+      "lb-nbp",
+      "184 (high-risk answer), 365, 366 (Legislation, WelfareLegislation), 493 (benefits changes)"
+     ],
+     [
+      "lb-nbq",
+      "180 (high-risk answer), 360, 361 (Legislation, WelfareLegislation), 488 (benefits changes)"
+     ]
+    ],
+    "MTA": [
+     [
+      "lb-mtap",
+      "179 (high-risk answer), 444 (benefits changes)"
+     ],
+     [
+      "lb-mtaq",
+      "178 (high-risk answer), 257 (HasAmendmends), 440 (benefits changes)"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-58": {
+   "id": "DC-LB-58",
+   "sev": "High",
+   "text": "<b>Customer city is not escaped in the MTA policy schedule.</b> Same nameless filter as DC-BX-70. The LB MTA quote has <code>escape</code>, so this is a one-sided fix.",
+   "was": "",
+   "cls": "ONE-SIDED-FIX",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "<code>| default:\"NA\" | escape</code>",
+   "applied": "F1",
+   "where": {
+    "MTA": [
+     [
+      "lb-mtap",
+      "78"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-59": {
+   "id": "DC-LB-59",
+   "sev": "Medium",
+   "text": "<b>Clause validation can never fire</b> (same as DC-BX-72): the loop tests the field names and the list starts with a space.",
+   "was": "",
+   "cls": "SHARED-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "As DC-BX-72; BA approval for the behaviour change.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "lb-nbp",
+      "26"
+     ],
+     [
+      "lb-nbq",
+      "26"
+     ]
+    ],
+    "MTA": [
+     [
+      "lb-mtap",
+      "26"
+     ],
+     [
+      "lb-mtaq",
+      "26"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-60": {
+   "id": "DC-LB-60",
+   "sev": "Medium",
+   "text": "<b>The convictions loop miscounts when the count is text</b> (same as DC-BX-71).",
+   "was": "",
+   "cls": "SHARED-ISSUE",
+   "host": "Verify (syntax level)",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "As DC-BX-71.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "lb-nbp",
+      "234"
+     ],
+     [
+      "lb-nbq",
+      "229"
+     ]
+    ],
+    "MTA": [
+     [
+      "lb-mtap",
+      "229"
+     ],
+     [
+      "lb-mtaq",
+      "228"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-61": {
+   "id": "DC-LB-61",
+   "sev": "Low",
+   "text": "<b>Gates compare exact-case text, and one gate names a trade.</b> Four gates per file (<code>== 'Yes'</code>, <code>== 'Confirmed'</code>) are not lower-cased as the BX gates are, and the high-risk section opens only when <code>PrimaryTrade == \"Resident Association\"</code>.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "inferred",
+   "status": "open",
+   "fix": "Lower-case the answers first; ask the BA whether the trade literal is intended.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "lb-nbp",
+      "182, 187, 192, 501"
+     ],
+     [
+      "lb-nbq",
+      "178, 182, 187, 496"
+     ]
+    ],
+    "MTA": [
+     [
+      "lb-mtap",
+      "177, 182, 187, 452"
+     ],
+     [
+      "lb-mtaq",
+      "176, 181, 186, 448"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-62": {
+   "id": "DC-LB-62",
+   "sev": "Low",
+   "text": "<b>No default on <code>HasBreach</code> in the MTA policy schedule</b>, which the MTA quote has. One-sided.",
+   "was": "",
+   "cls": "ONE-SIDED-FIX",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "<code>default:\"No\"</code>",
+   "applied": "F2",
+   "where": {
+    "MTA": [
+     [
+      "lb-mtap",
+      "321"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-63": {
+   "id": "DC-LB-63",
+   "sev": "Low",
+   "text": "<b>Broker name and number default to <code>0</code> in the quote templates</b> (<code>\"NA\"</code> in the policy templates), so a missing broker name prints <code>0</code>.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Default <code>\"NA\"</code> after the BA answer.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "lb-nbq",
+      "82\u201383"
+     ]
+    ],
+    "MTA": [
+     [
+      "lb-mtaq",
+      "83 (number)"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-64": {
+   "id": "DC-LB-64",
+   "sev": "Low",
+   "text": "<b>The MTA quote lacks an element the MTA policy has.</b> <code>WasLitigationAgainstProposerDirectorOrPartner</code> is written by the policy schedule only.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Ask the BA whether the quote should carry it.",
+   "applied": null,
+   "where": {
+    "MTA": [
+     [
+      "lb-mtap",
+      "336\u2013338"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-65": {
+   "id": "DC-LB-65",
+   "sev": "Low",
+   "text": "<b>Hygiene.</b> Trailing whitespace (9 and 14 lines in the two MTA files), a nested duplicate <code>EPLRequired</code> check, <code>endorsementItem.variableValue</code> against <code>[\"variableValue\"]</code> between siblings, and a generic header description.",
+   "was": "",
+   "cls": "BASELINE-ISSUE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Tidy at the next release.",
+   "applied": null,
+   "where": {
+    "MTA": [
+     [
+      "lb-mtap",
+      "9 lines"
+     ],
+     [
+      "lb-mtaq",
+      "14 lines"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-66": {
+   "id": "DC-LB-66",
+   "sev": "Low",
+   "text": "<b><code>RenewalDate</code> has no date format in the NB quote</b> (the policy template formats it). Passes the XSD on the samples.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Note only.",
+   "applied": null,
+   "where": {
+    "NB": [
+     [
+      "lb-nbq",
+      "57"
+     ]
+    ]
+   },
+   "layer": "1"
+  },
+  "DC-LB-67": {
+   "id": "DC-LB-67",
+   "sev": "Low",
+   "text": "<b>An empty <code>ProcessingBranch</code> is written before the premium elements</b> in the MTA policy schedule. At level 22 this is the one XSD error left; the agreed D&amp;O MTA policy example validates without it.",
+   "was": "",
+   "cls": "VALIDATE",
+   "host": "Both",
+   "ev": "proven (local)",
+   "status": "open",
+   "fix": "Remove or move once Docs &amp; Comms confirms (SQ-2).",
+   "applied": null,
+   "where": {
+    "MTA": [
+     [
+      "lb-mtap",
+      "49"
+     ]
+    ]
+   },
+   "layer": "1"
+  }
+ },
+ "schema_questions": [
+  {
+   "id": "SQ-1",
+   "question": "Which XSD copies and which example outputs are current? The Confluence XSDs carry no file version (all say \"Version 1.0 on 26/03/2024\"). Of the six BX examples checked, two validate against their DT XSD (NB quote, renewal invitation) and four do not (MTA policy, MTA quote, NB policy, renewal schedule). All three D&amp;O examples validate. Error counts are lower bounds: libxml2 stops at the first error in a content model.",
+   "evidence": "XSD validation of the examples",
+   "refs": "all"
+  },
+  {
+   "id": "SQ-2",
+   "question": "Element order in PolicySchedule. The XSD puts PolicyNumber, ProcessingBranch and RenewalDate after the premium elements. The BX MTA policy and NB policy templates, the MTA quote example and the NB policy example put them before; the MTA policy example and the MTA quote template follow the XSD. The LB MTA policy template writes an empty ProcessingBranch early. Does the consumer need the XSD order?",
+   "evidence": "XSD, templates, examples",
+   "refs": "DC-BX-81, DC-LB-67"
+  },
+  {
+   "id": "SQ-3",
+   "question": "IndemnityPeriod and IndemnityPeriodMonths type. The XSD says xs:decimal. The sources hold text such as \"6 months\" and \"12 months\". The MTA quote example carries 6 months; both NB examples carry numbers (12, 10). Which is right, and should the template convert the label to a number?",
+   "evidence": "XSD, payloads, examples",
+   "refs": "\u2014"
+  },
+  {
+   "id": "SQ-4",
+   "question": "Address element order. FullUnstructuredAddressLine is written before County and Country, which the XSD sequence does not allow. Both MTA examples have the same order.",
+   "evidence": "XSD, examples",
+   "refs": "\u2014"
+  },
+  {
+   "id": "SQ-5",
+   "question": "Clause structure. The agreed MTA policy example writes clause elements flat under PolicyClause and PremiseClause. The XSD and the templates use ClauseDetails and PremisesDetails wrappers. Which does the consumer read?",
+   "evidence": "XSD, example",
+   "refs": "\u2014"
+  },
+  {
+   "id": "SQ-6",
+   "question": "Envelope. The XSDs root at DocumentModel; the templates write Response then ScheduleDocumentModel. The BX NB policy example adds an InformationAssetType attribute and a DocumentFulfilmentType element the XSD lacks. What is the agreed envelope?",
+   "evidence": "XSD, examples, templates",
+   "refs": "\u2014"
+  },
+  {
+   "id": "SQ-7",
+   "question": "Clauses under Terrorism. The BX templates write every policy and premises clause a second time under Terrorism (the XSD allows it). Should Terrorism hold every clause or only terrorism ones?",
+   "evidence": "templates, XSD, example",
+   "refs": "DC-BX-75"
+  },
+  {
+   "id": "SQ-8",
+   "question": "Previous clauses. The MTA GetEndorsements response also returns PreviousPolicyClauses and PreviousPremisesClauses, which no template reads. Should an MTA schedule show them?",
+   "evidence": "real MTA response",
+   "refs": "\u2014"
+  },
+  {
+   "id": "SQ-9",
+   "question": "Clause wording as HTML in CDATA. Entities such as &amp;#39; stay literal inside CDATA. Is the wording rendered as HTML?",
+   "evidence": "real responses",
+   "refs": "\u2014"
+  },
+  {
+   "id": "SQ-10",
+   "question": "Dates with surrounding spaces (MostRecentCCJDate): does the consumer trim them? libxml2 rejects the padded value.",
+   "evidence": "XSD validation",
+   "refs": "DC-BX-77"
+  },
+  {
+   "id": "SQ-11",
+   "question": "Quote and policy differences. The BX MTA quote omits ProductCode and ProcessingBranch and adds AgreementReferenceNumber; the NB quote has AgreementReferenceNumber and no PolicyNumber (as the Quote XSD intends). Are these intended?",
+   "evidence": "same-payload diffs",
+   "refs": "\u2014"
+  },
+  {
+   "id": "SQ-12",
+   "question": "RenewalDate at MTA-quote stage. The element is mandatory but empty in the Referred payload (present at Bind). Is the date available when the MTA quote document is produced?",
+   "evidence": "Referred and Bind payloads",
+   "refs": "DC-BX-82"
+  },
+  {
+   "id": "SQ-13",
+   "question": "TotalLastYearPremium position. The XSD and the valid invitation example put it after TotalAnnualPremium; both renewal templates put it before AnnualPremium. Confirm the XSD order is the one the consumer needs (the template fix is already proposed).",
+   "evidence": "XSD, example, templates",
+   "refs": "DC-BX-87"
+  },
+  {
+   "id": "SQ-14",
+   "question": "Renewal schedule example. Doc_Renewal_Schedule.xml fails the shared renewal XSD: PremiumAmount is unexpected, RenewalDate sits right after EffectiveFromDate, and Excess holds plain amounts where the XSD requires PreviousInformation and UpdatedInformation. One XSD serves both the invitation and the schedule. Which structure is right for the renewal schedule?",
+   "evidence": "XSD validation of the example and of the <code>-wodv</code> render",
+   "refs": "\u2014"
+  },
+  {
+   "id": "SQ-15",
+   "question": "ClauseStatus on the renewal schedule. The DeltaView invitation prints Current, Added and Removed per clause; the without-DeltaView invitation prints Current for every clause (the value is fixed in the template, no previous-term comparison); the renewal schedule prints no status. Which does each document need?",
+   "evidence": "template difference",
+   "refs": "DC-BX-90"
+  },
+  {
+   "id": "SQ-16",
+   "question": "Clause title and code characters. Can a clause library title or code contain &amp; or &lt;? Premises-level titles in the invitation are not escaped.",
+   "evidence": "rendered test",
+   "refs": "DC-BX-86"
+  },
+  {
+   "id": "SQ-17",
+   "question": "QuoteReferenceNumber in the MTA quote. The LB MTA quote writes both AgreementReferenceNumber and QuoteReferenceNumber; the MTA XSD does not define QuoteReferenceNumber (the Quote XSD does). The BX MTA quote writes AgreementReferenceNumber only. Which does the MTA quote contract want?",
+   "evidence": "XSD, templates",
+   "refs": "DC-X-12"
+  },
+  {
+   "id": "SQ-18",
+   "question": "Policy identifier on the D&amp;O policy schedules. The agreed D&amp;O MTA and NB policy examples carry AgreementReferenceNumber and no PolicyNumber. The deployed LB templates (1.0.0.1) put the quote reference in AgreementReferenceNumber; the earlier 1.0.0.5 MTA fix put the policy number there; the BX policy schedules write PolicyNumber. Which identifier belongs in which element on a policy schedule?",
+   "evidence": "examples, templates, payload",
+   "refs": "DC-LB-54"
+  },
+  {
+   "id": "SQ-19",
+   "question": "Which XSD set do the LB templates use? Working reading: the _DT set, as for BX (the LB templates and the D&amp;O examples write HasAmountAssociated, which only the DT XSDs define). Confirm, or supply a separate D&amp;O XSD.",
+   "evidence": "templates, examples",
+   "refs": "programme reference v10 \u00a717.5"
+  }
+ ],
+ "drift": [
+  {
+   "id": "DC-X-01",
+   "topic": "policy identifier on policy schedules",
+   "cls": "DRIFT",
+   "severity": "High"
+  },
+  {
+   "id": "DC-X-02",
+   "topic": "value-element layout",
+   "cls": "DRIFT",
+   "severity": "High"
+  },
+  {
+   "id": "DC-X-03",
+   "topic": "<code>Yes</code>/<code>No</code> defaults",
+   "cls": "SHARED-ISSUE",
+   "severity": "Medium"
+  },
+  {
+   "id": "DC-X-04",
+   "topic": "customer or premises <code>PostTown</code> escape",
+   "cls": "ONE-SIDED-FIX",
+   "severity": "High"
+  },
+  {
+   "id": "DC-X-05",
+   "topic": "defaults the quote already has",
+   "cls": "ONE-SIDED-FIX",
+   "severity": "Medium"
+  },
+  {
+   "id": "DC-X-06",
+   "topic": "excess amount handling",
+   "cls": "EXPECTED",
+   "severity": "\u2014"
+  },
+  {
+   "id": "DC-X-07",
+   "topic": "convictions loop",
+   "cls": "SHARED-ISSUE",
+   "severity": "Medium"
+  },
+  {
+   "id": "DC-X-08",
+   "topic": "clause validation",
+   "cls": "SHARED-ISSUE",
+   "severity": "Medium"
+  },
+  {
+   "id": "DC-X-09",
+   "topic": "premises and index model",
+   "cls": "EXPECTED",
+   "severity": "\u2014"
+  },
+  {
+   "id": "DC-X-10",
+   "topic": "GetEndorsements input",
+   "cls": "EXPECTED",
+   "severity": "\u2014"
+  },
+  {
+   "id": "DC-X-11",
+   "topic": "broker number and name",
+   "cls": "DRIFT",
+   "severity": "Low"
+  },
+  {
+   "id": "DC-X-12",
+   "topic": "MTA quote reference elements",
+   "cls": "DRIFT",
+   "severity": "Low"
+  },
+  {
+   "id": "DC-X-13",
+   "topic": "header element order",
+   "cls": "ONE-SIDED-FIX",
+   "severity": "Medium"
+  },
+  {
+   "id": "DC-X-14",
+   "topic": "gate case handling",
+   "cls": "DRIFT",
+   "severity": "Low"
+  },
+  {
+   "id": "DC-X-15",
+   "topic": "wall construction percentage source",
+   "cls": "DRIFT",
+   "severity": "Medium"
+  }
+ ],
+ "proposed": {
+  "dc-completecomputer-mta-schedule-transform-request.liquid": {
+   "proposed": "dc-completecomputer-mta-schedule-transform-request_PROPOSED_1_5_0_1.liquid",
+   "version": "1.5.0.1"
+  },
+  "dc-completecomputer-mtaquoteschedule-transform-request.liquid": {
+   "proposed": "dc-completecomputer-mtaquoteschedule-transform-request_PROPOSED_1_5_0_1.liquid",
+   "version": "1.5.0.1"
+  },
+  "dc-completecomputer-newbusiness-schedule-transform-request.liquid": {
+   "proposed": "dc-completecomputer-newbusiness-schedule-transform-request_PROPOSED_1_5_0_1.liquid",
+   "version": "1.5.0.1"
+  },
+  "dc-completecomputer-newbusinessquoteschedule-transform-request.liquid": {
+   "proposed": "dc-completecomputer-newbusinessquoteschedule-transform-request_PROPOSED_1_5_0_1.liquid",
+   "version": "1.5.0.1"
+  },
+  "dc-completecomputer-renewalinvitationschedule-transform-request.liquid": {
+   "proposed": "dc-completecomputer-renewalinvitationschedule-transform-request_PROPOSED_1_5_0_1.liquid",
+   "version": "1.5.0.1"
+  },
+  "dc-completecomputer-renewalschedule-wodv-transform-request.liquid": {
+   "proposed": "dc-completecomputer-renewalschedule-wodv-transform-request_PROPOSED_1_0_0_1.liquid",
+   "version": "1.0.0.1"
+  },
+  "dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid": {
+   "proposed": "dc-completecomputer-renewalinvitationschedule-wodv-transform-request_PROPOSED_1_1_0_1.liquid",
+   "version": "1.1.0.1"
+  },
+  "dao_mtapolicyschedule-transform-request.liquid": {
+   "proposed": "dao_mtapolicyschedule-transform-request_PROPOSED_1_0_0_2.liquid",
+   "version": "1.0.0.2"
+  },
+  "dao_mtaquoteschedule-transform-request.liquid": {
+   "proposed": "dao_mtaquoteschedule-transform-request_PROPOSED_1_0_0_2.liquid",
+   "version": "1.0.0.2"
+  },
+  "dao_newbusinesspolicyschedule-transform-request.liquid": {
+   "proposed": "dao_newbusinesspolicyschedule-transform-request_PROPOSED_1_0_0_2.liquid",
+   "version": "1.0.0.2"
+  },
+  "dao_newbusinessquoteschedule-transform-request.liquid": {
+   "proposed": "dao_newbusinessquoteschedule-transform-request_PROPOSED_1_0_0_2.liquid",
+   "version": "1.0.0.2"
+  }
+ }
+}
