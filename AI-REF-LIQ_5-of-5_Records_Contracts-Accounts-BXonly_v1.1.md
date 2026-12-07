@@ -1,0 +1,2549 @@
+---
+doc_id: AI-REF-LIQ-AUDIT
+file: 5 of 5 (AI-REF-LIQ_5-of-5_Records_Contracts-Accounts-BXonly_v1.1.md)
+version: v1.1 (07.12.2026)
+contents: sections 4.5-4.7 and 4.9: finding records for ABS booking, ABS policy, MDM/Salesforce/Sparta and the BX-only APIs (Paycol, Claims History, DeltaView, Pricing Enrichment, UAMC; also RAD-BX-26)
+records_in_this_file: 79
+set: AI-REF-LIQ_1-of-5_Core-Rules-Indexes-Actions_v1.1.md; AI-REF-LIQ_2-of-5_Records_DocsComms-Emails-Routing_v1.1.md; AI-REF-LIQ_3-of-5_Records_DocsComms-Schedules-AOMS_v1.1.md; AI-REF-LIQ_4-of-5_Records_Pricing-Radar-LexisNexis_v1.1.md; AI-REF-LIQ_5-of-5_Records_Contracts-Accounts-BXonly_v1.1.md
+rules: Project custom instructions (copy in file 1 section 0). Indexes are in file 1; records are in files 2-5.
+basis: audit Round 1; templates as at 14.11.2026; samples up to 07.12.2026; status as at 07.12.2026; companion report Summary-Overview-Report_v1.1_071226 (dataset overview-data_v0.7_071226)
+generated_by: _reference/ai-reference/build_ai_reference.py (do not hand-edit; rebuild)
+---
+
+# 4. FINDING RECORDS (counted; grouped by report, most serious first)
+## 4.5 Report ABS-B: ABS policy booking (createBooking) (13 findings)
+
+### ABS-B12
+- id: ABS-B12
+- aliases: -
+- counted_in_overview: yes
+- title: The reinstatement policy reference can break the ABS transaction sequence.
+- severity: High
+- severity_label: Blocking – urgent confirmation on host system required
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT03 Text treated as a number (Arithmetic or formatting on a string value)
+- family: Unusual data breaks the output
+- pattern: P-STRING-MATH
+- classification: SHARED-ISSUE
+- host_scope: Verify
+- evidence: proven (local) at level 20 · independent check 02.12: adjusted
+- source_status: open
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L95 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L82
+- defect: `MTACancellationReinstatement_COUNT` is the per-term transaction count, the middle part of the reference (`.term.count.suffix`). It matches `PolicyId` in every sample that has both, resets at renewal, and arrives as text although the ABS input schema types it as a number. Only the reinstatement branch adds to it; other transactions pass `PolicyId` through and renewal converts with `floor`, so a high MTA count on its own is not affected. A reinstatement counts as an MTA transaction and takes the next number, with the count continuing as if the policy had never been cancelled (Jeff, 04.12.2026). At DotLiquid level 20 `plus` joins the text: "1" gives `.1.11.001` (expected `.1.2.001`), "12" gives `.1.121.001` (expected `.1.13.001`). ABS cannot process transactions out of sequence (Jeff, 04.12.2026), so on a level 20 host the reinstatement cannot be processed. At levels 21 and 22 the reference is correct. Same code as ABS-P9 in the policy transform.
+- compliance_flag: Compliance gap – critical action for the CoE team (BQ-1). The DotLiquid level of the host is not confirmed, for the Function App host or for the Logic Apps host before 01.11.2026. Until it is, whether reinstatement references were or are sent to ABS out of sequence is unknown.
+- fix: `| floor | plus: 1`, as the renewal branch does; or a numeric count from Instanda.
+- related_actions: BQ-1, BQ-2, BQ-7, HT-ABS-B-1, HT-ABS-P-1
+- symptom_tags_derived: XSD_OR_CONTRACT, NUMBER_OR_TYPE, HOST_SYNTAX_LEVEL, SEQUENCE
+- transaction_tags_derived: MTA, RENEWAL, REINSTATEMENT, CANCELLATION
+- field_tokens_derived: MTACancellationReinstatement_COUNT, term.count.suffix, PolicyId
+- search_terms: ABS-B12 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | MTACancellationReinstatement_COUNT | term.count.suffix | PolicyId | number or text type | DotLiquid syntax level | out of sequence
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B13
+- id: ABS-B13
+- aliases: -
+- counted_in_overview: yes
+- title: The template reads only the Function App input shape.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: P-ROOT-BINDING
+- classification: VALIDATE
+- host_scope: Logic Apps
+- evidence: proven (local) · independent check 02.12: confirmed
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L13–14 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L13–14
+- defect: With the Logic Apps `content` wrapper every field is reported missing.
+- fix: Decide whether Logic Apps must still call it; if so, support both shapes.
+- related_actions: BQ-6
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, HOST_INPUT_SHAPE
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-B13 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | missing or blank value
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B14
+- id: ABS-B14
+- aliases: -
+- counted_in_overview: yes
+- title: The template depends on the filter naming setting.
+- severity: High
+- severity_label: configuration risk
+- fix_recommended: yes
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: P-FILTER-CASE
+- classification: VALIDATE
+- host_scope: Function Apps
+- evidence: proven (local) · independent check 02.12: confirmed
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L17, 28, 41, 54, 67, 80 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L15, 28, 41, 54, 67
+- defect: If the host used C# naming, the call returns success with 5 lines instead of 20 (CC) or 17 (D&O), and validation is off.
+- fix: No template change. Confirm the host setting; re-run the regression set before any host change.
+- related_actions: BQ-6, HT-ABS-B-2
+- symptom_tags_derived: WRONG_FIELD_OR_VALUE, HOST_FILTER_NAMING
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-B14 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | wrong value
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B15
+- id: ABS-B15
+- aliases: -
+- counted_in_overview: yes
+- title: Typed text can break the booking.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local), latent · independent check 02.12: adjusted
+- source_status: open
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L118, 156, 180, 204, 228, 252, 276, 301, 325, 349, 374, 398, 422, 447, 471, 495, 520, 544, 570, 585, 603 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L105, 143, 167, 191, 215, 239, 263, 288, 312, 336, 361, 385, 409, 434, 458, 482, 497, 515
+- defect: Posting texts and the correlation id are not escaped. The example in the 19.11 v1.0.0.4 file handles a quote but not a backslash at levels 21 and 22, or a tab or carriage return.
+- fix: Example: `split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines`.
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: -
+- search_terms: ABS-B15 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | special character / quote / ampersand
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B20
+- id: ABS-B20
+- aliases: -
+- counted_in_overview: yes
+- title: A missing cover flag drops three booking lines.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: P-NOVAL
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local) · independent check 02.12: confirmed
+- source_status: open
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L28, 41, 54, 67, 80 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L28, 41, 54, 67
+- defect: The flags are not validated. All nine missing-flag cases (5 CC, 4 D&O) drop three lines with status success, so the booking no longer balances.
+- fix: Add the flags to the validation list.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, SILENT_FAILURE
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-B20 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | missing or blank value | status success but data missing
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B6
+- id: ABS-B6
+- aliases: -
+- counted_in_overview: yes
+- title: The commission total is written raw and not validated.
+- severity: Medium
+- severity_label: upgraded
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local) · independent check 02.12: confirmed
+- source_status: open
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L576–577, 594–595, 606 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L488–489, 506–507, 518
+- defect: If it is missing the JSON is invalid. Booking direction and aggregation level 1 are also unchecked (sent blank).
+- fix: Add all three to the validation list.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-B6 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | missing or blank value
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B16
+- id: ABS-B16
+- aliases: -
+- counted_in_overview: yes
+- title: A blank number passes validation.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local), latent · independent check 02.12: confirmed
+- source_status: open
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L20, 33, 46, 59, 72, 85 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L20, 33, 46, 59, 72
+- defect: Only missing values are checked. An empty string or a space in a numeric field gives invalid JSON. No sample holds one. The v1.0.0.4 example catches an empty string but not a space.
+- fix: Check numeric fields for blank as well as missing.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-B16 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | invalid JSON | missing or blank value | number or text type
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B17
+- id: ABS-B17
+- aliases: -
+- counted_in_overview: yes
+- title: The list checks fields that are never sent.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-VALIDATION-LIST
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (script) · independent check 02.12: confirmed
+- source_status: open
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L12 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L12
+- defect: CC validates two accounting booking ids that are never emitted. Both lists repeat PolicyId and the parent booking id.
+- fix: Align the list with the output.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: PolicyId
+- search_terms: ABS-B17 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | PolicyId | missing or blank value
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B18
+- id: ABS-B18
+- aliases: -
+- counted_in_overview: yes
+- title: installmentId is fixed at 1001.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT13 Hard-coded values (Hard-coded constants)
+- family: Housekeeping and control
+- pattern: P-HARDCODED
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local) · independent check 02.12: confirmed
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L127 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L114
+- defect: It stays 1001 when InstallmentRef is 1002.
+- fix: Confirm whether it should follow the reference.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: InstallmentRef, installmentId
+- search_terms: ABS-B18 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | InstallmentRef | installmentId
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B19
+- id: ABS-B19
+- aliases: -
+- counted_in_overview: yes
+- title: The percentage unit is unconfirmed.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: P-SPEC-AC
+- classification: VALIDATE
+- host_scope: Both
+- evidence: inferred · independent check 02.12: unverified
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L145, 169, 193, 217, 241, 265, 290, 314, 338, 363, 387, 411, 436, 460, 484, 509, 533, 559 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L132, 156, 180, 204, 228, 252, 277, 301, 325, 350, 374, 398, 423, 447, 471
+- defect: Rates are sent as fractions (0.12, 0.25, 0.3); a guide shows 12.0.
+- fix: Confirm the unit with ABS.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-B19 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B21
+- id: ABS-B21
+- aliases: -
+- counted_in_overview: yes
+- title: The policy id is split with a pattern character.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: P-REGEX
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local) · independent check 02.12: adjusted
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L93, 99 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L80, 86
+- defect: `remove_first: "."` is a regular expression at level 20 and literal at 21 and 22. A PolicyId without the leading full stop gives a wrong reference at every level.
+- fix: Confirm the PolicyId format.
+- related_actions: BQ-1, BQ-4
+- symptom_tags_derived: HOST_SYNTAX_LEVEL
+- transaction_tags_derived: -
+- field_tokens_derived: remove_first, PolicyId
+- search_terms: ABS-B21 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | remove_first | PolicyId | DotLiquid syntax level
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B23
+- id: ABS-B23
+- aliases: -
+- counted_in_overview: yes
+- title: The output starts with blank lines.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: SHARED-ISSUE
+- host_scope: Verify
+- evidence: proven (local) · independent check 02.12: confirmed
+- source_status: open
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L3 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L3
+- defect: At level 20 only: 19 line breaks in CC and 72 in D&O on the real samples.
+- fix: Trim the header tags.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, HOST_SYNTAX_LEVEL
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-B23 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request | missing or blank value | DotLiquid syntax level
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### ABS-B5/B7
+- id: ABS-B5/B7
+- aliases: -
+- counted_in_overview: yes
+- title: Validation list gaps.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS bookings
+- api_group: Contracts & CRM
+- review_area: ABS bookings
+- report: ABS-B - ABS policy booking (createBooking) v1.5 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-VALIDATION-LIST
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local) · independent check 02.12: confirmed
+- source_status: open
+- files: abs-completecomputer-policy-booking-transform-request.liquid; abs-completedirectorsandofficers-policy-booking-transform-request.liquid
+- where: BX: abs-completecomputer-policy-booking-transform-request.liquid v1.0.0.3 L168, 232, 240, 313, 386, 459, 532 || LB: abs-completedirectorsandofficers-policy-booking-transform-request.liquid v1.0.0.3 L155, 219, 227, 300, 373, 446
+- defect: The first optional cover tax booking id is not validated, and the deduction code for tax is checked only inside an optional cover. The list holds duplicates.
+- fix: Add and de-duplicate.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-B5/B7 | abs-completecomputer-policy-booking-transform-request | abs-completedirectorsandofficers-policy-booking-transform-request
+- source: findings/ABS-booking.json (ABS-booking_BX-vs-LB_code-audit_v1.5_071226.html)
+## 4.6 Report ABS-P: ABS policy transform (createContract) (13 findings)
+
+### ABS-P12
+- id: ABS-P12
+- aliases: -
+- counted_in_overview: yes
+- title: Typed text can break the policy call.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): real BX and LB payloads with the named edit
+- source_status: open
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L152, 206–207, 209, 294, 313, 333, 353, 373, 393 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L139, 193–194, 196, 270, 289, 309, 329, 349
+- defect: No value is escaped. A quote in InsuredLongName gives invalid JSON. The same applies to the address, cover names and the error message.
+- fix: Escape free text. Example: `split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines`.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: InsuredLongName
+- search_terms: ABS-P12 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | InsuredLongName | invalid JSON | special character / quote / ampersand
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P13
+- id: ABS-P13
+- aliases: -
+- counted_in_overview: yes
+- title: The template reads only the Function App input shape.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: P-ROOT-BINDING
+- classification: VALIDATE
+- host_scope: Logic Apps
+- evidence: proven (local): real BX and LB payloads with the named edit
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L13–14 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L13–14
+- defect: It reads root-level `Payload` and `Correlation-ID`. With the Logic Apps `content` wrapper every field is reported missing. Same as ABS-B13.
+- fix: Decide whether Logic Apps must still be able to call it; if so, support both shapes.
+- related_actions: PQ-2
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, HOST_INPUT_SHAPE
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-P13 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | missing or blank value
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P9
+- id: ABS-P9
+- aliases: -
+- counted_in_overview: yes
+- title: The reinstatement policy ID can break the ABS transaction sequence.
+- severity: High
+- severity_label: Blocking – urgent confirmation on host system required
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT03 Text treated as a number (Arithmetic or formatting on a string value)
+- family: Unusual data breaks the output
+- pattern: P-STRING-MATH
+- classification: SHARED-ISSUE
+- host_scope: Verify
+- evidence: proven (local): real BX and LB payloads with the named edit, level 20 only
+- source_status: open
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L190 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L177
+- defect: `MTACancellationReinstatement_COUNT` is the per-term transaction count, the middle part of the policy ID (`.term.count.suffix`). It equals the middle part of `PolicyId` in every sample that has both (.1.0 and "0", .1.1 and "1", .2.0 and "0", .2.1 and "1") and resets at renewal. It arrives as text, although the ABS input schema types it as a number. Only the reinstatement branch adds to it. New business, MTA and cancellation pass Instanda's `PolicyId` through unchanged, and renewal already converts with `floor`, so the number of MTAs in a term does not trigger this on its own. A reinstatement counts as an MTA transaction: it takes the next number, and the count then continues as if the policy had never been cancelled (Jeff, 04.12.2026). At DotLiquid level 20 `plus` joins the text instead: count "1" gives `.1.11.001` (expected `.1.2.001`) and "12" gives `.1.121.001` (expected `.1.13.001`); "0" gives `.1.01.001`, which is in sequence only if ABS reads 01 as 1. ABS cannot process transactions out of sequence (Jeff, 04.12.2026), so on a level 20 host the reinstatement cannot be processed. At levels 21 and 22 the ID is correct. Same code as ABS-B12 in the booking.
+- compliance_flag: Compliance gap – critical action for the CoE team (PQ-1). The DotLiquid level of the host is not confirmed, for the Function App host or for the Logic Apps host before 01.11.2026. Until it is, whether reinstatement policy IDs were or are sent to ABS out of sequence is unknown.
+- fix: `| floor | plus: 1`, as the renewal branch does; or a numeric count from Instanda (PQ-5).
+- related_actions: HT-ABS-B-1, HT-ABS-P-1, PQ-1, PQ-5, PQ-6
+- symptom_tags_derived: XSD_OR_CONTRACT, NUMBER_OR_TYPE, HOST_SYNTAX_LEVEL, SEQUENCE
+- transaction_tags_derived: NB, MTA, RENEWAL, REINSTATEMENT, CANCELLATION
+- field_tokens_derived: MTACancellationReinstatement_COUNT, term.count.suffix, PolicyId
+- search_terms: ABS-P9 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | MTACancellationReinstatement_COUNT | term.count.suffix | PolicyId | number or text type | DotLiquid syntax level | out of sequence
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P1
+- id: ABS-P1
+- aliases: -
+- counted_in_overview: yes
+- title: One cover 1 premium is not validated (CC only).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: ONE-SIDED-FIX
+- host_scope: Both
+- evidence: proven (local): real BX and LB payloads with the named edit
+- source_status: open
+- files: abs-completecomputer-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L218
+- defect: `IN_ABS_MaterialDamageAnnualizedValue` is written raw and is not in the CC list. If it is missing the JSON is invalid. D&O validates its equivalent and returns a clean error.
+- fix: Add it to the CC list, as D&O does.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: IN_ABS_MaterialDamageAnnualizedValue
+- search_terms: ABS-P1 | abs-completecomputer-policy-transform-request | IN_ABS_MaterialDamageAnnualizedValue | missing or blank value
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P14
+- id: ABS-P14
+- aliases: -
+- counted_in_overview: yes
+- title: A missing cover flag drops the cover.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: P-NOVAL
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): real BX and LB payloads with the named edit
+- source_status: open
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L57, 72, 86, 99, 112, 302, 322, 342, 362, 382 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L57, 72, 86, 99, 278, 298, 318, 338
+- defect: The optional-cover flags are not validated. With EPLRequired absent on the real LB payload the call goes out with 4 covers instead of 5 and status success.
+- fix: Add the flags to the validation list.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE, SILENT_FAILURE
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-P14 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | missing or blank value | wrong value | status success but data missing
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P15
+- id: ABS-P15
+- aliases: -
+- counted_in_overview: yes
+- title: A missing or text reinstatement flag is ignored.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: P-NO-ELSE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): real BX and LB payloads with the named edit, latent
+- source_status: open
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L17, 25, 33, 176, 178, 187, 194, 410 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L17, 25, 33, 163, 165, 174, 181, 366
+- defect: Branches test for exactly true or false. If IsReinstatement is missing on an MTA, mtcEffectiveDate is left out; if it is the text "true", the reinstatement is treated as new business. Both return success. Samples hold a true boolean.
+- fix: Validate that the flag is present, and treat anything other than true as false.
+- related_actions: PQ-5
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: NB, MTA, REINSTATEMENT
+- field_tokens_derived: IsReinstatement, mtcEffectiveDate
+- search_terms: ABS-P15 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | IsReinstatement | mtcEffectiveDate | missing or blank value
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P17
+- id: ABS-P17
+- aliases: -
+- counted_in_overview: yes
+- title: A renewal with count 0 repeats the new-business policy ID.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: P-SOURCE-VALUE
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): real BX and LB payloads with the named edit; CC also on a real renewal
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L196 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L183
+- defect: RENEWAL_COUNT 0 gives `.1.0.001`, the same as new business. CC is answered by a real renewal: FP7UWU holds 1.0 and PolicyId .2.0.001, and the template gives `.2.0.001`. LB stays open: its new-business samples hold 0.0 and there is no LB renewal sample. Same question as ABS-B22.
+- fix: Confirm what D&O sends on its first renewal (D19).
+- related_actions: PQ-4
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, RENEWAL
+- field_tokens_derived: PolicyId
+- search_terms: ABS-P17 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | PolicyId
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P4
+- id: ABS-P4
+- aliases: -
+- counted_in_overview: yes
+- title: Mandatory output fields are not validated.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-VALIDATION-LIST
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): real BX and LB payloads with the named edit
+- source_status: open
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L152, 164, 179, 294 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L139, 151, 166, 270
+- defect: Cover 1 label, name and id, InsuredLongName, broker account number, CreatedOn (reinstatement), RENEWAL_COUNT and the reinstatement count are used but not checked. With InsuredLongName absent the call succeeds with a blank party name. A reinstatement with no CreatedOn sends an empty mtcEffectiveDate.
+- fix: Add them to the validation list (conditional ones under their branch).
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: RENEWAL, REINSTATEMENT, BROKER_AGENT
+- field_tokens_derived: InsuredLongName, CreatedOn, mtcEffectiveDate
+- search_terms: ABS-P4 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | InsuredLongName | CreatedOn | mtcEffectiveDate | missing or blank value
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P5
+- id: ABS-P5
+- aliases: -
+- counted_in_overview: yes
+- title: The message time uses a 12-hour clock.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: P-HH12
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: static (documented .NET date format)
+- source_status: open
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L429 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L385
+- defect: `hh` with no AM/PM: 15:00 is written as 03:00. Other dates in the file use `HH`.
+- fix: `HH`. Confirm the time zone (host clock).
+- related_actions: -
+- symptom_tags_derived: CLOCK_12_HOUR, DATE_TIME
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-P5 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | 12-hour clock hh (should be HH) / time wrong by 12 hours | date or time format
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P18
+- id: ABS-P18
+- aliases: -
+- counted_in_overview: yes
+- title: The policy ID is split with a pattern character.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: P-REGEX
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local) in the booking check, same line
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L188, 195 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L175, 182
+- defect: `remove_first: "."` is a regular expression at level 20 and literal at 21 and 22. Correct while every PolicyId starts with a full stop. Same as ABS-B21.
+- fix: Confirm the PolicyId format.
+- related_actions: PQ-1, PQ-5
+- symptom_tags_derived: HOST_SYNTAX_LEVEL
+- transaction_tags_derived: -
+- field_tokens_derived: remove_first, PolicyId
+- search_terms: ABS-P18 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | remove_first | PolicyId | DotLiquid syntax level
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P3
+- id: ABS-P3
+- aliases: -
+- counted_in_overview: yes
+- title: Housekeeping.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: static
+- source_status: open
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L3 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L3
+- defect: LB validates PolicyNumber twice (P3); header purpose wording differs between products (P2); spacing inside output tags varies (P8).
+- fix: Tidy at the next version.
+- related_actions: -
+- symptom_tags_derived: VERSION_CONTROL
+- transaction_tags_derived: -
+- field_tokens_derived: PolicyNumber
+- search_terms: ABS-P3 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | PolicyNumber
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P6
+- id: ABS-P6
+- aliases: -
+- counted_in_overview: yes
+- title: Every message has the same id.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT13 Hard-coded values (Hard-coded constants)
+- family: Housekeeping and control
+- pattern: P-HARDCODED
+- classification: VALIDATE
+- host_scope: Both
+- evidence: static
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L425 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L381
+- defect: A fixed identifier is written on every message.
+- fix: Confirm whether ABS needs a unique id.
+- related_actions: PQ-3
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: ABS-P6 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+
+### ABS-P7
+- id: ABS-P7
+- aliases: -
+- counted_in_overview: yes
+- title: One date has two formats.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: ABS policy
+- api_group: Contracts & CRM
+- review_area: ABS policy
+- report: ABS-P - ABS policy transform (createContract) v1.6 07.12.2026 (held: project repository)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: P-DATE
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): real BX and LB payloads with the named edit
+- source_status: VALIDATE
+- files: abs-completecomputer-policy-transform-request.liquid; abs-completedirectorsandofficers-policy-transform-request.liquid
+- where: BX: abs-completecomputer-policy-transform-request.liquid v1.0.0.3 L177, 179, 411 || LB: abs-completedirectorsandofficers-policy-transform-request.liquid v1.0.0.3 L164, 166, 367
+- defect: mtcEffectiveDate is `yyyy-MM-dd` for a reinstatement and a full date-time otherwise.
+- fix: Use one format (confirm with ABS).
+- related_actions: PQ-3
+- symptom_tags_derived: DATE_TIME
+- transaction_tags_derived: REINSTATEMENT
+- field_tokens_derived: mtcEffectiveDate
+- search_terms: ABS-P7 | abs-completecomputer-policy-transform-request | abs-completedirectorsandofficers-policy-transform-request | mtcEffectiveDate | date or time format
+- source: findings/ABS-policy.json (ABS-policy-transform_BX-vs-LB_code-audit_v1.6_071226.html)
+## 4.7 Report W1-A: Account and customer: MDM, Salesforce, Sparta (16 findings)
+
+### MDM-01
+- id: MDM-01
+- aliases: -
+- counted_in_overview: yes
+- title: Typed text can break the customer request.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: MDM & Salesforce
+- api_group: Contracts & CRM
+- review_area: MDM & Salesforce
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): real BX and LB payloads with one quote in InsuredName
+- source_status: open
+- files: mdm-completecomputer-createcustomer-request.liquid; mdm-completedirectorsandofficers-createcustomer-request.liquid
+- where: BX: mdm-completecomputer-createcustomer-request.liquid v1.0.0.1 L16, 31, 33, 35–38, 40–41 || LB: mdm-completedirectorsandofficers-createcustomer-request.liquid v1.0.0.1 L16, 31, 33, 35–38, 40–41
+- defect: No value is escaped for JSON. A double quote in the insured name (or an address line) gives invalid JSON and the customer is not created.
+- fix: Escape free text for JSON. Example: `split: '\' | join: '\\' | replace: '\"', '\\\"' | strip_newlines` (works at levels 20, 21 and 22; tabs and carriage returns need a separate step).
+- related_actions: HT-W1-A-2
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: -
+- search_terms: MDM-01 | mdm-completecomputer-createcustomer-request | mdm-completedirectorsandofficers-createcustomer-request | invalid JSON | special character / quote / ampersand
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SF-06
+- id: SF-06
+- aliases: -
+- counted_in_overview: yes
+- title: Typed text can break the quote request.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: MDM & Salesforce
+- api_group: Contracts & CRM
+- review_area: MDM & Salesforce
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): real payloads with one quote
+- source_status: open
+- files: salesforce-completecomputer-quote-transform-request.liquid; salesforce-completedirectorsandofficers-quote-transform-request.liquid
+- where: BX: salesforce-completecomputer-quote-transform-request.liquid v1.1.0.0 L47, 66, 73–74 || LB: salesforce-completedirectorsandofficers-quote-transform-request.liquid v1.1.0.0 L47, 66, 73–74
+- defect: No value is escaped for JSON. Proven with a quote in InsuredName and in PrimaryTrade; BrokerContactName, SalespersonEmail and the other text fields are written the same way. (The error message holds only field names from a fixed list, so it cannot carry a quote; corrected 03.12.)
+- fix: Escape free text for JSON. Example: `split: '\' | join: '\\' | replace: '\"', '\\\"' | strip_newlines` (works at levels 20, 21 and 22; tabs and carriage returns need a separate step).
+- related_actions: HT-W1-A-2
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE, BROKER_AGENT
+- field_tokens_derived: InsuredName, PrimaryTrade, BrokerContactName, SalespersonEmail
+- search_terms: SF-06 | salesforce-completecomputer-quote-transform-request | salesforce-completedirectorsandofficers-quote-transform-request | InsuredName | PrimaryTrade | BrokerContactName | SalespersonEmail | special character / quote / ampersand
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SPA-01
+- id: SPA-01
+- aliases: -
+- counted_in_overview: yes
+- title: Broker identifiers are written as raw numbers.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: Sparta
+- api_group: User access & broker accounts
+- review_area: Sparta
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic Sparta response
+- source_status: open
+- files: sparta-completecomputers-brokeraccount-transform-response.liquid; sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid
+- where: BX: sparta-completecomputers-brokeraccount-transform-response.liquid v1.0.0.0 L47–48, 50–52 || LB: sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid v1.0.0.0 L47–48, 50–52
+- defect: Account number, agent group, agent, branch code and partner id have no quotes and no default. A leading zero, a letter or a missing identifier gives invalid JSON, so the broker look-up fails.
+- fix: Quote the identifiers if Instanda accepts text, or default missing values. Confirm the expected types first.
+- related_actions: AQ-2
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE, DEFAULT_VALUE
+- transaction_tags_derived: QUOTE, BROKER_AGENT, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: SPA-01 | sparta-completecomputers-brokeraccount-transform-response | sparta-completedirectorsandofficers-brokeraccount-transform-response | invalid JSON | missing or blank value | number or text type
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SPA-04
+- id: SPA-04
+- aliases: -
+- counted_in_overview: yes
+- title: Typed text can break the broker response.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: Sparta
+- api_group: User access & broker accounts
+- review_area: Sparta
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic
+- source_status: open
+- files: sparta-completecomputers-brokeraccount-transform-response.liquid; sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid
+- where: BX: sparta-completecomputers-brokeraccount-transform-response.liquid v1.0.0.0 L49, 53–56, 59 || LB: sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid v1.0.0.0 L49, 53–56, 59
+- defect: Names and addresses are not escaped. A quote in the partner name gives invalid JSON.
+- fix: Escape free text for JSON. Example: `split: '\' | join: '\\' | replace: '\"', '\\\"' | strip_newlines` (works at levels 20, 21 and 22; tabs and carriage returns need a separate step).
+- related_actions: HT-W1-A-2
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE, BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: SPA-04 | sparta-completecomputers-brokeraccount-transform-response | sparta-completedirectorsandofficers-brokeraccount-transform-response | invalid JSON | special character / quote / ampersand
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### MDM-02
+- id: MDM-02
+- aliases: -
+- counted_in_overview: yes
+- title: Missing mandatory data is sent as blank.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: MDM & Salesforce
+- api_group: Contracts & CRM
+- review_area: MDM & Salesforce
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: P-NOVAL
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: mdm-completecomputer-createcustomer-request.liquid; mdm-completedirectorsandofficers-createcustomer-request.liquid
+- where: BX: mdm-completecomputer-createcustomer-request.liquid v1.0.0.1 L16 || LB: mdm-completedirectorsandofficers-createcustomer-request.liquid v1.0.0.1 L16
+- defect: There is no validation. With InsuredName absent the request still renders, with an empty name.
+- fix: Validate the name, address line 1 and postcode before building the request, and return an error object as the Salesforce and Sparta requests do.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: InsuredName
+- search_terms: MDM-02 | mdm-completecomputer-createcustomer-request | mdm-completedirectorsandofficers-createcustomer-request | InsuredName | missing or blank value
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SF-07
+- id: SF-07
+- aliases: -
+- counted_in_overview: yes
+- title: Some sale stages send no stage.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: MDM & Salesforce
+- api_group: Contracts & CRM
+- review_area: MDM & Salesforce
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: P-NO-ELSE
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): real payloads 4J3XW4 and MF78Z3, unedited
+- source_status: VALIDATE
+- files: salesforce-completecomputer-quote-transform-request.liquid; salesforce-completedirectorsandofficers-quote-transform-request.liquid
+- where: BX: salesforce-completecomputer-quote-transform-request.liquid v1.1.0.0 L53 || LB: salesforce-completedirectorsandofficers-quote-transform-request.liquid v1.1.0.0 L53
+- defect: The stage is set for quote, salecomplete and referralrejected only. The real LB payload MF78Z3 (SaleStage Referred) and the real CC payload 4J3XW4 (Expired) both render with no Stage__c, unedited, and the request still succeeds.
+- fix: Add an else branch with an agreed value, or reject the stage. Confirm the list of stages sent to Salesforce.
+- related_actions: AQ-1
+- symptom_tags_derived: SILENT_FAILURE
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: SaleStage
+- search_terms: SF-07 | salesforce-completecomputer-quote-transform-request | salesforce-completedirectorsandofficers-quote-transform-request | SaleStage | status success but data missing
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SF-09
+- id: SF-09
+- aliases: -
+- counted_in_overview: yes
+- title: The template reads only one input shape.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: MDM & Salesforce
+- api_group: Contracts & CRM
+- review_area: MDM & Salesforce
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: P-ROOT-BINDING
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local); host shape unknown
+- source_status: VALIDATE
+- files: salesforce-completecomputer-quote-transform-request.liquid; salesforce-completedirectorsandofficers-quote-transform-request.liquid
+- where: BX: salesforce-completecomputer-quote-transform-request.liquid v1.1.0.0 L19 || LB: salesforce-completedirectorsandofficers-quote-transform-request.liquid v1.1.0.0 L19
+- defect: It reads `content.`; MDM and Sparta read root-level names. With root-level input every field is reported missing. Which shape the Function App passes to this template is not documented here.
+- fix: Confirm the input shape for each template. No change if the host always supplies `content`.
+- related_actions: AQ-3, HT-W1-A-1
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, HOST_INPUT_SHAPE
+- transaction_tags_derived: QUOTE, BROKER_AGENT, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: SF-09 | salesforce-completecomputer-quote-transform-request | salesforce-completedirectorsandofficers-quote-transform-request | missing or blank value
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SPA-02
+- id: SPA-02
+- aliases: -
+- counted_in_overview: yes
+- title: The not-found check tests a different field from the one it reads.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: Sparta
+- api_group: User access & broker accounts
+- review_area: Sparta
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-WRONGFIELD
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local): synthetic; host shape unknown
+- source_status: VALIDATE
+- files: sparta-completecomputers-brokeraccount-transform-response.liquid; sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid
+- where: BX: sparta-completecomputers-brokeraccount-transform-response.liquid v1.0.0.0 L11 || LB: sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid v1.0.0.0 L11
+- defect: The template tests `body` but reads `input`. If the host passes only `input`, the check is always true and an empty result renders invalid JSON instead of the warning.
+- fix: Test the value that is read: check that `input` has entries.
+- related_actions: AQ-3, HT-W1-A-1
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: SPA-02 | sparta-completecomputers-brokeraccount-transform-response | sparta-completedirectorsandofficers-brokeraccount-transform-response | invalid JSON | missing or blank value | wrong value
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SPA-03
+- id: SPA-03
+- aliases: -
+- counted_in_overview: yes
+- title: The response order is assumed.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: Sparta
+- api_group: User access & broker accounts
+- review_area: Sparta
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT08 Wrong item matched (Index or premise matching)
+- family: Data read from the wrong place
+- pattern: P-IDX
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic
+- source_status: open
+- files: sparta-completecomputers-brokeraccount-transform-response.liquid; sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid
+- where: BX: sparta-completecomputers-brokeraccount-transform-response.liquid v1.0.0.0 L14–15 || LB: sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid v1.0.0.0 L14–15
+- defect: Broker is always item 0 and partner item 1. If they arrive in the other order, or only one is returned, the output is invalid JSON.
+- fix: Select each item by a type marker, or check both are present.
+- related_actions: AQ-4
+- symptom_tags_derived: INVALID_JSON
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: SPA-03 | sparta-completecomputers-brokeraccount-transform-response | sparta-completedirectorsandofficers-brokeraccount-transform-response | invalid JSON
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SPA-05
+- id: SPA-05
+- aliases: -
+- counted_in_overview: yes
+- title: Commission values are written raw.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: Sparta
+- api_group: User access & broker accounts
+- review_area: Sparta
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic
+- source_status: open
+- files: sparta-completecomputers-brokeraccount-transform-response.liquid; sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid
+- where: BX: sparta-completecomputers-brokeraccount-transform-response.liquid v1.0.0.0 L74–75 || LB: sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid v1.0.0.0 L74–75
+- defect: assignedValue and high have no default. A missing one gives invalid JSON.
+- fix: Default or omit missing values.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: assignedValue
+- search_terms: SPA-05 | sparta-completecomputers-brokeraccount-transform-response | sparta-completedirectorsandofficers-brokeraccount-transform-response | assignedValue | invalid JSON | missing or blank value
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### MDM-03
+- id: MDM-03
+- aliases: -
+- counted_in_overview: yes
+- title: Fixed validity start date.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: MDM & Salesforce
+- api_group: Contracts & CRM
+- review_area: MDM & Salesforce
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT13 Hard-coded values (Hard-coded constants)
+- family: Housekeeping and control
+- pattern: P-HARDCODED
+- classification: VALIDATE
+- host_scope: Both
+- evidence: static
+- source_status: VALIDATE
+- files: mdm-completecomputer-createcustomer-request.liquid; mdm-completedirectorsandofficers-createcustomer-request.liquid
+- where: BX: mdm-completecomputer-createcustomer-request.liquid v1.0.0.1 L20 || LB: mdm-completedirectorsandofficers-createcustomer-request.liquid v1.0.0.1 L20
+- defect: Every customer is created with a name validity start of 1991-04-11T21:00:00.
+- fix: Confirm the date with the MDM owner, or source it from data.
+- related_actions: AQ-5
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: MDM-03 | mdm-completecomputer-createcustomer-request | mdm-completedirectorsandofficers-createcustomer-request
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### MDM-04
+- id: MDM-04
+- aliases: -
+- counted_in_overview: yes
+- title: Blank address lines are sent.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: MDM & Salesforce
+- api_group: Contracts & CRM
+- review_area: MDM & Salesforce
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: P-DEFAULT
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: VALIDATE
+- files: mdm-completecomputer-createcustomer-request.liquid; mdm-completedirectorsandofficers-createcustomer-request.liquid
+- where: BX: mdm-completecomputer-createcustomer-request.liquid v1.0.0.1 L38 || LB: mdm-completedirectorsandofficers-createcustomer-request.liquid v1.0.0.1 L38
+- defect: An absent address line 2 is sent as an empty string in the lines array.
+- fix: Emit a line only when it has a value (confirm with the MDM owner).
+- related_actions: AQ-5
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: MDM-04 | mdm-completecomputer-createcustomer-request | mdm-completedirectorsandofficers-createcustomer-request | missing or blank value | number or text type
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SF-05
+- id: SF-05
+- aliases: -
+- counted_in_overview: yes
+- title: Header typo.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: MDM & Salesforce
+- api_group: Contracts & CRM
+- review_area: MDM & Salesforce
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: static
+- source_status: open
+- files: salesforce-completecomputer-quote-transform-request.liquid; salesforce-completedirectorsandofficers-quote-transform-request.liquid
+- where: BX: salesforce-completecomputer-quote-transform-request.liquid v1.1.0.0 L3 || LB: salesforce-completedirectorsandofficers-quote-transform-request.liquid v1.1.0.0 L3
+- defect: "CompeleteComputers" and "CompeleteDirectorsAndOfficers". Carried in from 14.11.
+- fix: Correct at the next version.
+- related_actions: -
+- symptom_tags_derived: VERSION_CONTROL
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: CompeleteComputers, CompeleteDirectorsAndOfficers
+- search_terms: SF-05 | salesforce-completecomputer-quote-transform-request | salesforce-completedirectorsandofficers-quote-transform-request | CompeleteComputers | CompeleteDirectorsAndOfficers
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SF-08
+- id: SF-08
+- aliases: -
+- counted_in_overview: yes
+- title: Numbers are written raw.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: MDM & Salesforce
+- api_group: Contracts & CRM
+- review_area: MDM & Salesforce
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local), latent: no sample holds text
+- source_status: open
+- files: salesforce-completecomputer-quote-transform-request.liquid; salesforce-completedirectorsandofficers-quote-transform-request.liquid
+- where: BX: salesforce-completecomputer-quote-transform-request.liquid v1.1.0.0 L64, 72 || LB: salesforce-completedirectorsandofficers-quote-transform-request.liquid v1.1.0.0 L64, 72
+- defect: Target premium and gross premium are checked for missing and empty only. A space or a formatted number ("1,200.00") passes the check and gives invalid JSON. Samples hold numbers.
+- fix: Convert before emitting, for example `| times: 1.0`, or reject non-numeric text.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: -
+- search_terms: SF-08 | salesforce-completecomputer-quote-transform-request | salesforce-completedirectorsandofficers-quote-transform-request | invalid JSON | missing or blank value
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SPA-06
+- id: SPA-06
+- aliases: -
+- counted_in_overview: yes
+- title: Prefixes are not trimmed.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: Sparta
+- api_group: User access & broker accounts
+- review_area: Sparta
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: sparta-completecomputers-brokeraccount-transform-request.liquid; sparta-completedirectorsandofficers-brokeraccount-transform-request.liquid
+- where: BX: sparta-completecomputers-brokeraccount-transform-request.liquid v1.0.0.0 L51 || LB: sparta-completedirectorsandofficers-brokeraccount-transform-request.liquid v1.0.0.0 L51
+- defect: "A, B" gives the prefix " B" with a leading space.
+- fix: `{{ value | strip }}`.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: SPA-06 | sparta-completecomputers-brokeraccount-transform-request | sparta-completedirectorsandofficers-brokeraccount-transform-request
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### SPA-07
+- id: SPA-07
+- aliases: -
+- counted_in_overview: yes
+- title: Housekeeping.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: Sparta
+- api_group: User access & broker accounts
+- review_area: Sparta
+- report: W1-A - Account and customer: MDM, Salesforce, Sparta v1.5 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: static
+- source_status: open
+- files: sparta-completecomputers-brokeraccount-transform-response.liquid; sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid
+- where: BX: sparta-completecomputers-brokeraccount-transform-response.liquid v1.0.0.0 L21 || LB: sparta-completedirectorsandofficers-brokeraccount-transform-response.liquid v1.0.0.0 L21
+- defect: `warning` is assigned and never used in the response.
+- fix: Remove at the next version.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: SPA-07 | sparta-completecomputers-brokeraccount-transform-response | sparta-completedirectorsandofficers-brokeraccount-transform-response
+- source: findings/W1-account.json (Account-and-customer_BX-vs-LB_code-audit_v1.5_071226.html)
+## 4.9 Report W4: BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC (37 findings)
+
+### PAY-BX-01
+- id: PAY-BX-01
+- aliases: -
+- counted_in_overview: yes
+- title: Every unpaid instalment response is invalid.
+- severity: Blocking
+- severity_label: Blocking – urgent confirmation on host system required
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Claims & Paycol
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-FILTER-IN-IF
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input (engine error captured)
+- source_status: open
+- files: paycol-cc-retrievepaymentdetails-transform-response.liquid
+- where: BX: paycol-cc-retrievepaymentdetails-transform-response.liquid v1.0.0.0 L77
+- defect: The condition is written `… != null and if … != null`. The extra `if` is not valid: the engine writes an error into the output in place of the block ("Unknown operator" at level 20; "Variable … was not properly terminated" at level 22), so the output is invalid JSON at all three levels. It happens whenever an instalment is not PAID and a last payment date is present; with no last payment date the condition stops early and the output is valid.
+- fix: Remove the second `if`.
+- related_actions: HT-W4-1
+- symptom_tags_derived: INVALID_JSON, HOST_SYNTAX_LEVEL
+- transaction_tags_derived: PAYMENT
+- field_tokens_derived: -
+- search_terms: PAY-BX-01 | paycol-cc-retrievepaymentdetails-transform-response | invalid JSON | DotLiquid syntax level
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### CH-BX-01
+- id: CH-BX-01
+- aliases: -
+- counted_in_overview: yes
+- title: A claim with no loss date breaks the response.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Claims & Paycol / Claims History
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: P-DEFAULT
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid
+- where: BX: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid v1.4.0.0 L37
+- defect: The fallback writes two quotes inside quotes (`""""`). Missing or null lossDateTime gives invalid JSON for the whole response.
+- fix: Leave the fallback empty.
+- related_actions: WQ-4
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK, DATE_TIME, ROUTING_NO_FALLBACK
+- transaction_tags_derived: QUOTE, CLAIMS
+- field_tokens_derived: lossDateTime
+- search_terms: CH-BX-01 | claimshistory-completecomputer-retrieveclaimshistory-transform-response | lossDateTime | invalid JSON | missing or blank value | date or time format | document not routed
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### CH-BX-02
+- id: CH-BX-02
+- aliases: -
+- counted_in_overview: yes
+- title: A claim with no recovery breaks the response.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Claims & Paycol / Claims History
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid
+- where: BX: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid v1.4.0.0 L46
+- defect: recoveries is written without quotes and defaults to an empty string. The three sibling amounts default to 0.00.
+- fix: `| default: 0.00`, as the siblings.
+- related_actions: WQ-4
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE, DEFAULT_VALUE
+- transaction_tags_derived: QUOTE, CLAIMS
+- field_tokens_derived: -
+- search_terms: CH-BX-02 | claimshistory-completecomputer-retrieveclaimshistory-transform-response | missing or blank value | number or text type
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### CH-BX-03
+- id: CH-BX-03
+- aliases: -
+- counted_in_overview: yes
+- title: Typed text can break the response.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Claims & Paycol / Claims History
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid
+- where: BX: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid v1.4.0.0 L16, 39–40, 51, 53
+- defect: Only claimDocumentation is escaped (quotes). A quote or line break in loss cause, handler notes, loss address or the error message gives invalid JSON.
+- fix: Escape free text. Example: `split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines`.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE, CLAIMS, DOCUMENT_EMAIL
+- field_tokens_derived: claimDocumentation
+- search_terms: CH-BX-03 | claimshistory-completecomputer-retrieveclaimshistory-transform-response | claimDocumentation | invalid JSON | special character / quote / ampersand
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### DV-BX-01
+- id: DV-BX-01
+- aliases: -
+- counted_in_overview: yes
+- title: Clause text and previous premises data can break the response.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: DeltaView
+- api_group: Underwriting
+- review_area: DeltaView
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): real samples with labelled edits
+- source_status: open
+- files: DeltaView-completecomputers-transform-response.liquid
+- where: BX: DeltaView-completecomputers-transform-response.liquid v1.7.0.0 L57–58, 80, 98–99, 120, 138–139, 170, 189–190, 219, 238–239
+- defect: The wording chain escapes quotes only: a backslash or tab gives invalid JSON. Clause code and title, and the previous premises data, are not escaped at all.
+- fix: Escape free text. Example: `split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines`.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: -
+- search_terms: DV-BX-01 | DeltaView-completecomputers-transform-response | invalid JSON | special character / quote / ampersand
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### DV-BX-02
+- id: DV-BX-02
+- aliases: -
+- counted_in_overview: yes
+- title: Removed premises are valid only at level 22.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: DeltaView
+- api_group: Underwriting
+- review_area: DeltaView
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-MARKER-WS
+- classification: DEFECT
+- host_scope: Verify
+- evidence: proven (local): real samples with labelled edits
+- source_status: open
+- files: DeltaView-completecomputers-transform-response.liquid
+- where: BX: DeltaView-completecomputers-transform-response.liquid v1.7.0.0 L304
+- defect: The address is written across several lines inside quotes. At levels 20 and 21 the line breaks stay and the JSON is invalid; at 22 it is valid.
+- fix: Build the address with `assign` and emit it on one line.
+- related_actions: HT-W4-2, HT-W4-3, WQ-7
+- symptom_tags_derived: HOST_SYNTAX_LEVEL
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: -
+- search_terms: DV-BX-02 | DeltaView-completecomputers-transform-response | DotLiquid syntax level
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PAY-BX-02
+- id: PAY-BX-02
+- aliases: -
+- counted_in_overview: yes
+- title: A response with neither payment type is invalid.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Claims & Paycol
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-LOOP-SEP
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: paycol-cc-retrievepaymentdetails-transform-response.liquid
+- where: BX: paycol-cc-retrievepaymentdetails-transform-response.liquid v1.0.0.0 L40
+- defect: The common fields end with a comma. With no broker and no instalment block the output is invalid JSON.
+- fix: Put the comma at the start of each optional block.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON
+- transaction_tags_derived: PAYMENT, BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: PAY-BX-02 | paycol-cc-retrievepaymentdetails-transform-response | invalid JSON
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PE-BX-01
+- id: PE-BX-01
+- aliases: -
+- counted_in_overview: yes
+- title: The enrichment response is valid only at level 22.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Pricing Enrichment
+- api_group: Pricing & enrichment
+- review_area: Pricing Enrichment
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-MARKER-WS
+- classification: DEFECT
+- host_scope: Verify
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: pricingenrichment-completecomputer-postcode-transform-response.liquid
+- where: BX: pricingenrichment-completecomputer-postcode-transform-response.liquid v1.1.0.0 L50
+- defect: The postcode sector is built across lines. At levels 20 and 21 the line breaks and spaces stay in the value: every response that contains a postcode with a space (any full UK postcode) is invalid JSON, and the sector can never match. A postcode written without a space renders valid. Valid at level 22.
+- fix: Build the sector with `append`.
+- related_actions: HT-W4-2, WQ-7
+- symptom_tags_derived: INVALID_JSON, HOST_SYNTAX_LEVEL, DEAD_GATE_OR_CHECK
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: PE-BX-01 | pricingenrichment-completecomputer-postcode-transform-response | invalid JSON | DotLiquid syntax level
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PE-BX-02
+- id: PE-BX-02
+- aliases: -
+- counted_in_overview: yes
+- title: An address with a quote breaks the response.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Pricing Enrichment
+- api_group: Pricing & enrichment
+- review_area: Pricing Enrichment
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: pricingenrichment-completecomputer-postcode-transform-response.liquid
+- where: BX: pricingenrichment-completecomputer-postcode-transform-response.liquid v1.1.0.0 L164, 192
+- defect: FullAddress is not escaped.
+- fix: Escape free text. Example: `split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines`.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: FullAddress
+- search_terms: PE-BX-02 | pricingenrichment-completecomputer-postcode-transform-response | FullAddress | invalid JSON | special character / quote / ampersand
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### RAD-BX-26
+- id: RAD-BX-26
+- aliases: -
+- counted_in_overview: yes
+- title: Claims History amounts and dates do not reach Radar.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Pricing (Radar)
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-NAME-MISMATCH
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): real payloads FP7UWU, X3TPXB and BX30087695; IN_Radar_ attributes found on FP7UWU and BX30134044
+- source_status: open
+- files: CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRenewalRequest.liquid v1.0.0.4 L699–700
+- defect: Found while reviewing Claims History; not in the W3 report. For Claims History claims the Radar renewal request reads `OUT_ClaimsHist_ClaimAmount` and `OUT_ClaimsHist_LossDateTime`, names no current payload stores. On FP7UWU (07.2026) the 1,250 claim is sent as amount 0 with no date; on BX30087695 all three claims are sent as 0 with no date. On X3TPXB one claim still carries the two old names and is sent correctly, the other two as 0 (that whole request is also invalid because Commission is absent: RAD-BX-07, W3). Decision RD-49 (03.12.2026): Radar reads the `IN_Radar_` claim attributes. FP7UWU holds `IN_Radar_ClaimsHist_ClaimId` and `IN_Radar_ClaimsHist_TotalClaimAmount` (1,250), which the template does not read. ClaimSource and InsuredInterestID in the same loop already read `IN_Radar_`. No sample holds an `IN_Radar_` loss date, loss cause or class code, so the date half needs Instanda first (WQ-3).
+- fix: Read `IN_Radar_ClaimsHist_ClaimId` and `IN_Radar_ClaimsHist_TotalClaimAmount` (RD-49). For the loss date (and cause, class code) Instanda to confirm or create `IN_Radar_` attributes; until then the stored `OUT_ClaimsHist_LossDate` is the only source on the payload.
+- related_actions: WQ-3
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DATE_TIME
+- transaction_tags_derived: RENEWAL, CLAIMS
+- field_tokens_derived: OUT_ClaimsHist_ClaimAmount, OUT_ClaimsHist_LossDateTime, IN_Radar_ClaimsHist_ClaimId, IN_Radar_ClaimsHist_TotalClaimAmount, OUT_ClaimsHist_LossDate, ClaimSource, InsuredInterestID
+- search_terms: RAD-BX-26 | CompleteComputersRenewalRequest | OUT_ClaimsHist_ClaimAmount | OUT_ClaimsHist_LossDateTime | IN_Radar_ClaimsHist_ClaimId | IN_Radar_ClaimsHist_TotalClaimAmount | OUT_ClaimsHist_LossDate | ClaimSource | missing or blank value | date or time format
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-01
+- id: UAMC-BX-01
+- aliases: -
+- counted_in_overview: yes
+- title: Every agent validation error is invalid JSON.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-LOOP-SEP
+- classification: DEFECT
+- host_scope: Verify
+- evidence: proven (local): synthetic input. Some JSON readers accept a trailing comma, so the host effect is Verify
+- source_status: open
+- files: uamc-agent-validate-request.liquid
+- where: BX: uamc-agent-validate-request.liquid v1.1.0.0 L94
+- defect: A comma follows the last field of the error response.
+- fix: Remove the comma.
+- related_actions: WQ-1
+- symptom_tags_derived: INVALID_JSON
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: UAMC-BX-01 | uamc-agent-validate-request | invalid JSON
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-02
+- id: UAMC-BX-02
+- aliases: -
+- counted_in_overview: yes
+- title: Typed text can break agent and agency requests.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: uamc-agent-transform-request.liquid; uamc-agentgroup-account-transform-request.liquid; imarket-agentworkflow-account-transform-request.liquid; uamc-agentgroup-partner-transform-request.liquid; imarket-agentworkflow-partner-transform-request.liquid
+- where: BX: uamc-agent-transform-request.liquid v1.1.0.0 L20 || BX: uamc-agentgroup-account-transform-request.liquid v1.1.0.0 L97, 99 || BX: imarket-agentworkflow-account-transform-request.liquid v1.0.0.0 L97, 99 || BX: uamc-agentgroup-partner-transform-request.liquid v1.2.0.0 L116, 118 || BX: imarket-agentworkflow-partner-transform-request.liquid v1.0.0.0 L96, 98
+- defect: Names and addresses are not escaped in any of the four agency templates or the agent request.
+- fix: Escape free text. Example: `split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines`.
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: UAMC-BX-02 | uamc-agent-transform-request | uamc-agentgroup-account-transform-request | imarket-agentworkflow-account-transform-request | uamc-agentgroup-partner-transform-request | special character / quote / ampersand
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### CH-BX-04
+- id: CH-BX-04
+- aliases: -
+- counted_in_overview: yes
+- title: The notification flag is written raw.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Claims & Paycol / Claims History
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid
+- where: BX: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid v1.4.0.0 L49–50
+- defect: A missing flag, or any text such as "Yes", gives invalid JSON. `default: false` does not help.
+- fix: Emit true only when the value equals "true", otherwise false.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: CLAIMS
+- field_tokens_derived: -
+- search_terms: CH-BX-04 | claimshistory-completecomputer-retrieveclaimshistory-transform-response | invalid JSON | missing or blank value
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### DV-BX-03
+- id: DV-BX-03
+- aliases: -
+- counted_in_overview: yes
+- title: The address fallback is not reached when the field is missing.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: DeltaView
+- api_group: Underwriting
+- review_area: DeltaView
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-NIL-NE-EMPTY
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): real samples with labelled edits, level 22
+- source_status: open
+- files: DeltaView-completecomputers-transform-response.liquid
+- where: BX: DeltaView-completecomputers-transform-response.liquid v1.7.0.0 L304, 306
+- defect: `!= empty` is true for a missing value, so a blank address is sent instead of the next source.
+- fix: Test `!= blank`.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE, ROUTING_NO_FALLBACK
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: DV-BX-03 | DeltaView-completecomputers-transform-response | missing or blank value | wrong value | document not routed
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### DV-BX-04
+- id: DV-BX-04
+- aliases: -
+- counted_in_overview: yes
+- title: The premises index is written raw.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: DeltaView
+- api_group: Underwriting
+- review_area: DeltaView
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): real samples with labelled edits
+- source_status: open
+- files: DeltaView-completecomputers-transform-response.liquid
+- where: BX: DeltaView-completecomputers-transform-response.liquid v1.7.0.0 L188, 237
+- defect: A missing instance index gives invalid JSON.
+- fix: `| default: 0`, or skip the instance.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: DV-BX-04 | DeltaView-completecomputers-transform-response | invalid JSON | missing or blank value
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### DV-BX-05
+- id: DV-BX-05
+- aliases: -
+- counted_in_overview: yes
+- title: A text flag switches the template to the other mode.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: DeltaView
+- api_group: Underwriting
+- review_area: DeltaView
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: P-NO-ELSE
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): real samples with labelled edits
+- source_status: VALIDATE
+- files: DeltaView-completecomputers-transform-response.liquid
+- where: BX: DeltaView-completecomputers-transform-response.liquid v1.7.0.0 L23, 65, 151, 260, 316
+- defect: `IsExtractNewEndorsements` is compared with true. The text "true" counts as false: no current premises, and both real premises listed as removed, with a valid response at level 22.
+- fix: Confirm the type sent; compare as text if it can be text.
+- related_actions: WQ-7
+- symptom_tags_derived: HOST_SYNTAX_LEVEL
+- transaction_tags_derived: -
+- field_tokens_derived: IsExtractNewEndorsements
+- search_terms: DV-BX-05 | DeltaView-completecomputers-transform-response | IsExtractNewEndorsements | DotLiquid syntax level
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PAY-BX-03
+- id: PAY-BX-03
+- aliases: -
+- counted_in_overview: yes
+- title: One broker transaction as an object gives four blank rows.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Claims & Paycol
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-SIZE-BARE
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): synthetic input; whether a single transaction arrives as an object is unconfirmed
+- source_status: VALIDATE
+- files: paycol-cc-retrievepaymentdetails-transform-response.liquid
+- where: BX: paycol-cc-retrievepaymentdetails-transform-response.liquid v1.0.0.0 L53
+- defect: The loop runs over the fields of the object. Output is valid JSON with empty values and status SUCCESS.
+- fix: Confirm the shape; if needed handle an object and a list.
+- related_actions: WQ-2
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, SILENT_FAILURE, LIST_VS_SINGLE
+- transaction_tags_derived: PAYMENT, BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: PAY-BX-03 | paycol-cc-retrievepaymentdetails-transform-response | missing or blank value | status success but data missing | single item vs list
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PAY-BX-04
+- id: PAY-BX-04
+- aliases: -
+- counted_in_overview: yes
+- title: Dates rely on text slicing.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Claims & Paycol
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: P-DATE
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: paycol-cc-retrievepaymentdetails-transform-response.liquid
+- where: BX: paycol-cc-retrievepaymentdetails-transform-response.liquid v1.0.0.0 L56, 78
+- defect: A numeric date gives 20260102-20260102-20260102; a missing one gives "--".
+- fix: Convert to text first (`append: ""`) and emit only when present.
+- related_actions: WQ-2
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DATE_TIME, NUMBER_OR_TYPE
+- transaction_tags_derived: PAYMENT
+- field_tokens_derived: -
+- search_terms: PAY-BX-04 | paycol-cc-retrievepaymentdetails-transform-response | missing or blank value | date or time format | number or text type
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PAY-BX-05
+- id: PAY-BX-05
+- aliases: -
+- counted_in_overview: yes
+- title: The error message is not escaped.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Claims & Paycol
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: paycol-cc-retrievepaymentdetails-transform-response.liquid; paycol-cc-retrievepaymentdetails-transform-request.liquid
+- where: BX: paycol-cc-retrievepaymentdetails-transform-response.liquid v1.0.0.0 L21 || BX: paycol-cc-retrievepaymentdetails-transform-request.liquid v1.0.0.0 L46–48
+- defect: A quote in the message gives invalid JSON. The request has the same gap in its fields.
+- fix: Escape free text. Example: `split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines`.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE, PAYMENT
+- field_tokens_derived: -
+- search_terms: PAY-BX-05 | paycol-cc-retrievepaymentdetails-transform-response | paycol-cc-retrievepaymentdetails-transform-request | invalid JSON | special character / quote / ampersand
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PE-BX-03
+- id: PE-BX-03
+- aliases: -
+- counted_in_overview: yes
+- title: An empty postcode list is accepted.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing Enrichment
+- api_group: Pricing & enrichment
+- review_area: Pricing Enrichment
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: P-NOVAL
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: pricingenrichment-completecomputer-postcode-transform-request.liquid
+- where: BX: pricingenrichment-completecomputer-postcode-transform-request.liquid v1.0.0.1 L34
+- defect: Status is success with blank postcodes, outcodes and sectors.
+- fix: Reject an empty list.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: PE-BX-03 | pricingenrichment-completecomputer-postcode-transform-request | missing or blank value
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PE-BX-04
+- id: PE-BX-04
+- aliases: -
+- counted_in_overview: yes
+- title: Postcodes are matched exactly as typed.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing Enrichment
+- api_group: Pricing & enrichment
+- review_area: Pricing Enrichment
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: P-NO-ELSE
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: pricingenrichment-completecomputer-postcode-transform-response.liquid; pricingenrichment-completecomputer-postcode-transform-request.liquid
+- where: BX: pricingenrichment-completecomputer-postcode-transform-response.liquid v1.1.0.0 L70, 93, 118, 141 || BX: pricingenrichment-completecomputer-postcode-transform-request.liquid v1.0.0.1 L86, 88
+- defect: A lower-case postcode finds nothing and the response is sent with blank enrichment. A postcode with no space is sent whole as its own outcode and sector.
+- fix: Upper-case and trim before use; reject a postcode with no space.
+- related_actions: WQ-5
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: PE-BX-04 | pricingenrichment-completecomputer-postcode-transform-response | pricingenrichment-completecomputer-postcode-transform-request | missing or blank value
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-03
+- id: UAMC-BX-03
+- aliases: -
+- counted_in_overview: yes
+- title: iMarket lacks two fixes made in UAMC.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: P-BLANK-TRADE
+- classification: ONE-SIDED-FIX
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: imarket-agentworkflow-partner-transform-request.liquid
+- where: BX: imarket-agentworkflow-partner-transform-request.liquid v1.0.0.0 L12, 14, 22–24, 105
+- defect: The UAMC partner template (1.2.0.0) handles sole traders and formats valid_until before comparing. The iMarket one (1.0.0.0) rejects a sole trader and compares raw text: 12/31/2099 is treated as expired.
+- fix: Carry both changes into the next iMarket version, if iMarket needs sole traders.
+- related_actions: WQ-6
+- symptom_tags_derived: -
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: iMarket
+- search_terms: UAMC-BX-03 | imarket-agentworkflow-partner-transform-request | iMarket
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-04
+- id: UAMC-BX-04
+- aliases: -
+- counted_in_overview: yes
+- title: Placeholder addresses are sent.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: P-DEFAULT
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: VALIDATE
+- files: uamc-agentgroup-partner-transform-request.liquid; imarket-agentworkflow-partner-transform-request.liquid
+- where: BX: uamc-agentgroup-partner-transform-request.liquid v1.2.0.0 L60, 65, 75 || BX: imarket-agentworkflow-partner-transform-request.liquid v1.0.0.0 L45, 50, 60
+- defect: With no address the partner is created at "1 Street, AA1 1AA" with no error.
+- fix: Confirm whether the placeholder is accepted.
+- related_actions: WQ-6
+- symptom_tags_derived: SILENT_FAILURE
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: UAMC-BX-04 | uamc-agentgroup-partner-transform-request | imarket-agentworkflow-partner-transform-request | status success but data missing
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-05
+- id: UAMC-BX-05
+- aliases: -
+- counted_in_overview: yes
+- title: Only the first address is read.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT08 Wrong item matched (Index or premise matching)
+- family: Data read from the wrong place
+- pattern: P-IDX
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: uamc-agentgroup-account-transform-request.liquid; imarket-agentworkflow-account-transform-request.liquid
+- where: BX: uamc-agentgroup-account-transform-request.liquid v1.1.0.0 L42 || BX: imarket-agentworkflow-account-transform-request.liquid v1.0.0.0 L42
+- defect: If the office address is second, the account is rejected with four errors.
+- fix: Pick the address by usage type.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: UAMC-BX-05 | uamc-agentgroup-account-transform-request | imarket-agentworkflow-account-transform-request
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-06
+- id: UAMC-BX-06
+- aliases: -
+- counted_in_overview: yes
+- title: Country is sent as county.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: P-SOURCE-VALUE
+- classification: VALIDATE
+- host_scope: Both
+- evidence: static + render
+- source_status: VALIDATE
+- files: uamc-agentgroup-account-transform-request.liquid; imarket-agentworkflow-account-transform-request.liquid; uamc-agentgroup-partner-transform-request.liquid; imarket-agentworkflow-partner-transform-request.liquid
+- where: BX: uamc-agentgroup-account-transform-request.liquid v1.1.0.0 L103 || BX: imarket-agentworkflow-account-transform-request.liquid v1.0.0.0 L103 || BX: uamc-agentgroup-partner-transform-request.liquid v1.2.0.0 L122 || BX: imarket-agentworkflow-partner-transform-request.liquid v1.0.0.0 L102
+- defect: All four agency templates put the country in `county`.
+- fix: Confirm the target field.
+- related_actions: WQ-6
+- symptom_tags_derived: -
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: UAMC-BX-06 | uamc-agentgroup-account-transform-request | imarket-agentworkflow-account-transform-request | uamc-agentgroup-partner-transform-request | imarket-agentworkflow-partner-transform-request
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-07
+- id: UAMC-BX-07
+- aliases: -
+- counted_in_overview: yes
+- title: The created time uses a 12-hour clock.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: P-HH12
+- classification: DEFECT
+- host_scope: Both
+- evidence: static (documented .NET date format)
+- source_status: open
+- files: uamc-agent-transform-request.liquid
+- where: BX: uamc-agent-transform-request.liquid v1.1.0.0 L32
+- defect: `hh` with no AM/PM.
+- fix: `HH`.
+- related_actions: -
+- symptom_tags_derived: CLOCK_12_HOUR, DATE_TIME
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: UAMC-BX-07 | uamc-agent-transform-request | 12-hour clock hh (should be HH) / time wrong by 12 hours | date or time format
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### CH-BX-06
+- id: CH-BX-06
+- aliases: -
+- counted_in_overview: yes
+- title: Two fields are always blank.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Claims & Paycol / Claims History
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT13 Hard-coded values (Hard-coded constants)
+- family: Housekeeping and control
+- pattern: P-HARDCODED
+- classification: VALIDATE
+- host_scope: Both
+- evidence: static
+- source_status: VALIDATE
+- files: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid
+- where: BX: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid v1.4.0.0 L42, 45
+- defect: CostCategories and Movements are fixed empty strings.
+- fix: Confirm whether they should be mapped.
+- related_actions: WQ-4
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: CLAIMS
+- field_tokens_derived: CostCategories
+- search_terms: CH-BX-06 | claimshistory-completecomputer-retrieveclaimshistory-transform-response | CostCategories | missing or blank value
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### CH-BX-07
+- id: CH-BX-07
+- aliases: -
+- counted_in_overview: yes
+- title: One returned field is not stored.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Claims & Paycol / Claims History
+- api_group: Not yet grouped
+- review_area: Claims & Paycol
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-NAME-MISMATCH
+- classification: VALIDATE
+- host_scope: Both
+- evidence: payload check: FP7UWU
+- source_status: VALIDATE
+- files: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid
+- where: BX: claimshistory-completecomputer-retrieveclaimshistory-transform-response.liquid v1.4.0.0 L52
+- defect: DocumentationType is returned for each claim. The real payload FP7UWU (07.2026, API status Success) stores every other claim field the template returns, under the same names, but not this one. In the other direction FP7UWU also stores `OUT_ClaimsHist_ClassCode` (empty), which this template never returns and the Radar renewal request reads (RAD-BX-12, W3).
+- fix: Confirm whether Instanda needs it.
+- related_actions: WQ-3
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, SILENT_FAILURE
+- transaction_tags_derived: RENEWAL, CLAIMS, DOCUMENT_EMAIL
+- field_tokens_derived: OUT_ClaimsHist_ClassCode, DocumentationType
+- search_terms: CH-BX-07 | claimshistory-completecomputer-retrieveclaimshistory-transform-response | OUT_ClaimsHist_ClassCode | DocumentationType | missing or blank value | status success but data missing
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### DV-BX-06
+- id: DV-BX-06
+- aliases: -
+- counted_in_overview: yes
+- title: Housekeeping.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: DeltaView
+- api_group: Underwriting
+- review_area: DeltaView
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: DEFECT
+- host_scope: Both
+- evidence: static
+- source_status: open
+- files: DeltaView-completecomputers-transform-response.liquid
+- where: BX: DeltaView-completecomputers-transform-response.liquid v1.7.0.0 L74, 114, 164, 213, 280, 284, 293
+- defect: The clause parsing is repeated four times; `isMatched` in the removed-premises block means "not matched".
+- fix: Tidy at the next version.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: isMatched
+- search_terms: DV-BX-06 | DeltaView-completecomputers-transform-response | isMatched
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PE-BX-05
+- id: PE-BX-05
+- aliases: -
+- counted_in_overview: yes
+- title: Duplicates are not removed.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing Enrichment
+- api_group: Pricing & enrichment
+- review_area: Pricing Enrichment
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: pricingenrichment-completecomputer-postcode-transform-request.liquid
+- where: BX: pricingenrichment-completecomputer-postcode-transform-request.liquid v1.0.0.1 L68
+- defect: The comment says unique; the filter used removes blanks only.
+- fix: `uniq`.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: PE-BX-05 | pricingenrichment-completecomputer-postcode-transform-request
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PE-BX-06
+- id: PE-BX-06
+- aliases: -
+- counted_in_overview: yes
+- title: The region is the first two characters of the outcode.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Pricing Enrichment
+- api_group: Pricing & enrichment
+- review_area: Pricing Enrichment
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: P-SPEC-AC
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: VALIDATE
+- files: pricingenrichment-completecomputer-postcode-transform-response.liquid
+- where: BX: pricingenrichment-completecomputer-postcode-transform-response.liquid v1.1.0.0 L44
+- defect: B1 gives region "B1", not "B".
+- fix: Confirm the intended region.
+- related_actions: WQ-5
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: PE-BX-06 | pricingenrichment-completecomputer-postcode-transform-response
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### PE-BX-07
+- id: PE-BX-07
+- aliases: -
+- counted_in_overview: yes
+- title: The enrichment query has no checks.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing Enrichment
+- api_group: Pricing & enrichment
+- review_area: Pricing Enrichment
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: P-NOVAL
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: EnrichmentRequestLiquidTemplateId.liquid
+- where: BX: EnrichmentRequestLiquidTemplateId.liquid v1.0.0.0 L12
+- defect: Values go into the query text without validation or escaping. The file name does not follow the naming standard.
+- fix: Validate, escape and rename at the next version.
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: PE-BX-07 | EnrichmentRequestLiquidTemplateId | special character / quote / ampersand
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-08
+- id: UAMC-BX-08
+- aliases: -
+- counted_in_overview: yes
+- title: A sole trader with only a surname gets the wrong error.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: P-NO-ELSE
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: uamc-agentgroup-partner-transform-request.liquid
+- where: BX: uamc-agentgroup-partner-transform-request.liquid v1.2.0.0 L17, 102
+- defect: Mixed `and`/`or`: the error asks for the company name instead of the first name.
+- fix: Test the two names separately.
+- related_actions: -
+- symptom_tags_derived: WRONG_FIELD_OR_VALUE
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: UAMC-BX-08 | uamc-agentgroup-partner-transform-request | wrong value
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-09
+- id: UAMC-BX-09
+- aliases: -
+- counted_in_overview: yes
+- title: Environment and entity names are case-sensitive.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-CASE-KEY
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: VALIDATE
+- files: uamc-agent-transform-request.liquid; uamc-agentgroup-account-transform-request.liquid; imarket-agentworkflow-account-transform-request.liquid
+- where: BX: uamc-agent-transform-request.liquid v1.1.0.0 L29, 31 || BX: uamc-agentgroup-account-transform-request.liquid v1.1.0.0 L10, 120 || BX: imarket-agentworkflow-account-transform-request.liquid v1.0.0.0 L10, 120
+- defect: "Prod" is treated as not production (UatOnly). Entity type "Account" gives empty output.
+- fix: Confirm the values sent; compare in lower case.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: UatOnly
+- search_terms: UAMC-BX-09 | uamc-agent-transform-request | uamc-agentgroup-account-transform-request | imarket-agentworkflow-account-transform-request | UatOnly | missing or blank value
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-10
+- id: UAMC-BX-10
+- aliases: -
+- counted_in_overview: yes
+- title: One key has two spellings.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-CASE-KEY
+- classification: VALIDATE
+- host_scope: Both
+- evidence: static
+- source_status: VALIDATE
+- files: uamc-agentgroup-account-transform-request.liquid; imarket-agentworkflow-account-transform-request.liquid
+- where: BX: uamc-agentgroup-account-transform-request.liquid v1.1.0.0 L91, 122 || BX: imarket-agentworkflow-account-transform-request.liquid v1.0.0.0 L91, 122
+- defect: `parentrefCode` for an account, `parentRefCode` for Unassigned.
+- fix: Confirm which the API reads.
+- related_actions: WQ-6
+- symptom_tags_derived: -
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: parentrefCode
+- search_terms: UAMC-BX-10 | uamc-agentgroup-account-transform-request | imarket-agentworkflow-account-transform-request | parentrefCode
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-11
+- id: UAMC-BX-11
+- aliases: -
+- counted_in_overview: yes
+- title: Fixed parent group ids.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT13 Hard-coded values (Hard-coded constants)
+- family: Housekeeping and control
+- pattern: P-HARDCODED
+- classification: VALIDATE
+- host_scope: Both
+- evidence: static
+- source_status: VALIDATE
+- files: uamc-agentgroup-account-transform-request.liquid; imarket-agentworkflow-account-transform-request.liquid
+- where: BX: uamc-agentgroup-account-transform-request.liquid v1.1.0.0 L123 || BX: imarket-agentworkflow-account-transform-request.liquid v1.0.0.0 L123
+- defect: One per template, for Unassigned.
+- fix: Move to configuration if they differ by environment.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: UAMC-BX-11 | uamc-agentgroup-account-transform-request | imarket-agentworkflow-account-transform-request
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+### UAMC-BX-12
+- id: UAMC-BX-12
+- aliases: -
+- counted_in_overview: yes
+- title: Only the first contact channel is read.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: UAMC
+- api_group: User access & broker accounts
+- review_area: UAMC
+- report: W4 - BX-only APIs: DeltaView, Claims History, Paycol, Pricing Enrichment, UAMC v1.5 07.12.2026 (held: project repository)
+- problem_type: PT08 Wrong item matched (Index or premise matching)
+- family: Data read from the wrong place
+- pattern: P-IDX
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: uamc-agent-transform-additionalContactType.liquid
+- where: BX: uamc-agent-transform-additionalContactType.liquid v1.1.0.0 L12, 19
+- defect: A phone in second place is ignored.
+- fix: Search the list for a phone channel.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: BROKER_AGENT
+- field_tokens_derived: -
+- search_terms: UAMC-BX-12 | uamc-agent-transform-additionalContactType
+- source: findings/W4.json (BX-only-APIs_code-audit_v1.5_071226.html)
+
+# END OF FILE 5 of 5 (AI-REF-LIQ-AUDIT v1.1, 07.12.2026)

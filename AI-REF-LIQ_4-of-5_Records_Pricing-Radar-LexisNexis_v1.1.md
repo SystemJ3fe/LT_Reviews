@@ -1,0 +1,1719 @@
+---
+doc_id: AI-REF-LIQ-AUDIT
+file: 4 of 5 (AI-REF-LIQ_4-of-5_Records_Pricing-Radar-LexisNexis_v1.1.md)
+version: v1.1 (07.12.2026)
+contents: sections 4.4 and 4.8: finding records for Radar pricing (W3) and LexisNexis
+records_in_this_file: 52
+set: AI-REF-LIQ_1-of-5_Core-Rules-Indexes-Actions_v1.1.md; AI-REF-LIQ_2-of-5_Records_DocsComms-Emails-Routing_v1.1.md; AI-REF-LIQ_3-of-5_Records_DocsComms-Schedules-AOMS_v1.1.md; AI-REF-LIQ_4-of-5_Records_Pricing-Radar-LexisNexis_v1.1.md; AI-REF-LIQ_5-of-5_Records_Contracts-Accounts-BXonly_v1.1.md
+rules: Project custom instructions (copy in file 1 section 0). Indexes are in file 1; records are in files 2-5.
+basis: audit Round 1; templates as at 14.11.2026; samples up to 07.12.2026; status as at 07.12.2026; companion report Summary-Overview-Report_v1.1_071226 (dataset overview-data_v0.7_071226)
+generated_by: _reference/ai-reference/build_ai_reference.py (do not hand-edit; rebuild)
+---
+
+# 4. FINDING RECORDS (counted; grouped by report, most serious first)
+## 4.4 Report W3: Radar pricing: request and response (W3) (38 findings)
+
+### RAD-BX-01
+- id: RAD-BX-01
+- aliases: RR11, RO2
+- counted_in_overview: yes
+- title: The JSON is only valid if the engine trims all whitespace around tags.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request; response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-MARKER-WS
+- classification: SHARED-ISSUE
+- host_scope: Verify
+- evidence: proven (local, DotLiquid 2.3.260): every real-data case invalid at level 20, valid at level 22
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid; CompleteComputersResponse.liquid; CompleteComputersRenewalResponse.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid; CompleteComputersResponse.liquid; CompleteComputersRenewalResponse.liquid | lines: request (NB/MTA): 86, 108, 430, 572, 631; renewal request: 88, 117, 429, 571, 630; response (NB/MTA): 82; renewal response: 92
+- defect: The JSON is only valid if the engine trims all whitespace around tags. Optional blocks are captured and their last comma is removed with remove: ",##REMOVETRAILINGCOMMA##", which only matches when the comma sits directly against the marker. On DotLiquid 2.3.260 at syntax level 20 (and 21), {%- -%} trims the line break but not the indentation, so the marker stays in the output and the request is not valid JSON. At level 22 the same templates render valid JSON. The templates have run live, so the live engine has trimmed fully; the Function App level is not confirmed. Programme Reference v12 §13.4 recorded tag trimming at both levels on the work-system engine (built from commit e1e721a), so the result depends on the engine build: host test HT-W3-1.
+- fix: Replace capture-and-marker with a separator variable: {% assign sep = "" %} … {{ sep }}{ … }{% assign sep = "," %}. Works at every syntax level and with zero items.
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5, response (NB/MTA) 1.0.0.1, renewal response 1.0.0.4
+- related_actions: HT-W3-1
+- symptom_tags_derived: INVALID_JSON, HOST_SYNTAX_LEVEL
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: -
+- search_terms: RAD-BX-01 | RR11 | RO2 | CompleteComputersRequest | CompleteComputersRenewalRequest | CompleteComputersResponse | CompleteComputersRenewalResponse | invalid JSON | DotLiquid syntax level
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-02
+- id: RAD-BX-02
+- aliases: LATENT-1
+- counted_in_overview: yes
+- title: The request depends on a hidden host step that decodes base64.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: P-B64-DEPEND
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local): stored payloads hold base64; D0 vs D1 renders of VDS9FP
+- source_status: VALIDATE
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 212, 258, 288, 323, 363, 419, 437, 478, 481, 483, 518, 657, 680; renewal request: 205, 251, 281, 316, 356, 418, 436, 477, 480, 482, 517, 656, 679
+- defect: The request depends on a hidden host step that decodes base64. Instanda stores every …WorkAreas field and the PE peril and terrorism data as base64 JSON strings (all four BX payloads). The templates treat them as arrays and objects. If the Function App does not decode them first, .size measures the string and for walks its characters: the NB render of VDS9FP sent 180 to 208 empty work-area objects per cover and 420 enrichment rows for one premise. Decoded, the output is correct. The decode step is not in any template or specification in the project.
+- fix: No template change: document the decode step in the integration runbook and add it to the host tests (HT-W3-2). Optional guard: skip when the value is a string.
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: CQ-14, HT-W3-2
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE, HOST_INPUT_SHAPE
+- transaction_tags_derived: NB, RENEWAL
+- field_tokens_derived: WorkAreas
+- search_terms: RAD-BX-02 | LATENT-1 | CompleteComputersRequest | CompleteComputersRenewalRequest | WorkAreas | missing or blank value | number or text type
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-03
+- id: RAD-BX-03
+- aliases: -
+- counted_in_overview: yes
+- title: Amended premises excesses are never sent to Radar.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-WRONGFIELD
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local, both levels): real renewal quote Z8HG6S · independent check 02.12: stronger on LQVTCP (storm 5,000, escape of water 1,500 and flood 2,222 amended; none sent) and FP7UWU (storm 2,500 amended; not sent)
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 591, 599, 607, 615, 623; renewal request: 590, 598, 606, 614, 622
+- defect: Amended premises excesses are never sent to Radar. Five gates test premise.Premises<Peril>ExcessAmend == "Yes", but that attribute holds the amended amount (for example 250.0); the Yes/No flag is Premises<Peril>ExcessAmendYN. On the real renewal quote Z8HG6S the subsidence excess is amended (PremisesSubsidenceExcessAmendYN = Yes, 250) and both request templates send only the all-other and theft excesses. Affects flood, subsidence, storm, escape of water and breakdown. Radar therefore rates these premises on the standard excess.
+- fix: Gate on premise.Premises<Peril>ExcessAmendYN == "Yes" (five sites per template).
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT, VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: RENEWAL, QUOTE
+- field_tokens_derived: ExcessAmend, ExcessAmendYN, PremisesSubsidenceExcessAmendYN
+- search_terms: RAD-BX-03 | CompleteComputersRequest | CompleteComputersRenewalRequest | ExcessAmend | ExcessAmendYN | PremisesSubsidenceExcessAmendYN | special character / quote / ampersand | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-04
+- id: RAD-BX-04
+- aliases: RQ3, RO5
+- counted_in_overview: yes
+- title: Typed text can break the request.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local, both levels): BXR-07 (quote and backslash in loss details and activities)
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 144, 150, 156, 162, 502, 699; renewal request: 153, 159, 165, 171, 501, 701, 714, 728
+- defect: Typed text can break the request. None of the six Radar templates escapes text for JSON (no escape, replace or equivalent anywhere). A double quote or backslash typed into loss details, activities at the location, a trade or an address line produces invalid JSON, so the rating call fails. Proven on VDS9FP with one quote character in LossDetails.
+- fix: JSON-escape free text with a level-independent chain: | split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines (Programme Reference v12 §13.1). Same developer/BA decision as W2a D1; tabs need an extra step.
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: RENEWAL, QUOTE
+- field_tokens_derived: LossDetails
+- search_terms: RAD-BX-04 | RQ3 | RO5 | CompleteComputersRequest | CompleteComputersRenewalRequest | LossDetails | invalid JSON | special character / quote / ampersand
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-09
+- id: RAD-BX-09
+- aliases: -
+- counted_in_overview: yes
+- title: Floating and location work areas can never be sent.
+- severity: High
+- severity_label: High (RD-43), subject to CQ-7 (recommended action); applied in Radar v1.2
+- fix_recommended: yes
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-NOFIELD
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local) for floating work areas · independent check 02.12: BX30089411 and LQVTCP hold OUT_Radar_WorkAreas (ExpiringCorePrem 604.50 and 569.33, base64) that neither BX request sends. Location half unproven: the premises arrays are empty in every sample
+- source_status: VALIDATE
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 435, 437, 678, 680; renewal request: 434, 436, 677, 679
+- defect: Floating and location work areas can never be sent. The gates read OUT_Radar_FloatingEntityWorkAreas and premise.OUT_Radar_anyEntityWorkAreas; the payloads store OUT_Radar_WorkAreas and OUT_Radar_Premises_WorkAreas. The hand-over (§1) requires the previous period to carry its rating work areas. Two real payloads show the loss: BX30089411 and LQVTCP store a floating work area under OUT_Radar_WorkAreas (ExpiringCorePrem 604.50 and 569.33) that neither BX request sends. The location-level arrays are empty in every sample. Rated High as silent data loss (RD-43, 02.12.2026), subject to CQ-7: confirm the Instanda names before changing.
+- fix: Gate on OUT_Radar_WorkAreas and premise.OUT_Radar_Premises_WorkAreas once Instanda confirms (CQ-7).
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: CQ-7
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, SILENT_FAILURE, DEAD_GATE_OR_CHECK
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: OUT_Radar_FloatingEntityWorkAreas, OUT_Radar_anyEntityWorkAreas, OUT_Radar_WorkAreas, OUT_Radar_Premises_WorkAreas, ExpiringCorePrem
+- search_terms: RAD-BX-09 | CompleteComputersRequest | CompleteComputersRenewalRequest | OUT_Radar_FloatingEntityWorkAreas | OUT_Radar_anyEntityWorkAreas | OUT_Radar_WorkAreas | OUT_Radar_Premises_WorkAreas | ExpiringCorePrem | missing or blank value | status success but data missing
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-17
+- id: RAD-BX-17
+- aliases: PRC-07
+- counted_in_overview: yes
+- title: The NB/MTA response writes no commas between work areas.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-LOOP-SEP
+- classification: ONE-SIDED-FIX
+- host_scope: Both
+- evidence: proven (local, both levels): BXS-03 (2 work areas per list)
+- source_status: open
+- files: CompleteComputersResponse.liquid
+- where: BX: CompleteComputersResponse.liquid | lines: response (NB/MTA): 30, 41, 67, 78
+- defect: The NB/MTA response writes no commas between work areas. The four work-area loops in the response 1.0.0.0 have no separator, so any list with two or more notes gives [{…}{…}] and the response cannot be parsed. The renewal response 1.0.0.3 and the LB response have the forloop.last separator. Severity applies only if 1.0.0.0 is still deployed (RAD-BX-21).
+- fix: Add {%- if forloop.last == false -%},{%- endif -%} to the four loops (as the renewal response), or retire 1.0.0.0.
+- fix_target_version: response (NB/MTA) 1.0.0.1
+- related_actions: CQ-1
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, MTA, RENEWAL
+- field_tokens_derived: -
+- search_terms: RAD-BX-17 | PRC-07 | CompleteComputersResponse
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-01
+- id: RAD-LB-01
+- aliases: -
+- counted_in_overview: yes
+- title: The JSON is only valid if the engine trims all whitespace around tags.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-MARKER-WS
+- classification: SHARED-ISSUE
+- host_scope: Verify
+- evidence: proven (local, DotLiquid 2.3.260): all 6 LB request cases invalid at level 20, valid at 22 (real data)
+- source_status: open
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 79, 101, 239, 442
+- defect: The JSON is only valid if the engine trims all whitespace around tags. Same mechanism as RAD-BX-01 (four marker sites). The LB response does not use the marker and renders valid JSON at both levels.
+- fix: Replace capture-and-marker with a separator variable: {% assign sep = "" %} … {{ sep }}{ … }{% assign sep = "," %}. Works at every syntax level and with zero items.
+- fix_target_version: request 1.0.0.4
+- related_actions: HT-W3-1
+- symptom_tags_derived: INVALID_JSON, HOST_SYNTAX_LEVEL
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: RAD-LB-01 | CompleteDirectorsAndOfficersRequest | invalid JSON | DotLiquid syntax level
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-02
+- id: RAD-LB-02
+- aliases: -
+- counted_in_overview: yes
+- title: Typed text can break the request.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local, both levels): LBR-E1
+- source_status: open
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 457
+- defect: Typed text can break the request. As RAD-BX-04. Proven with one quote character in the claim loss details on DV4U4B.
+- fix: JSON-escape free text with a level-independent chain: | split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines (Programme Reference v12 §13.1). Same developer/BA decision as W2a D1; tabs need an extra step.
+- fix_target_version: request 1.0.0.4
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE, CLAIMS
+- field_tokens_derived: -
+- search_terms: RAD-LB-02 | CompleteDirectorsAndOfficersRequest | special character / quote / ampersand
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-03
+- id: RAD-LB-03
+- aliases: LATENT-1
+- counted_in_overview: yes
+- title: The request depends on the same hidden base64 decode step.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: P-B64-DEPEND
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local): LB payloads hold base64 work areas
+- source_status: VALIDATE
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 255, 289, 323, 357, 391, 431
+- defect: The request depends on the same hidden base64 decode step. As RAD-BX-02, for the six cover work-area lists.
+- fix: No template change: document the decode step in the integration runbook and add it to the host tests (HT-W3-2). Optional guard: skip when the value is a string.
+- fix_target_version: request 1.0.0.4
+- related_actions: CQ-14, HT-W3-2
+- symptom_tags_derived: HOST_INPUT_SHAPE
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: RAD-LB-03 | LATENT-1 | CompleteDirectorsAndOfficersRequest
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-05
+- id: RAD-BX-05
+- aliases: -
+- counted_in_overview: yes
+- title: Commission rate is never sent.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-NOFIELD
+- classification: ONE-SIDED-FIX
+- host_scope: Both
+- evidence: proven (local): 0 CommissionRate elements in every BX render; attribute absent from all BX payloads
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 207, 253, 283, 318, 358, 397, 513, 652; renewal request: 200, 246, 276, 311, 351, 396, 512, 651
+- defect: Commission rate is never sent. Each cover reads OUT_Radar_<Cover>CR. No BX payload has a …CR attribute; Instanda stores the rate as OUT_Radar_API_Coverage<n>_CommissionRate (floating covers) and OUT_Radar_API_PremisesCoverage<n>_CommissionRate (premises). The gates are always false, so CommissionRate is omitted on every cover. The pattern comes from the hand-over v13.7 sample code. The LB request reads attributes that exist and sends the rate (RAD-X-02).
+- fix: Read OUT_Radar_API_Coverage<n>_CommissionRate (floating, n = 1–6) and OUT_Radar_API_PremisesCoverage<n>_CommissionRate (premises, n = 1, 6).
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: CQ-2
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: OUT_Radar_API_Coverage, OUT_Radar_API_PremisesCoverage, CommissionRate
+- search_terms: RAD-BX-05 | CompleteComputersRequest | CompleteComputersRenewalRequest | OUT_Radar_API_Coverage | OUT_Radar_API_PremisesCoverage | CommissionRate | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-06
+- id: RAD-BX-06
+- aliases: -
+- counted_in_overview: yes
+- title: Agent is always empty. "Agent" reads policyPeriod.Agent, which no BX payload carries. The payloads carry AgentGroupName (for example "T16447 - Marsh…
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-NOFIELD
+- classification: ONE-SIDED-FIX
+- host_scope: Both
+- evidence: proven (local): Agent empty in all BX renders; AgentGroupName populated in all BX payloads
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 47; renewal request: 49
+- defect: Agent is always empty. "Agent" reads policyPeriod.Agent, which no BX payload carries. The payloads carry AgentGroupName (for example "T16447 - Marsh Commercial Gillingham"), which the LB request uses (RAD-X-01). The hand-over sample code also reads policyPeriod.Agent.
+- fix: "Agent": "{{ policyPeriod.AgentGroupName }}" (as LB).
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: RENEWAL, BROKER_AGENT
+- field_tokens_derived: policyPeriod, AgentGroupName
+- search_terms: RAD-BX-06 | CompleteComputersRequest | CompleteComputersRenewalRequest | policyPeriod | AgentGroupName | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-07
+- id: RAD-BX-07
+- aliases: RO6
+- counted_in_overview: yes
+- title: Numbers are written raw, with no default.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local, both levels): BXR-08 (CommissionDefault absent; adjustment value blank) · independent check 02.12: adjusted, real payloads trigger it (MultiLoc-fe26 renewal export, X3TPXB)
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 49–52, 97, 104, 238, 243, 270, 300, 305, 335, 340, 345, 375, 403, 408, 413, 458, 465, 472, 638, 643, 670, 697; renewal request: 51–54, 99, 106, 113, 231, 236, 263, 293, 298, 328, 333, 338, 368, 373, 402, 407, 412, 457, 464, 471, 637, 642, 669, 699, 712, 726
+- defect: Numbers are written raw, with no default. Commission, adjustment values, sums insured, enrichment IDs and claim amounts are emitted unquoted with no default. If any one is missing or blank the output becomes "AgentCommission": , and the call fails. Proven by removing CommissionDefault and blanking IN_Radar_CommercialAdjustmentValue. The renewal request added a default to two of its 29 sites only. Real payloads trigger it: the MultiLoc-fe26 renewal export gives invalid JSON at all three levels ("EnrichmentID": ,; two of its three premises have no enrichment IDs), and X3TPXB (a partial, expired quote) gives "CommissionOverride": ,. Medium kept; High if the owner confirms Radar can be called before enrichment has run for a premises.
+- fix: | default: 0 on every numeric emit (or validate and return an error object, BA choice). Excess: | default: '0' before the strip.
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: RENEWAL, QUOTE, CLAIMS, BROKER_AGENT
+- field_tokens_derived: IN_Radar_CommercialAdjustmentValue, AgentCommission, CommissionDefault, MultiLoc, EnrichmentID, CommissionOverride
+- search_terms: RAD-BX-07 | RO6 | CompleteComputersRequest | CompleteComputersRenewalRequest | IN_Radar_CommercialAdjustmentValue | AgentCommission | CommissionDefault | MultiLoc | EnrichmentID | CommissionOverride | invalid JSON | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-08
+- id: RAD-BX-08
+- aliases: RQ8, RO7
+- counted_in_overview: yes
+- title: The postcode file key is sent to Radar as a peril enrichment.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-CASE-KEY
+- classification: BASELINE-ISSUE
+- host_scope: Verify
+- evidence: proven (local): VDS9FP decoded, 22 enrichments per premise including the file key
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 486; renewal request: 485
+- defect: The postcode file key is sent to Radar as a peril enrichment. The peril loop skips DT_EngFin_Postcode_FileKey by testing item.key (lower case), but prints item.Key. DotLiquid exposes Key and Value only, so the skip never fires and an extra enrichment DT_EngFin_Postcode_FileKey = dt_postcode_20250101 is sent for every premise. Inherited from the hand-over sample code.
+- fix: {% if item.Key != "DT_EngFin_Postcode_FileKey" %}.
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: HT-W3-2, HT-W3-3
+- symptom_tags_derived: DEAD_GATE_OR_CHECK
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: -
+- search_terms: RAD-BX-08 | RQ8 | RO7 | CompleteComputersRequest | CompleteComputersRenewalRequest
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-11
+- id: RAD-BX-11
+- aliases: -
+- counted_in_overview: yes
+- title: Missing LexisNexis capstones are sent as five empty entries.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-NIL-NE-EMPTY
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local, both levels): BXR-12
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 54, 56, 62, 68, 74, 80; renewal request: 56, 58, 64, 70, 76, 82
+- defect: Missing LexisNexis capstones are sent as five empty entries. The capstone gates test != ''. A missing attribute is nil, and nil is not equal to an empty string, so when LexisNexis returns nothing the request sends five capstones with empty EnrichmentData instead of omitting the block.
+- fix: Test != blank instead of != '' / != "n/a" only.
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE, NUMBER_OR_TYPE
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: EnrichmentData
+- search_terms: RAD-BX-11 | CompleteComputersRequest | CompleteComputersRenewalRequest | EnrichmentData | missing or blank value | wrong value | number or text type
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-12
+- id: RAD-BX-12
+- aliases: PRC-02b
+- counted_in_overview: yes
+- title: Claim insured-interest ID and class code do not meet the hand-over acceptance criteria.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: P-SPEC-AC
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): BXR-01, BXR-10; hand-over v13.7 §3.4 AC5–AC7 · independent check 02.12: adjusted (wording)
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 700; renewal request: 702–703, 715, 729
+- defect: Claim insured-interest ID and class code do not meet the hand-over acceptance criteria. AC5–AC6: InsuredInterestID comes from IN_Radar_InsuredInterestID, defaulting to "-1". The NB/MTA request reads claim.Instanda, which no payload carries, so it always sends "". The six declared claims audited (BX and LB) carry IN_Radar_Instanda instead, empty in all six: the template is missing the IN_Radar_ prefix. One older declared claim (LQVTCP, 07.2025) carries IN_Radar_InsuredInterestID, empty, and not IN_Radar_Instanda, so confirm which attribute is current before reading either (CQ-4). Decision RD-49 (03.12.2026): Radar reads the IN_Radar_ claim attributes. On the real renewal FP7UWU the Claims History API claims carry IN_Radar_InsuredInterestID with a value, so the API loop has a source; ClassCode is blank. The renewal request is correct in the Claims History API loop but its two declared-claims loops read claim.Instanda | default: "-1", so they always send "-1". AC7 names the key ClaimClassCode; the renewal request sends ClassCode and the NB/MTA request sends none.
+- fix: Declared claims: {{ claim.IN_Radar_Instanda | default: "-1" }} (the attribute the payload carries; default also fires on an empty value on this engine). Claims History API loop: keep IN_Radar_InsuredInterestID per AC5–AC6. Key ClaimClassCode if Radar confirms (CQ-4).
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: CQ-4
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: NB, MTA, RENEWAL, CLAIMS
+- field_tokens_derived: IN_Radar_InsuredInterestID, IN_Radar_Instanda, InsuredInterestID, ClassCode, ClaimClassCode
+- search_terms: RAD-BX-12 | PRC-02b | CompleteComputersRequest | CompleteComputersRenewalRequest | IN_Radar_InsuredInterestID | IN_Radar_Instanda | InsuredInterestID | ClassCode | ClaimClassCode | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-13
+- id: RAD-BX-13
+- aliases: RR2, RO4
+- counted_in_overview: yes
+- title: The renewal request’s size tests are ignored, so empty work-area arrays are sent.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-FILTER-IN-IF
+- classification: BASELINE-ISSUE
+- host_scope: Verify
+- evidence: proven (local): probe P2; Z8HG6S renewal request sends 7 empty CoverageWorkAreas arrays, NB/MTA request sends 0
+- source_status: open
+- files: CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRenewalRequest.liquid | lines: renewal request: 203, 249, 279, 314, 354, 416, 434, 515, 654, 677
+- defect: The renewal request’s size tests are ignored, so empty work-area arrays are sent. Ten gates are written {% if x | size > 0 %}. DotLiquid does not apply filters inside a condition: the test becomes "is x truthy", and an empty array or empty string is truthy. On the first renewal quote (Z8HG6S, work areas blank) the renewal request sends seven "CoverageWorkAreas": []; the NB/MTA request omits them. Valid JSON, but a behaviour difference between siblings.
+- fix: {% assign n = x | size %}{% if n > 0 %}.
+- fix_target_version: renewal request 1.0.0.5
+- related_actions: HT-W3-5
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE
+- field_tokens_derived: CoverageWorkAreas
+- search_terms: RAD-BX-13 | RR2 | RO4 | CompleteComputersRenewalRequest | CoverageWorkAreas | missing or blank value | number or text type
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-14
+- id: RAD-BX-14
+- aliases: PERF-01
+- counted_in_overview: yes
+- title: Bare .size on optional arrays.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-SIZE-BARE
+- classification: BASELINE-ISSUE
+- host_scope: Verify
+- evidence: inferred (static); local engine does not crash
+- source_status: open
+- files: CompleteComputersRequest.liquid
+- where: BX: CompleteComputersRequest.liquid | lines: request (NB/MTA): 210, 256, 286, 321, 361, 417, 435, 516, 655, 678, 691
+- defect: Bare .size on optional arrays. Eleven gates use x.size on arrays that may be missing. Known to fail under Logic Apps; the local engine returns empty. The renewal request replaced them with | size (see RAD-BX-13 for why that form is also ineffective). Host test 5 (Programme Reference v12 §15).
+- fix: {% assign n = x | size %}{% if n > 0 %}.
+- fix_target_version: request (NB/MTA) 1.0.0.4
+- related_actions: HT-5 (v12)
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: -
+- search_terms: RAD-BX-14 | PERF-01 | CompleteComputersRequest | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-15
+- id: RAD-BX-15
+- aliases: -
+- counted_in_overview: yes
+- title: The renewal request sends the BI indemnity period with an empty value type.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-NOFIELD
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local): BXR-01 renewal request, BI insurable entity type ""
+- source_status: open
+- files: CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRenewalRequest.liquid | lines: renewal request: 374
+- defect: The renewal request sends the BI indemnity period with an empty value type. The business-interruption indemnity period reads IN_Radar_InsurableEntityMonthsType, which does not exist. Every other months value (both templates) reads IN_Radar_InsurableEntityValueTypeMonths ("Months" in all BX payloads).
+- fix: IN_Radar_InsurableEntityValueTypeMonths.
+- fix_target_version: renewal request 1.0.0.5
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: IN_Radar_InsurableEntityMonthsType, IN_Radar_InsurableEntityValueTypeMonths
+- search_terms: RAD-BX-15 | CompleteComputersRenewalRequest | IN_Radar_InsurableEntityMonthsType | IN_Radar_InsurableEntityValueTypeMonths | missing or blank value | wrong value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-16
+- id: RAD-BX-16
+- aliases: PRC-01, RO8
+- counted_in_overview: yes
+- title: Renewal claims disappear if the period ID is not exactly "current" or "previous".
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: P-NO-ELSE
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local): BXR-11; stored IDs checked on 4 BX payloads · independent check 02.12 addendum: FP7UWU, a renewal, stores "previous", so its API claim is dropped if sent as stored
+- source_status: VALIDATE
+- files: CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRenewalRequest.liquid | lines: renewal request: 692, 719
+- defect: Renewal claims disappear if the period ID is not exactly "current" or "previous". The renewal request has no branch for any other value, so a blank or unexpected IN_Radar_PolicyPeriodId drops every claim (BXR-11: 2 claims in, 0 out; the NB/MTA request sends both). The value stored on the payloads is previous on the NB VDS9FP, the MTA GH9YLS and the bind ZYFB53, and current on Z8HG6S, so it must be set by the host at call time; that step is not documented.
+- fix: Add an else branch (treat as current), or have the host always set the period ID; owner decision.
+- fix_target_version: renewal request 1.0.0.5
+- related_actions: CQ-14
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: NB, MTA, RENEWAL, CLAIMS, DOCUMENT_EMAIL
+- field_tokens_derived: IN_Radar_PolicyPeriodId
+- search_terms: RAD-BX-16 | PRC-01 | RO8 | CompleteComputersRenewalRequest | IN_Radar_PolicyPeriodId | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-18
+- id: RAD-BX-18
+- aliases: -
+- counted_in_overview: yes
+- title: A missing number in the Radar response breaks the output.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local, both levels): BXS-04 (one premium null)
+- source_status: open
+- files: CompleteComputersResponse.liquid; CompleteComputersRenewalResponse.liquid
+- where: BX: CompleteComputersResponse.liquid; CompleteComputersRenewalResponse.liquid | lines: response (NB/MTA): 20–22, 28, 39, 57–59, 65, 76; renewal response: 18, 30–32, 38, 49, 67–69, 75, 86
+- defect: A missing number in the Radar response breaks the output. Premium, commission, rate and rating-note values are written raw. A null from Radar gives "FloatingEntity_Coverage1_Premium": ,.
+- fix: | default: 0 on every numeric emit (or validate and return an error object, BA choice). Excess: | default: '0' before the strip.
+- fix_target_version: response (NB/MTA) 1.0.0.1, renewal response 1.0.0.4
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: -
+- search_terms: RAD-BX-18 | CompleteComputersResponse | CompleteComputersRenewalResponse | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-20
+- id: RAD-BX-20
+- aliases: -
+- counted_in_overview: yes
+- title: The renewal response’s submission ID probably never reaches Instanda.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-NAME-MISMATCH
+- classification: VALIDATE
+- host_scope: Both
+- evidence: inferred: BX payloads hold OUT_Radar_SubmissionId = "" (VDS9FP, GH9YLS); LB payload MF78Z3 holds it populated
+- source_status: VALIDATE
+- files: CompleteComputersRenewalResponse.liquid
+- where: BX: CompleteComputersRenewalResponse.liquid | lines: renewal response: 14
+- defect: The renewal response’s submission ID probably never reaches Instanda. The renewal response writes "SubmissionID". The Instanda attribute is OUT_Radar_SubmissionId, which is empty on both BX payloads that carry Radar outputs. The LB response writes "OUT_Radar_SubmissionId" and the LB payload holds the value (MF78Z3-1-1-001). See RAD-X-12.
+- fix: Align response key names and types across products after Instanda confirms the attributes.
+- fix_target_version: renewal response 1.0.0.4
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: OUT_Radar_SubmissionId, SubmissionID
+- search_terms: RAD-BX-20 | CompleteComputersRenewalResponse | OUT_Radar_SubmissionId | SubmissionID | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-04
+- id: RAD-LB-04
+- aliases: -
+- counted_in_overview: yes
+- title: A blank excess breaks the request.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local, both levels): LBR-E1 (DOL excess blank)
+- source_status: open
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 267, 308, 342, 376, 410
+- defect: A blank excess breaks the request. Excess values are written raw after stripping £ and commas: "ExcessValue": {{ DOLExcess | remove: '£' | remove: ',' }}. A blank excess gives "ExcessValue": ,. Five sites (CLE has no excess).
+- fix: | default: 0 on every numeric emit (or validate and return an error object, BA choice). Excess: | default: '0' before the strip.
+- fix_target_version: request 1.0.0.4
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: ExcessValue
+- search_terms: RAD-LB-04 | CompleteDirectorsAndOfficersRequest | ExcessValue | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-05
+- id: RAD-LB-05
+- aliases: -
+- counted_in_overview: yes
+- title: Numbers are written raw, with no default.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request; response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local, both levels): LBS-05 (DOL commission null)
+- source_status: open
+- files: CompleteDirectorsAndOfficersRequest.liquid; CompleteDirectorsAndOfficersResponse.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid; CompleteDirectorsAndOfficersResponse.liquid | lines: request: 44–45, 90, 97, 267, 274, 301, 308, 335, 342, 369, 376, 403, 410, 421, 424, 427, 455; response: 33–35, 41, 51–53, 59, 68–70, 76, 86–88, 94, 103–105, 111, 120–122, 128
+- defect: Numbers are written raw, with no default. As RAD-BX-07 and RAD-BX-18: commission, indemnity limits and claim amounts in the request, and every premium, commission, rate and note value in the response.
+- fix: | default: 0 on every numeric emit (or validate and return an error object, BA choice). Excess: | default: '0' before the strip.
+- fix_target_version: request 1.0.0.4, response 1.0.0.1
+- related_actions: -
+- symptom_tags_derived: DEFAULT_VALUE
+- transaction_tags_derived: CLAIMS
+- field_tokens_derived: -
+- search_terms: RAD-LB-05 | CompleteDirectorsAndOfficersRequest | CompleteDirectorsAndOfficersResponse
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-06
+- id: RAD-LB-06
+- aliases: -
+- counted_in_overview: yes
+- title: The residents-association flats question can never be sent.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-NOFIELD
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local): LBR-E2 (trade B566 28B, flats question not sent); TradeCode absent from all 4 LB payloads
+- source_status: open
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 213
+- defect: The residents-association flats question can never be sent. The gate tests policyPeriod.TradeCode == "B566 28B". No LB payload has TradeCode; the trade is in PrimaryTradeCode (for example B566 832). With PrimaryTradeCode = B566 28B and a flats count set, the question is still not sent.
+- fix: Gate on policyPeriod.PrimaryTradeCode == "B566 28B" (confirm the trade code with BA).
+- fix_target_version: request 1.0.0.4
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, HOST_INPUT_SHAPE, DEAD_GATE_OR_CHECK
+- transaction_tags_derived: -
+- field_tokens_derived: policyPeriod, TradeCode, PrimaryTradeCode
+- search_terms: RAD-LB-06 | CompleteDirectorsAndOfficersRequest | policyPeriod | TradeCode | PrimaryTradeCode | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-07
+- id: RAD-LB-07
+- aliases: -
+- counted_in_overview: yes
+- title: The adjustment block is unreachable for LB.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-NOFIELD
+- classification: VALIDATE
+- host_scope: Both
+- evidence: payload check (4 LB payloads) + LBR-E2
+- source_status: VALIDATE
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 85, 87, 94
+- defect: The adjustment block is unreachable for LB. The block reads TechnicalPremiumAdjustmentYN and CommercialPremiumAdjustmentYN, which none of the four LB payloads carries. When the flag is supplied (synthetic), the adjustment is sent with an empty AdjustmentValueType. Confirm whether LB pricing supports adjustments; if not, remove the block at the next version.
+- fix: none proposed yet: awaits the recommended action (see related_actions)
+- fix_target_version: request 1.0.0.4
+- related_actions: CQ-9
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: TechnicalPremiumAdjustmentYN, CommercialPremiumAdjustmentYN, AdjustmentValueType
+- search_terms: RAD-LB-07 | CompleteDirectorsAndOfficersRequest | TechnicalPremiumAdjustmentYN | CommercialPremiumAdjustmentYN | AdjustmentValueType | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-08
+- id: RAD-LB-08
+- aliases: -
+- counted_in_overview: yes
+- title: Missing LexisNexis capstones are sent as five empty entries.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-NIL-NE-EMPTY
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local) · independent check 02.12: capstones removed, five empty entries rendered
+- source_status: open
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 47, 49, 55, 61, 67, 73
+- defect: Missing LexisNexis capstones are sent as five empty entries. As RAD-BX-11.
+- fix: Test != blank instead of != '' / != "n/a" only.
+- fix_target_version: request 1.0.0.4
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: RAD-LB-08 | CompleteDirectorsAndOfficersRequest | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-09
+- id: RAD-LB-09
+- aliases: -
+- counted_in_overview: yes
+- title: Claim insured-interest ID and class code do not meet the hand-over acceptance criteria.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: P-SPEC-AC
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): LBR-7UHDKA, LBR-DV4U4B (InsuredInterestID "", ClassCode "")
+- source_status: open
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 458–459
+- defect: Claim insured-interest ID and class code do not meet the hand-over acceptance criteria. As the NB/MTA half of RAD-BX-12: claim.Instanda does not exist (the payload attribute is IN_Radar_Instanda, empty on the LB samples), so "" is sent; the key is ClassCode, not ClaimClassCode.
+- fix: Declared claims: {{ claim.IN_Radar_Instanda | default: "-1" }} (the attribute the payload carries; default also fires on an empty value on this engine). Claims History API loop: keep IN_Radar_InsuredInterestID per AC5–AC6. Key ClaimClassCode if Radar confirms (CQ-4).
+- fix_target_version: request 1.0.0.4
+- related_actions: CQ-4
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE
+- transaction_tags_derived: NB, MTA, CLAIMS
+- field_tokens_derived: IN_Radar_Instanda, IN_Radar_InsuredInterestID, ClassCode, ClaimClassCode
+- search_terms: RAD-LB-09 | CompleteDirectorsAndOfficersRequest | IN_Radar_Instanda | IN_Radar_InsuredInterestID | ClassCode | ClaimClassCode | missing or blank value | wrong value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-10
+- id: RAD-LB-10
+- aliases: -
+- counted_in_overview: yes
+- title: Bare .size on optional arrays.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-SIZE-BARE
+- classification: SHARED-ISSUE
+- host_scope: Verify
+- evidence: inferred (static)
+- source_status: open
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 253, 287, 321, 355, 389, 429, 449
+- defect: Bare .size on optional arrays. Seven sites; as RAD-BX-14.
+- fix: {% assign n = x | size %}{% if n > 0 %}.
+- fix_target_version: request 1.0.0.4
+- related_actions: HT-5 (v12)
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: RAD-LB-10 | CompleteDirectorsAndOfficersRequest
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-11
+- id: RAD-LB-11
+- aliases: -
+- counted_in_overview: yes
+- title: The LB MTA payload carries the BX Radar key name.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: P-SOURCE-VALUE
+- classification: VALIDATE
+- host_scope: Both
+- evidence: payload check: MF78Z3 IN_Radar_KeyName = smc_uk; 7UHDKA, DV4U4B, Q3MQ79 = smc_uk_lb
+- source_status: VALIDATE
+- files: CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersRequest.liquid | lines: request: 18
+- defect: The LB MTA payload carries the BX Radar key name. The template passes IN_Radar_KeyName through correctly. The LB MTA MF78Z3 carries smc_uk, while the three LB new-business payloads carry smc_uk_lb. If smc_uk selects the BX rating key, LB MTAs may be priced on the wrong model. Severity is provisional until Pricing confirms.
+- fix: none proposed yet: awaits the recommended action (see related_actions)
+- fix_target_version: request 1.0.0.4
+- related_actions: CQ-8
+- symptom_tags_derived: -
+- transaction_tags_derived: MTA
+- field_tokens_derived: IN_Radar_KeyName
+- search_terms: RAD-LB-11 | CompleteDirectorsAndOfficersRequest | IN_Radar_KeyName
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-10
+- id: RAD-BX-10
+- aliases: PRE_7209 (re-scoped)
+- counted_in_overview: yes
+- title: A renewal adjustment of −100 % can be sent if the flag is set without a new value.
+- severity: Low
+- severity_label: Medium to Low (RD-48), applied in Radar v1.2
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-NOFIELD
+- classification: VALIDATE
+- host_scope: Both
+- evidence: payload check (4 BX payloads) + BXR-09 render · independent check 02.12 and addendum: adjusted, FP7UWU sends both adjustments
+- source_status: VALIDATE
+- files: CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRenewalRequest.liquid | lines: renewal request: 94, 96, 103, 110
+- defect: A renewal adjustment of −100 % can be sent if the flag is set without a new value. The NB and MTA payloads (VDS9FP, GH9YLS) carry RenewalPremiumAdjustmentYN without the IN_Radar_ prefix, so the May report's reading of PRE_7209 is not borne out there. The two renewal payloads (Z8HG6S, ZYFB53) carry neither RenewalPremiumAdjustmentYN nor CommercialPremiumAdjustmentYN (Z8HG6S has only CommercialPremiumAdjustmentYN_Def), so the adjustment blocks cannot fire on those older renewals. The real renewal FP7UWU (supplied 02.12) carries both flags set to Yes, and the renewal request sends 10 and −0.001017, so adjustments are sent on current payloads. Separately, IN_Radar_RenewalAdjustmentValue is -100.0 on VDS9FP (flag No) and 0.0 on Z8HG6S: if the flag is set without a new value, BXR-09 shows a −100 % renewal adjustment being sent. Rated Low (RD-48, 03.12.2026).
+- fix: none proposed yet: awaits the recommended action (see related_actions)
+- fix_target_version: renewal request 1.0.0.5
+- related_actions: CQ-6
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, MTA, RENEWAL
+- field_tokens_derived: IN_Radar_RenewalAdjustmentValue, RenewalPremiumAdjustmentYN, CommercialPremiumAdjustmentYN
+- search_terms: RAD-BX-10 | PRE_7209 (re-scoped) | CompleteComputersRenewalRequest | IN_Radar_RenewalAdjustmentValue | RenewalPremiumAdjustmentYN | CommercialPremiumAdjustmentYN
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-19
+- id: RAD-BX-19
+- aliases: -
+- counted_in_overview: yes
+- title: A response with no location entities leaves the marker in the output.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-MARKER-EMPTY
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local, both levels): BXS-05
+- source_status: open
+- files: CompleteComputersResponse.liquid; CompleteComputersRenewalResponse.liquid
+- where: BX: CompleteComputersResponse.liquid; CompleteComputersRenewalResponse.liquid | lines: response (NB/MTA): 82; renewal response: 92
+- defect: A response with no location entities leaves the marker in the output. With no locations the captured block is "Premises": [##REMOVETRAILINGCOMMA##]; there is no comma for remove to match, so the marker stays at every syntax level. Latent: a BX quote always has at least one location.
+- fix: Replace capture-and-marker with a separator variable: {% assign sep = "" %} … {{ sep }}{ … }{% assign sep = "," %}. Works at every syntax level and with zero items.
+- fix_target_version: response (NB/MTA) 1.0.0.1, renewal response 1.0.0.4
+- related_actions: -
+- symptom_tags_derived: HOST_SYNTAX_LEVEL
+- transaction_tags_derived: RENEWAL, QUOTE
+- field_tokens_derived: -
+- search_terms: RAD-BX-19 | CompleteComputersResponse | CompleteComputersRenewalResponse | DotLiquid syntax level
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-21
+- id: RAD-BX-21
+- aliases: May v2 "unified handler"
+- counted_in_overview: yes
+- title: Which BX templates price new business and MTA cannot be proven from the files.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request; response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT14 Version and release control (Live-version uncertainty, version numbering)
+- family: Housekeeping and control
+- pattern: P-LIVE-VERSION
+- classification: VALIDATE
+- host_scope: Both
+- evidence: inferred: OUT_Radar_ModelVersion and OUT_Radar_RnlTargetAdjRatio stored on NB VDS9FP and MTA GH9YLS
+- source_status: VALIDATE
+- files: CompleteComputersRequest.liquid; CompleteComputersResponse.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersResponse.liquid | lines: request (NB/MTA): 3–7; response (NB/MTA): 3–7
+- defect: Which BX templates price new business and MTA cannot be proven from the files. The NB and MTA payloads carry OUT_Radar_ModelVersion (v1.2.6) and OUT_Radar_RnlTargetAdjRatio, which only the renewal response emits. The May defect report also calls the renewal request the handler for all transaction types. If so, the NB/MTA request 1.0.0.3 and response 1.0.0.0 are stale copies and should be synced or retired; if not, RAD-BX-17 is live.
+- fix: Decide the live BX templates; sync or retire the stale pair; apply RN-008/RN-011 to any request kept; header hygiene.
+- fix_target_version: request (NB/MTA) 1.0.0.4, response (NB/MTA) 1.0.0.1
+- related_actions: CQ-1
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, MTA, RENEWAL
+- field_tokens_derived: OUT_Radar_ModelVersion, OUT_Radar_RnlTargetAdjRatio
+- search_terms: RAD-BX-21 | May v2 "unified handler" | CompleteComputersRequest | CompleteComputersResponse | OUT_Radar_ModelVersion | OUT_Radar_RnlTargetAdjRatio
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-22
+- id: RAD-BX-22
+- aliases: PRC-05
+- counted_in_overview: yes
+- title: The renewal request dropped the ERisks and BI questions.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: P-FIELD-REMOVED
+- classification: VALIDATE
+- host_scope: Both
+- evidence: static diff request 1.0.0.3 vs renewal request 1.0.0.4
+- source_status: VALIDATE
+- files: CompleteComputersRequest.liquid
+- where: BX: CompleteComputersRequest.liquid | lines: request (NB/MTA): 167, 171, 177
+- defect: The renewal request dropped the ERisks and BI questions. The NB/MTA request sends two ERisks sum-insured questions and the BI indemnity-period question; the renewal request sends none (the BI period moved to an insurable entity, the ERisks sums are only insurable entities). Still open from the May report: deprecated or accidental?
+- fix: none proposed yet: awaits the recommended action (see related_actions)
+- fix_target_version: request (NB/MTA) 1.0.0.4
+- related_actions: CQ-12
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: NB, MTA, RENEWAL
+- field_tokens_derived: -
+- search_terms: RAD-BX-22 | PRC-05 | CompleteComputersRequest | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-23
+- id: RAD-BX-23
+- aliases: -
+- counted_in_overview: yes
+- title: The quote sub-ID is read from a field the Radar response does not have.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-NOFIELD
+- classification: VALIDATE
+- host_scope: Both
+- evidence: static + reverse-engineered response sample
+- source_status: VALIDATE
+- files: CompleteComputersResponse.liquid; CompleteComputersRenewalResponse.liquid
+- where: BX: CompleteComputersResponse.liquid; CompleteComputersRenewalResponse.liquid | lines: response (NB/MTA): 86; renewal response: 107
+- defect: The quote sub-ID is read from a field the Radar response does not have. IN_Radar_QuoteSubId reads a root QuoteSubID. Neither the reverse-engineered response nor the swagger has one, so it is always empty unless the host adds it.
+- fix: none proposed yet: awaits the recommended action (see related_actions)
+- fix_target_version: response (NB/MTA) 1.0.0.1, renewal response 1.0.0.4
+- related_actions: CQ-11
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: RENEWAL, QUOTE
+- field_tokens_derived: IN_Radar_QuoteSubId, QuoteSubID
+- search_terms: RAD-BX-23 | CompleteComputersResponse | CompleteComputersRenewalResponse | IN_Radar_QuoteSubId | QuoteSubID | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-24
+- id: RAD-BX-24
+- aliases: cf. DC-BX-78
+- counted_in_overview: yes
+- title: A blank trade is sent as a question with an empty answer.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: P-BLANK-TRADE
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local) · independent check 02.12: a blank trade renders a question with an empty answer
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 141, 147, 153, 159; renewal request: 150, 156, 162, 168
+- defect: A blank trade is sent as a question with an empty answer. Trades are skipped only when the value is exactly n/a; a missing or blank trade is sent with an empty answer.
+- fix: Test != blank instead of != '' / != "n/a" only.
+- fix_target_version: request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: RENEWAL
+- field_tokens_derived: -
+- search_terms: RAD-BX-24 | cf. DC-BX-78 | CompleteComputersRequest | CompleteComputersRenewalRequest | missing or blank value
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-BX-25
+- id: RAD-BX-25
+- aliases: PERF-03, RN-008, RN-011
+- counted_in_overview: yes
+- title: Hygiene and hardcoded values.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Pricing (Radar) / Radar request
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: static
+- source_status: open
+- files: CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid
+- where: BX: CompleteComputersRequest.liquid; CompleteComputersRequest.liquid; CompleteComputersRenewalRequest.liquid | lines: request (NB/MTA): 12–14, 16; request (NB/MTA): 386; renewal request: 12–13
+- defect: Hygiene and hardcoded values. NB/MTA request: KeyName "smc_uk" and ProductCode "BX" are hardcoded and the root SubmissionType/DistributionChannel are missing (hand-over RN-011 and RN-008 are applied in the renewal request and in LB only); MasterSetId/MasterSetRevision are the literal "string" in both BX requests (also in the hand-over sample: confirm). A dead test FloatingCoverages2345Excesses != null (a capture is never nil) and a repeated terrorism gate inside the premises terrorism block. The renewal request starts with a byte-order mark; mixed tabs and spaces. continue (both responses) works on the local engine; the April report said Logic Apps did not support it: host test HT-W3-4.
+- fix: Decide the live BX templates; sync or retire the stale pair; apply RN-008/RN-011 to any request kept; header hygiene.
+- fix_target_version: request (NB/MTA) 1.0.0.4, request (NB/MTA) 1.0.0.4, renewal request 1.0.0.5
+- related_actions: HT-W3-4
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE, HARD_CODED, DEAD_GATE_OR_CHECK
+- transaction_tags_derived: NB, MTA, RENEWAL
+- field_tokens_derived: KeyName, ProductCode, SubmissionType, DistributionChannel, MasterSetId, MasterSetRevision, FloatingCoverages2345Excesses
+- search_terms: RAD-BX-25 | PERF-03 | RN-008 | RN-011 | CompleteComputersRequest | CompleteComputersRenewalRequest | KeyName | ProductCode | SubmissionType | DistributionChannel | MasterSetId | MasterSetRevision | missing or blank value | number or text type
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-12
+- id: RAD-LB-12
+- aliases: -
+- counted_in_overview: yes
+- title: The quote sub-ID is read from a field the Radar response does not have.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: P-GATE-NOFIELD
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: static
+- source_status: VALIDATE
+- files: CompleteDirectorsAndOfficersResponse.liquid
+- where: LB: CompleteDirectorsAndOfficersResponse.liquid | lines: response: 148
+- defect: The quote sub-ID is read from a field the Radar response does not have. As RAD-BX-23.
+- fix: none proposed yet: awaits the recommended action (see related_actions)
+- fix_target_version: response 1.0.0.1
+- related_actions: CQ-11
+- symptom_tags_derived: -
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: -
+- search_terms: RAD-LB-12 | CompleteDirectorsAndOfficersResponse
+- source: findings/W3.json (Radar W3 v1.2_071226)
+
+### RAD-LB-13
+- id: RAD-LB-13
+- aliases: -
+- counted_in_overview: yes
+- title: Hygiene. The response header version is three-part (1.0.0); the request labels 1.0.0.3 "(Minor)"; trailing spaces on the metadata lines; {{- … -}} in…
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Pricing (Radar) / Radar request; response
+- api_group: Pricing & enrichment
+- review_area: Pricing (Radar)
+- report: W3 - Radar pricing: request and response (W3) v1.2 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: DEFECT
+- host_scope: Both
+- evidence: static
+- source_status: open
+- files: CompleteDirectorsAndOfficersResponse.liquid; CompleteDirectorsAndOfficersRequest.liquid
+- where: LB: CompleteDirectorsAndOfficersResponse.liquid; CompleteDirectorsAndOfficersRequest.liquid | lines: response: 5; request: 5
+- defect: Hygiene. The response header version is three-part (1.0.0); the request labels 1.0.0.3 "(Minor)"; trailing spaces on the metadata lines; {{- … -}} inside quoted descriptions has no effect.
+- fix: Decide the live BX templates; sync or retire the stale pair; apply RN-008/RN-011 to any request kept; header hygiene.
+- fix_target_version: response 1.0.0.1, request 1.0.0.4
+- related_actions: -
+- symptom_tags_derived: VERSION_CONTROL
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: -
+- search_terms: RAD-LB-13 | CompleteDirectorsAndOfficersResponse | CompleteDirectorsAndOfficersRequest
+- source: findings/W3.json (Radar W3 v1.2_071226)
+## 4.8 Report W1-L: LexisNexis risk data (14 findings)
+
+### LN-01
+- id: LN-01
+- aliases: -
+- counted_in_overview: yes
+- title: An ampersand breaks the XML request.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-XMLESC
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-transform-request.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-request.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-transform-request.liquid v1.1.0.0 L12–16, 18, 20–23, 28, 31–32, 34–37, 39, 42, 44, 48–56 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-request.liquid v1.1.0.0 L12–16, 18, 20–23, 28, 31–32, 34–37, 39, 42, 44, 48–56
+- defect: No value is escaped. "A & B" in a company name, or & in the password, gives ill-formed XML and the risk call fails.
+- fix: `| escape` on every element value.
+- related_actions: -
+- symptom_tags_derived: INVALID_XML, UNESCAPED_TEXT
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: LN-01 | lexisnexis-completecomputer-riskdata-transform-request | lexisnexis-completedirectorsandofficers-riskdata-transform-request | not well-formed XML | special character / quote / ampersand
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-02
+- id: LN-02
+- aliases: -
+- counted_in_overview: yes
+- title: A quote breaks the JSON.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: P-JSON-ESCAPE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-construct-request.liquid; lexisnexis-completecomputer-riskdata-transform-subject-B.liquid; lexisnexis-completecomputer-riskdata-transform-subject-N.liquid; lexisnexis-completecomputer-riskdata-transform-subject-P.liquid; lexisnexis-completecomputer-riskdata-transform-response.liquid; lexisnexis-completedirectorsandofficers-riskdata-construct-request.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-subject-B.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-subject-N.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-subject-P.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-construct-request.liquid v1.1.0.0 L20–21, 23–33, 40–48 || BX: lexisnexis-completecomputer-riskdata-transform-subject-B.liquid v1.2.0.0 L15–16, 21–23, 25–27, 35–42 || BX: lexisnexis-completecomputer-riskdata-transform-subject-N.liquid v1.2.0.0 L14, 20–22, 24–26, 34–41 || BX: lexisnexis-completecomputer-riskdata-transform-subject-P.liquid v1.2.0.0 L14–16, 23–25, 27–29, 37–44 || BX: lexisnexis-completecomputer-riskdata-transform-response.liquid v1.2.0.0 L35, 50, 67, 93, 129 || LB: lexisnexis-completedirectorsandofficers-riskdata-construct-request.liquid v1.1.0.0 L20–21, 23–33, 40–48 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-subject-B.liquid v1.2.0.0 L15–16, 21–23, 25–27, 35–42 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-subject-N.liquid v1.2.0.0 L14, 20–22, 24–26, 34–41 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-subject-P.liquid v1.2.0.0 L14–16, 23–25, 27–29, 37–44 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid v1.2.0.0 L35, 50, 67, 93, 129
+- defect: No value is escaped in the construct request, the three subject templates or the response. One quote in a name or address gives invalid JSON.
+- fix: Escape free text. Example: `split: '\' | join: '\\' | replace: '"', '\"' | strip_newlines`.
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: -
+- search_terms: LN-02 | lexisnexis-completecomputer-riskdata-construct-request | lexisnexis-completecomputer-riskdata-transform-subject-B | lexisnexis-completecomputer-riskdata-transform-subject-N | lexisnexis-completecomputer-riskdata-transform-subject-P | invalid JSON | special character / quote / ampersand
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-03
+- id: LN-03
+- aliases: -
+- counted_in_overview: yes
+- title: A response with no capstones is invalid.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-LOOP-SEP
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input; re-proven on the real S6 reply with one change
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-transform-response.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-transform-response.liquid v1.2.0.0 L85, 88, 172 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid v1.2.0.0 L85, 88, 172
+- defect: The capstone list ends without a comma only when it has items, and the next block starts with one. With no capstones the output is invalid JSON, with or without strategy output. The same happens when `capstoneLimit` is not supplied: the loop writes no capstones (locally the missing limit also raises an engine error; host behaviour Verify). Added by the independent check, 03.12.
+- fix: Write the separator with each following item, so an empty list leaves nothing behind.
+- related_actions: LQ-3, LQ-7
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: capstoneLimit
+- search_terms: LN-03 | lexisnexis-completecomputer-riskdata-transform-response | lexisnexis-completedirectorsandofficers-riskdata-transform-response | capstoneLimit | invalid JSON | missing or blank value
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-04
+- id: LN-04
+- aliases: -
+- counted_in_overview: yes
+- title: Information messages are reported as errors.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-FILTER-IN-IF
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input; re-proven on the real S6 reply with one change; type I is a test value: the 15 stored replies hold only type W
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-transform-response.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-transform-response.liquid v1.2.0.0 L45, 70 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid v1.2.0.0 L45, 70
+- defect: `{% else if … %}` is not a condition in DotLiquid: the test is ignored and the branch always runs. Every message that is not a warning is added to AllErrors, so type I is reported as an error.
+- fix: Use `elsif`.
+- related_actions: HT-W1-L-1, LQ-2
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: AllErrors
+- search_terms: LN-04 | lexisnexis-completecomputer-riskdata-transform-response | lexisnexis-completedirectorsandofficers-riskdata-transform-response | AllErrors
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-05
+- id: LN-05
+- aliases: -
+- counted_in_overview: yes
+- title: A single message is read as a list.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-SIZE-BARE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input; re-proven on the real S6 reply with one change (cut to one message)
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-transform-response.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-transform-response.liquid v1.2.0.0 L27 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid v1.2.0.0 L27
+- defect: The template has a branch for one message object, but tests it with `.size > 0`. An object has a size (its number of fields), so the list branch runs: blank message rows are written, and a warning appears in AllErrors.
+- fix: Tell the shapes apart by a field the object has: test `msg.type` first.
+- related_actions: HT-W1-L-2, LQ-1
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, LIST_VS_SINGLE
+- transaction_tags_derived: -
+- field_tokens_derived: msg.type, AllErrors
+- search_terms: LN-05 | lexisnexis-completecomputer-riskdata-transform-response | lexisnexis-completedirectorsandofficers-riskdata-transform-response | msg.type | AllErrors | missing or blank value | single item vs list
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-15
+- id: LN-15
+- aliases: -
+- counted_in_overview: yes
+- title: A reply with one capstone is sent as single characters.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-SIZE-BARE
+- classification: SHARED-ISSUE
+- host_scope: Verify
+- evidence: proven (local): real S6 reply cut to one capstone; engine probe at levels 20, 21 and 22
+- source_status: VALIDATE
+- files: lexisnexis-completecomputer-riskdata-transform-response.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-transform-response.liquid v1.2.0.0 L83 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-response.liquid v1.2.0.0 L83
+- defect: `enrichmentData` is a repeated XML element. With one capstone, XML-to-JSON conversion (Newtonsoft rules) gives a string, not a list, and `for data in … enrichmentData` loops over its characters. On the real S6 reply cut to its first capstone, `00581W00` is written as five capstones "0", "0", "5", "8", "1" (up to `capstoneLimit`). The output is valid JSON, so nothing flags the error. The template already handles a single item for `strategyOutput.outputs`, not for capstones. All 15 replies stored on the Instanda samples hold five capstones, so the trigger was not seen in normal traffic. Found with the S6 samples, 03.12.
+- fix: Turn a single value into a one-item list before the loop, or have the host conversion always return a list.
+- related_actions: HT-W1-L-3, LQ-1, LQ-3
+- symptom_tags_derived: NUMBER_OR_TYPE, LIST_VS_SINGLE
+- transaction_tags_derived: -
+- field_tokens_derived: enrichmentData, capstoneLimit, strategyOutput.outputs, strategyOutput
+- search_terms: LN-15 | lexisnexis-completecomputer-riskdata-transform-response | lexisnexis-completedirectorsandofficers-riskdata-transform-response | enrichmentData | capstoneLimit | strategyOutput.outputs | strategyOutput | number or text type | single item vs list
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-06
+- id: LN-06
+- aliases: -
+- counted_in_overview: yes
+- title: addressID is written raw.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT02 Blank numbers break the output (Unquoted numeric without validation or default)
+- family: Unusual data breaks the output
+- pattern: P-NUM-UNQUOTED
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-transform-subject-B.liquid; lexisnexis-completecomputer-riskdata-transform-subject-N.liquid; lexisnexis-completecomputer-riskdata-transform-subject-P.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-subject-B.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-subject-N.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-subject-P.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-transform-subject-B.liquid v1.2.0.0 L29, 43 || BX: lexisnexis-completecomputer-riskdata-transform-subject-N.liquid v1.2.0.0 L28, 42 || BX: lexisnexis-completecomputer-riskdata-transform-subject-P.liquid v1.2.0.0 L31, 45 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-subject-B.liquid v1.2.0.0 L29, 43 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-subject-N.liquid v1.2.0.0 L28, 42 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-subject-P.liquid v1.2.0.0 L31, 45
+- defect: If it is missing, for the customer or a premises address, the subject JSON is invalid. The real Instanda input (S6) carries no addressID; the construct request adds them (1 for the customer, 2 onwards for premises), and the subject templates are valid on its output. So the defect fires only if a subject template receives input that has not been through construct (call order: LQ-8). Narrowed 03.12 with the S6 samples.
+- fix: `| default: 0` or validate it.
+- related_actions: LQ-8
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: addressID
+- search_terms: LN-06 | lexisnexis-completecomputer-riskdata-transform-subject-B | lexisnexis-completecomputer-riskdata-transform-subject-N | lexisnexis-completecomputer-riskdata-transform-subject-P | lexisnexis-completedirectorsandofficers-riskdata-transform-subject-B | addressID | missing or blank value
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-09
+- id: LN-09
+- aliases: -
+- counted_in_overview: yes
+- title: Validation misses blank and wrong values.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-VALIDATION-LIST
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-validate-request.liquid; lexisnexis-completedirectorsandofficers-riskdata-validate-request.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-validate-request.liquid v1.2.0.0 L13, 15, 19, 23, 27, 31, 35, 40, 46, 49, 55, 61, 66, 69, 72, 75, 78, 82, 89, 92, 95, 98, 101, 107, 122 || LB: lexisnexis-completedirectorsandofficers-riskdata-validate-request.liquid v1.2.0.0 L13, 15, 19, 23, 27, 31, 35, 40, 46, 49, 55, 61, 66, 69, 72, 75, 78, 85, 88, 91, 94, 97, 103, 118
+- defect: Only missing (nil) values are caught. A blank insured name and subject type Z pass. `subjecttypes` is never used. QuoteRef and eventType are not checked. A blank FullAddress passes because the test reads a different variable.
+- fix: Check empty as well as nil, check the subject type against the list, and test `addr.FullAddress`.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE
+- transaction_tags_derived: QUOTE
+- field_tokens_derived: addr.FullAddress, QuoteRef, eventType, FullAddress
+- search_terms: LN-09 | lexisnexis-completecomputer-riskdata-validate-request | lexisnexis-completedirectorsandofficers-riskdata-validate-request | addr.FullAddress | QuoteRef | eventType | FullAddress | missing or blank value | wrong value
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-07
+- id: LN-07
+- aliases: -
+- counted_in_overview: yes
+- title: addressID has two types.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: P-SOURCE-VALUE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-construct-request.liquid; lexisnexis-completedirectorsandofficers-riskdata-construct-request.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-construct-request.liquid v1.1.0.0 L35, 49 || LB: lexisnexis-completedirectorsandofficers-riskdata-construct-request.liquid v1.1.0.0 L35, 49
+- defect: The construct request writes the customer addressID as a number and each premises addressID as text.
+- fix: Use one type (confirm with the consumer).
+- related_actions: LQ-5
+- symptom_tags_derived: NUMBER_OR_TYPE
+- transaction_tags_derived: -
+- field_tokens_derived: addressID
+- search_terms: LN-07 | lexisnexis-completecomputer-riskdata-construct-request | lexisnexis-completedirectorsandofficers-riskdata-construct-request | addressID | number or text type
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-10
+- id: LN-10
+- aliases: -
+- counted_in_overview: yes
+- title: One error is split into two.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: P-LOOP-SEP
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-validate-request.liquid; lexisnexis-completedirectorsandofficers-riskdata-validate-request.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-validate-request.liquid v1.2.0.0 L116 || LB: lexisnexis-completedirectorsandofficers-riskdata-validate-request.liquid v1.2.0.0 L112
+- defect: Messages are joined with commas and split again. The text "[R,C]" contains a comma, so it becomes two messages.
+- fix: Use a separator that cannot occur in the text.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: LN-10 | lexisnexis-completecomputer-riskdata-validate-request | lexisnexis-completedirectorsandofficers-riskdata-validate-request
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-11
+- id: LN-11
+- aliases: -
+- counted_in_overview: yes
+- title: An assignment has no effect.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: VALIDATE
+- files: lexisnexis-completecomputer-riskdata-validate-request.liquid; lexisnexis-completedirectorsandofficers-riskdata-validate-request.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-validate-request.liquid v1.2.0.0 L105 || LB: lexisnexis-completedirectorsandofficers-riskdata-validate-request.liquid v1.2.0.0 L101
+- defect: `assign addr.addressType = "C"` does not change the item: an invalid address type is still reported. The intent is unclear.
+- fix: Remove it, or set a separate variable and use that. Confirm the intent.
+- related_actions: LQ-6
+- symptom_tags_derived: -
+- transaction_tags_derived: -
+- field_tokens_derived: addr.addressType, addressType
+- search_terms: LN-11 | lexisnexis-completecomputer-riskdata-validate-request | lexisnexis-completedirectorsandofficers-riskdata-validate-request | addr.addressType | addressType
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-12
+- id: LN-12
+- aliases: -
+- counted_in_overview: yes
+- title: Empty elements and comments are sent.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: P-HYGIENE
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: VALIDATE
+- files: lexisnexis-completecomputer-riskdata-transform-request.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-request.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-transform-request.liquid v1.1.0.0 L42, 47 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-request.liquid v1.1.0.0 L42, 47
+- defect: An empty dateOfBirth is sent for a company, and an XML comment is written for each address.
+- fix: Omit empty elements if the contract allows, and remove the comment.
+- related_actions: LQ-5
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: dateOfBirth
+- search_terms: LN-12 | lexisnexis-completecomputer-riskdata-transform-request | lexisnexis-completedirectorsandofficers-riskdata-transform-request | dateOfBirth | missing or blank value
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-13
+- id: LN-13
+- aliases: -
+- counted_in_overview: yes
+- title: An unexpected subject type gives empty output.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: P-NO-ELSE
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local): synthetic input
+- source_status: open
+- files: lexisnexis-completecomputer-riskdata-transform-subject-B.liquid; lexisnexis-completecomputer-riskdata-transform-subject-N.liquid; lexisnexis-completecomputer-riskdata-transform-subject-P.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-subject-B.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-subject-N.liquid; lexisnexis-completedirectorsandofficers-riskdata-transform-subject-P.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-transform-subject-B.liquid v1.2.0.0 L10 || BX: lexisnexis-completecomputer-riskdata-transform-subject-N.liquid v1.2.0.0 L10 || BX: lexisnexis-completecomputer-riskdata-transform-subject-P.liquid v1.2.0.0 L10 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-subject-B.liquid v1.2.0.0 L10 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-subject-N.liquid v1.2.0.0 L10 || LB: lexisnexis-completedirectorsandofficers-riskdata-transform-subject-P.liquid v1.2.0.0 L10
+- defect: Each subject template writes nothing for any other type.
+- fix: Rely on validation (LN-09), or write an explicit error.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: -
+- field_tokens_derived: -
+- search_terms: LN-13 | lexisnexis-completecomputer-riskdata-transform-subject-B | lexisnexis-completecomputer-riskdata-transform-subject-N | lexisnexis-completecomputer-riskdata-transform-subject-P | lexisnexis-completedirectorsandofficers-riskdata-transform-subject-B | missing or blank value
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+### LN-14
+- id: LN-14
+- aliases: -
+- counted_in_overview: yes
+- title: A request that passes validation still returns an error object.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX and LB (shared template code)
+- system: LexisNexis
+- api_group: Pricing & enrichment
+- review_area: LexisNexis
+- report: W1-L - LexisNexis risk data v1.5 07.12.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: P-VALIDATION-LIST
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local): both real S6 inputs (B and P)
+- source_status: VALIDATE
+- files: lexisnexis-completecomputer-riskdata-validate-request.liquid; lexisnexis-completedirectorsandofficers-riskdata-validate-request.liquid
+- where: BX: lexisnexis-completecomputer-riskdata-validate-request.liquid v1.2.0.0 L130 || LB: lexisnexis-completedirectorsandofficers-riskdata-validate-request.liquid v1.2.0.0 L126
+- defect: With no errors the validate template still writes `{"errorCode": 400, "errorMessage": []}`: splitting an empty string gives one empty item, so the size test is true. Whether this stops a valid request depends on how the Function App reads the result (the code, the list, or any output). Found by the independent check, 03.12; the audit render shows the same output.
+- fix: Write the error object only when at least one message is not empty, or confirm that the host reads the list.
+- related_actions: LQ-7
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE, SILENT_FAILURE
+- transaction_tags_derived: -
+- field_tokens_derived: errorCode, errorMessage
+- search_terms: LN-14 | lexisnexis-completecomputer-riskdata-validate-request | lexisnexis-completedirectorsandofficers-riskdata-validate-request | errorCode | errorMessage | missing or blank value | number or text type | status success but data missing
+- source: findings/W1-lexisnexis.json (LexisNexis-risk-data_BX-vs-LB_code-audit_v1.5_071226.html)
+
+# END OF FILE 4 of 5 (AI-REF-LIQ-AUDIT v1.1, 07.12.2026)

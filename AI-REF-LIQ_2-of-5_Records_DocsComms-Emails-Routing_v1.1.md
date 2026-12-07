@@ -1,0 +1,2576 @@
+---
+doc_id: AI-REF-LIQ-AUDIT
+file: 2 of 5 (AI-REF-LIQ_2-of-5_Records_DocsComms-Emails-Routing_v1.1.md)
+version: v1.1 (07.12.2026)
+contents: section 4.1: finding records for report W2a (Docs & Comms emails, routing, cancellations, claims experience)
+records_in_this_file: 80
+set: AI-REF-LIQ_1-of-5_Core-Rules-Indexes-Actions_v1.1.md; AI-REF-LIQ_2-of-5_Records_DocsComms-Emails-Routing_v1.1.md; AI-REF-LIQ_3-of-5_Records_DocsComms-Schedules-AOMS_v1.1.md; AI-REF-LIQ_4-of-5_Records_Pricing-Radar-LexisNexis_v1.1.md; AI-REF-LIQ_5-of-5_Records_Contracts-Accounts-BXonly_v1.1.md
+rules: Project custom instructions (copy in file 1 section 0). Indexes are in file 1; records are in files 2-5.
+basis: audit Round 1; templates as at 14.11.2026; samples up to 07.12.2026; status as at 07.12.2026; companion report Summary-Overview-Report_v1.1_071226 (dataset overview-data_v0.7_071226)
+generated_by: _reference/ai-reference/build_ai_reference.py (do not hand-edit; rebuild)
+---
+
+# 4. FINDING RECORDS (counted; grouped by report, most serious first)
+## 4.1 Report W2a: Docs & Comms: emails, routing, cancellations and claims (W2a) (80 findings)
+
+### DC-BX-35
+- id: DC-BX-35
+- aliases: -
+- counted_in_overview: yes
+- title: hh (12-hour) in date: yyyy-MM-ddThh:mm:ssZ.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local): prints 04:55 at 16:55 UTC
+- source_status: Open: fix in proposed version
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy L23
+- defect: hh (12-hour) in date: yyyy-MM-ddThh:mm:ssZ. Afternoon times are wrong by 12 hours. The literal Z assumes the server clock is UTC.
+- fix: Use HH. Confirm the server time zone (D18). | Consumer reliance on time is unknown; severity may change.
+- related_actions: W2A-Q3
+- symptom_tags_derived: CLOCK_12_HOUR, DATE_TIME
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-35 | dc-completecomputer-documentpolicy-transform-request | 12-hour clock hh (should be HH) / time wrong by 12 hours | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-47
+- id: DC-BX-47
+- aliases: -
+- counted_in_overview: yes
+- title: hh in EventTimeStamp (L15) and AgreementCancellationDate (L56).
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local): 15:30 prints 03:30; midnight prints 12:00:00; header printed 05:06 at 17:06
+- source_status: Open: fix in proposed version
+- files: cancellation-schedule
+- where: BX: cancellation-schedule L15, 56
+- defect: hh in EventTimeStamp (L15) and AgreementCancellationDate (L56). Both BX samples carry midnight dates, so every cancellation date prints 12:00:00.
+- fix: Use HH at L15. Confirm the server time zone. | L56 disappears with the date-only fix (DC-BX-48). The confirmation template already uses HH.
+- related_actions: W2A-Q3
+- symptom_tags_derived: CLOCK_12_HOUR, DATE_TIME
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: EventTimeStamp, AgreementCancellationDate
+- search_terms: DC-BX-47 | cancellation-schedule | EventTimeStamp | AgreementCancellationDate | 12-hour clock hh (should be HH) / time wrong by 12 hours | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-28
+- id: DC-LB-28
+- aliases: -
+- counted_in_overview: yes
+- title: No terminal else on the documentType chain.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): pre-flight failure; BX cases (LB code identical)
+- source_status: Open: fix in proposed version
+- files: dao-documentpolicy-transform-request.liquid
+- where: LB: dao-documentpolicy L66-92, 151-211
+- defect: No terminal else on the documentType chain. Twin of N13.
+- fix: As N13.
+- related_actions: W2A-Q6
+- symptom_tags_derived: ROUTING_NO_FALLBACK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: documentType
+- search_terms: DC-LB-28 | dao-documentpolicy-transform-request | documentType | document not routed
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-30
+- id: DC-LB-30
+- aliases: -
+- counted_in_overview: yes
+- title: hh in the time field. Twin of DC-BX-35.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local) on BX; LB code identical
+- source_status: Open: fix in proposed version
+- files: dao-documentpolicy-transform-request.liquid
+- where: LB: dao-documentpolicy L23
+- defect: hh in the time field. Twin of DC-BX-35.
+- fix: As DC-BX-35.
+- related_actions: -
+- symptom_tags_derived: CLOCK_12_HOUR, DATE_TIME
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-30 | dao-documentpolicy-transform-request | 12-hour clock hh (should be HH) / time wrong by 12 hours | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-36
+- id: DC-LB-36
+- aliases: -
+- counted_in_overview: yes
+- title: hh in both dates. Twin of DC-BX-47.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local)
+- source_status: Open: fix in proposed version
+- files: dao_cancellation-schedule
+- where: LB: dao_cancellation-schedule L15, 41
+- defect: hh in both dates. Twin of DC-BX-47.
+- fix: As DC-BX-47.
+- related_actions: -
+- symptom_tags_derived: CLOCK_12_HOUR, DATE_TIME
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-36 | dao_cancellation-schedule | 12-hour clock hh (should be HH) / time wrong by 12 hours | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-46
+- id: DC-LB-46
+- aliases: -
+- counted_in_overview: yes
+- title: Url reads IN_AOMS_EmailLink_URL in 4 of 5 LB email bodies.
+- severity: High
+- severity_label: provisional
+- fix_recommended: yes
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): with only IN_AOMS_URL_Link_1 populated the LB NB quote renders ; IN_AOMS_EmailLink_URL is not in data dictionary v46 or the lineage map
+- source_status: Validate: owner answer needed
+- files: dao_newbusinessquoteconfirmation; dao_mtaquoteconfirmation; dao_mtapolicyconfirmation; dao_reinstatementpolicyconfirmation
+- where: LB: dao_newbusinessquoteconfirmation, dao_mtaquoteconfirmation, dao_mtapolicyconfirmation, dao_reinstatementpolicyconfirmation L line (L37 to L49)
+- defect: Url reads IN_AOMS_EmailLink_URL in 4 of 5 LB email bodies. All 8 BX bodies and the LB NB policy body read IN_AOMS_URL_Link_1, which is in the dictionary.
+- fix: Question to Jeff: does IN_AOMS_EmailLink_URL exist and get populated for D&O? If not, next version reads IN_AOMS_URL_Link_1 like BX. Severity confirmed High if the attribute does not exist (then the finding is a template defect, Layer 1); if it exists but is not populated, the layer is 3. | If D&O does not populate IN_AOMS_EmailLink_URL, customers get no link in 4 of 5 D&O emails.
+- related_actions: W2A-Q1
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, REINSTATEMENT, DOCUMENT_EMAIL
+- field_tokens_derived: IN_AOMS_EmailLink_URL, IN_AOMS_URL_Link_1
+- search_terms: DC-LB-46 | dao_newbusinessquoteconfirmation | dao_mtaquoteconfirmation | dao_mtapolicyconfirmation | dao_reinstatementpolicyconfirmation | IN_AOMS_EmailLink_URL | IN_AOMS_URL_Link_1
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-47
+- id: DC-LB-47
+- aliases: -
+- counted_in_overview: yes
+- title: is not escaped. Twin of DC-BX-N5.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): all 5 invalid XML with a link containing &; fix valid
+- source_status: Open: fix in proposed version
+- files: newbusinessquoteconfirmation; newbusinesspolicyconfirmation; mtaquoteconfirmation; mtapolicyconfirmation; reinstatementpolicyconfirmation
+- where: LB: 5 LB email bodies: newbusinessquoteconfirmation, newbusinesspolicyconfirmation, mtaquoteconfirmation, mtapolicyconfirmation, reinstatementpolicyconfirmation L line
+- defect: is not escaped. Twin of DC-BX-N5.
+- fix: | default:"" | escape (proven). | Whole document invalid when the link has a query string.
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: NB, REINSTATEMENT, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-47 | newbusinessquoteconfirmation | newbusinesspolicyconfirmation | mtaquoteconfirmation | mtapolicyconfirmation | special character / quote / ampersand
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-23
+- id: DC-BX-23
+- aliases: -
+- counted_in_overview: yes
+- title: When there are no non-email documents the attachment array holds one object with an empty self (the empty CSV string splits to one item).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local): cases J and N; probe: '' | split gives size 1
+- source_status: Open: fix in proposed version
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L101-122
+- defect: When there are no non-email documents the attachment array holds one object with an empty self (the empty CSV string splits to one item). Includes carried-in E4 (CSV-build-then-split).
+- fix: Drop the CSV build; use a separator variable, or guard with allDocumentIds != ''. Output unchanged for normal inputs. | CISL contract: attachment is required only when a document is attached; the empty array is valid. Host split behaviour is a Verify item.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE, LIST_VS_SINGLE
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: allDocumentIds
+- search_terms: DC-BX-23 | dc-completecomputer-email-transform-request | allDocumentIds | missing or blank value | number or text type | single item vs list
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-24
+- id: DC-BX-24
+- aliases: -
+- counted_in_overview: yes
+- title: Only classification is validated.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): cases E, L, M
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L70-72
+- defect: Only classification is validated. A missing To gives "to": [""], a missing EmailAddress gives "from": [""], a missing BusinessObjectId gives a subject with an empty reference; all emitted as normal emails. Same class as N7.
+- fix: Add checks for To, From, InsuredName and the reference before emitting. Behaviour change: BA approval needed.
+- related_actions: W2A-Q7
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: EmailAddress, BusinessObjectId, InsuredName
+- search_terms: DC-BX-24 | dc-completecomputer-email-transform-request | EmailAddress | BusinessObjectId | InsuredName | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-25
+- id: DC-BX-25
+- aliases: -
+- counted_in_overview: yes
+- title: Subject reference uses top-level BusinessObjectId while L39-40 read the metadata label businessObjectId (documentpolicy fills it from DocumentRef) an…
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: inferred (static) plus sample key check
+- source_status: Validate: owner answer needed
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L14, 39-40, 208, 237
+- defect: Subject reference uses top-level BusinessObjectId while L39-40 read the metadata label businessObjectId (documentpolicy fills it from DocumentRef) and use it only at L208. from reads EmailAddress (L237).
+- fix: Confirm the source of the subject reference. | from part closed 24.11.2026: from is a hardcoded generic no-reply address supplied by SmartComm or the Function App (Intentional, Layer 2, host-supplied). SalespersonEmail is the To address, carried via the EmailAddressedTo label. Subject-reference source parked (owner: email-event detail not needed, flag drift only).
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: BusinessObjectId, DocumentRef, EmailAddress, SmartComm, SalespersonEmail, EmailAddressedTo
+- search_terms: DC-BX-25 | dc-completecomputer-email-transform-request | BusinessObjectId | DocumentRef | EmailAddress | SmartComm | SalespersonEmail | EmailAddressedTo
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-32
+- id: DC-BX-32
+- aliases: -
+- counted_in_overview: yes
+- title: direction is 'A'; the DT workbook says 'E' or 'C'.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (DT workbook, FnD table)
+- source_status: Logged: closed, known or flagged
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L157
+- defect: direction is 'A'; the DT workbook says 'E' or 'C'.
+- fix: None. | Owner: hardcoded, so A is correct. FnD BA also says direction is always A. The DT workbook is the outlier.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-32 | dc-completecomputer-email-transform-request
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-33
+- id: DC-BX-33
+- aliases: -
+- counted_in_overview: yes
+- title: The DT workbook maps subject to IN_AOMS_EmailSubject; the template builds its own from InsuredName, the reference and a suffix.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (DT workbook)
+- source_status: Logged: closed, known or flagged
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L224-225
+- defect: The DT workbook maps subject to IN_AOMS_EmailSubject; the template builds its own from InsuredName, the reference and a suffix.
+- fix: Re-point N12 at wherever the final subject is assembled. Do not escape twice. | Owner: subject is created by different logic now; the custom mapping is not released yet. Known (to-do).
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: IN_AOMS_EmailSubject, InsuredName
+- search_terms: DC-BX-33 | dc-completecomputer-email-transform-request | IN_AOMS_EmailSubject | InsuredName
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-36
+- id: DC-BX-36
+- aliases: -
+- counted_in_overview: yes
+- title: No validation: a missing OpaqueDataXMLBase64 gives "data": "", a missing DocumentName gives documentName '-', a missing CorrelationId gives ''.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy Lwhole file
+- defect: No validation: a missing OpaqueDataXMLBase64 gives "data": "", a missing DocumentName gives documentName '-', a missing CorrelationId gives ''. All emitted as normal requests.
+- fix: Validate before emitting. BA approval needed.
+- related_actions: W2A-Q7
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, HOST_INPUT_SHAPE
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: OpaqueDataXMLBase64, DocumentName, CorrelationId
+- search_terms: DC-BX-36 | dc-completecomputer-documentpolicy-transform-request | OpaqueDataXMLBase64 | DocumentName | CorrelationId | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-40
+- id: DC-BX-40
+- aliases: -
+- counted_in_overview: yes
+- title: No CreateDocumentRequest contract in the project.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static); DocsandComms_schema.json has no CreateDocumentRequest definition
+- source_status: Validate: owner answer needed
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy L21-22
+- defect: No CreateDocumentRequest contract in the project. The envelope differs from the email's (source 'digital-trading'; no id or transactionId). The contracts CSV example output is a copy of the liquid.
+- fix: Obtain the CISL CreateDocumentRequest contract. | Contract requested.
+- related_actions: W2A-Q10
+- symptom_tags_derived: XSD_OR_CONTRACT, COPIED_CODE
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: CreateDocumentRequest, transactionId
+- search_terms: DC-BX-40 | dc-completecomputer-documentpolicy-transform-request | CreateDocumentRequest | transactionId
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-44
+- id: DC-BX-44
+- aliases: -
+- counted_in_overview: yes
+- title: deliveryMethod is 'I'; the FnD table says 'E' for all document types; documentpolicy sends 'E'.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (DT workbook, FnD table)
+- source_status: Logged: closed, known or flagged
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L161
+- defect: deliveryMethod is 'I'; the FnD table says 'E' for all document types; documentpolicy sends 'E'.
+- fix: None. | Owner: hardcoded, so as-is. Closed.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: deliveryMethod
+- search_terms: DC-BX-44 | dc-completecomputer-email-transform-request | deliveryMethod
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-48
+- id: DC-BX-48
+- aliases: -
+- counted_in_overview: yes
+- title: AgreementCancellationDate emitted as a date-time; the XSD says xs:date (mandatory) and the mapped sample is date-only.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local); XSD line 152; mapped sample 19
+- source_status: Open: fix in proposed version
+- files: cancellation-schedule
+- where: BX: cancellation-schedule L56
+- defect: AgreementCancellationDate emitted as a date-time; the XSD says xs:date (mandatory) and the mapped sample is date-only. A missing date gives an empty mandatory element.
+- fix: date: 'yyyy-MM-dd' (fix confirmed). | Owner: dates should be date-only. IN_AOMS_PolicyEffectiveDate holds the cancellation date.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK, DATE_TIME
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: IN_AOMS_PolicyEffectiveDate, AgreementCancellationDate
+- search_terms: DC-BX-48 | cancellation-schedule | IN_AOMS_PolicyEffectiveDate | AgreementCancellationDate | missing or blank value | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-50
+- id: DC-BX-50
+- aliases: -
+- counted_in_overview: yes
+- title: ACOM IDs default to numeric 0; PolicyWording, PolicyOverview and SubsidiaryCompany are not in the XSD.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Logged: closed, known or flagged
+- files: cancellation-schedule
+- where: BX: cancellation-schedule L53-54
+- defect: ACOM IDs default to numeric 0; PolicyWording, PolicyOverview and SubsidiaryCompany are not in the XSD. Seed RC3/RI2/RDN3/X9.
+- fix: None. | Owner: ACOM IDs are config-managed. Closed.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, NUMBER_OR_TYPE, DEFAULT_VALUE
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: PolicyWording, PolicyOverview, SubsidiaryCompany
+- search_terms: DC-BX-50 | cancellation-schedule | PolicyWording | PolicyOverview | SubsidiaryCompany | number or text type
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-52
+- id: DC-BX-52
+- aliases: -
+- counted_in_overview: yes
+- title: TotalReturnPremium reads IN_AOMS_TotalReturnPremium; the mapped sample says the refund maps to CancellationRefund, which the BX confirmation uses.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static); mapped sample 19 comment; samples hold 0
+- source_status: Logged: closed, known or flagged
+- files: cancellation-schedule
+- where: BX: cancellation-schedule L60
+- defect: TotalReturnPremium reads IN_AOMS_TotalReturnPremium; the mapped sample says the refund maps to CancellationRefund, which the BX confirmation uses.
+- fix: Confirm the intended source for both documents. | Owner: mapping variation, flag and circle back. v1.2: flagged mapping note (owner 24.11.2026: mapping variations are flagged each time, not resolved each time).
+- related_actions: W2A-Q11
+- symptom_tags_derived: -
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: IN_AOMS_TotalReturnPremium, TotalReturnPremium, CancellationRefund
+- search_terms: DC-BX-52 | cancellation-schedule | IN_AOMS_TotalReturnPremium | TotalReturnPremium | CancellationRefund
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-53
+- id: DC-BX-53
+- aliases: -
+- counted_in_overview: yes
+- title: Output root is Response with Status and Header; the XSD root is DocumentModel with DocumentMetaData.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Logged: closed, known or flagged
+- files: cancellation-schedule
+- where: BX: cancellation-schedule L11-13
+- defect: Output root is Response with Status and Header; the XSD root is DocumentModel with DocumentMetaData. Contract match is only 'probable' in the contracts CSV.
+- fix: None. | Owner: header/footer differences only if significant. Not raised.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, VERSION_CONTROL
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: DocumentModel, DocumentMetaData
+- search_terms: DC-BX-53 | cancellation-schedule | DocumentModel | DocumentMetaData
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-54
+- id: DC-BX-54
+- aliases: -
+- counted_in_overview: yes
+- title: EffectiveDate and AgreementCancellationDate emitted as date-times (yyyy-MM-ddT00:00:00); the XSD says xs:date, both mandatory.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Emails & routing / Cancellation confirmation
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local); XSD lines 131, 142; mapped sample 9
+- source_status: Open: fix in proposed version
+- files: cancellation-confirmation-policy
+- where: BX: cancellation-confirmation-policy L24, 34
+- defect: EffectiveDate and AgreementCancellationDate emitted as date-times (yyyy-MM-ddT00:00:00); the XSD says xs:date, both mandatory. Missing date gives an empty element.
+- fix: date: 'yyyy-MM-dd' (fix confirmed). | Owner: date-only.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK, DATE_TIME
+- transaction_tags_derived: CANCELLATION
+- field_tokens_derived: EffectiveDate, AgreementCancellationDate
+- search_terms: DC-BX-54 | cancellation-confirmation-policy | EffectiveDate | AgreementCancellationDate | missing or blank value | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-55
+- id: DC-BX-55
+- aliases: -
+- counted_in_overview: yes
+- title: TotalReturnPremium reads CancellationRefund (matches the mapped sample).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Cancellation confirmation
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): both set gives 1398.89; only IN_AOMS_TotalReturnPremium set gives 0
+- source_status: Logged: closed, known or flagged
+- files: cancellation-confirmation-policy
+- where: BX: cancellation-confirmation-policy L26
+- defect: TotalReturnPremium reads CancellationRefund (matches the mapped sample). The BX schedule reads the other variable so the two documents can disagree.
+- fix: Confirm the source for all four templates. | Owner: mapping variation, flag and circle back. v1.2: flagged mapping note (owner 24.11.2026: mapping variations are flagged each time, not resolved each time).
+- related_actions: W2A-Q11
+- symptom_tags_derived: -
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: TotalReturnPremium, CancellationRefund
+- search_terms: DC-BX-55 | cancellation-confirmation-policy | TotalReturnPremium | CancellationRefund
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-57
+- id: DC-BX-57
+- aliases: -
+- counted_in_overview: yes
+- title: Bare .size on docsandcomms.ClaimsHistory, which can be absent.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Emails & routing / Claims experience & policy update
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local): absent ClaimsHistory logs the missing variable and takes the placeholder branch
+- source_status: Open: fix in proposed version
+- files: confirmedclaimsexperience
+- where: BX: confirmedclaimsexperience L65
+- defect: Bare .size on docsandcomms.ClaimsHistory, which can be absent. Fatal under Logic Apps; Function Apps depends on binding.
+- fix: assign n = docsandcomms.ClaimsHistory | size.
+- related_actions: W2A-Q3
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, HOST_INPUT_SHAPE
+- transaction_tags_derived: CLAIMS
+- field_tokens_derived: ClaimsHistory
+- search_terms: DC-BX-57 | confirmedclaimsexperience | ClaimsHistory | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-58
+- id: DC-BX-58
+- aliases: -
+- counted_in_overview: yes
+- title: No defaults inside the claims loop; a claim missing fields gives empty mandatory DateOfLoss and amounts (xs:double).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Emails & routing / Claims experience & policy update
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): case C
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: confirmedclaimsexperience
+- where: BX: confirmedclaimsexperience L68-75
+- defect: No defaults inside the claims loop; a claim missing fields gives empty mandatory DateOfLoss and amounts (xs:double). The no-claims branch has defaults.
+- fix: Add the same defaults inside the loop.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: CLAIMS
+- field_tokens_derived: DateOfLoss
+- search_terms: DC-BX-58 | confirmedclaimsexperience | DateOfLoss | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-59
+- id: DC-BX-59
+- aliases: -
+- counted_in_overview: yes
+- title: Header says DateOfLoss is now dd-MM-yyyy but there is no date filter: the loop passes upstream's format through.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Claims experience & policy update
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static); XSD line 1909
+- source_status: Validate: owner answer needed
+- files: confirmedclaimsexperience
+- where: BX: confirmedclaimsexperience L7, 69, 80-89
+- defect: Header says DateOfLoss is now dd-MM-yyyy but there is no date filter: the loop passes upstream's format through. The no-claims placeholder is 00-00-0000, from variables with no docsandcomms prefix (always the default). XSD says xs:dateTime.
+- fix: Confirm where the format is applied. | Flag variation vs XSD. Question open: where is the format applied?
+- related_actions: W2A-Q10
+- symptom_tags_derived: XSD_OR_CONTRACT, DATE_TIME, DEFAULT_VALUE, VERSION_CONTROL
+- transaction_tags_derived: CLAIMS
+- field_tokens_derived: DateOfLoss, dateTime
+- search_terms: DC-BX-59 | confirmedclaimsexperience | DateOfLoss | dateTime | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-60
+- id: DC-BX-60
+- aliases: -
+- counted_in_overview: yes
+- title: Dates built by splitting text: missing inputs give '--' in mandatory EffectiveFromDate/ToDate.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Emails & routing / Claims experience & policy update
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): case E gives '--'
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: confirmedclaimsexperience
+- where: BX: confirmedclaimsexperience L18-21
+- defect: Dates built by splitting text: missing inputs give '--' in mandatory EffectiveFromDate/ToDate. Inputs are yyyy/MM/dd (PolicyInceptionDateText) and dd/MM/yyyy (DocumentGeneratedDate2_UI); the sample converts both correctly. Output is date-only; XSD says xs:dateTime.
+- fix: Guard missing inputs; confirm the format. | Flag variation vs XSD.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK, DATE_TIME
+- transaction_tags_derived: CLAIMS, DOCUMENT_EMAIL
+- field_tokens_derived: EffectiveFromDate, ToDate, PolicyInceptionDateText, dateTime
+- search_terms: DC-BX-60 | confirmedclaimsexperience | EffectiveFromDate | ToDate | PolicyInceptionDateText | dateTime | missing or blank value | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-66
+- id: DC-BX-66
+- aliases: -
+- counted_in_overview: yes
+- title: EffectiveDate emitted as a date-time; every email-body XSD declares xs:date and the mapped samples are date-only.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): sample dates print as date-times (yyyy-MM-ddT00:00:00); fix prints yyyy-MM-dd
+- source_status: Open: fix in proposed version
+- files: newbusinessquoteconfirmation; newbusiness-confirmation; mtaquoteconfirmation; mta-confirmation; reinstatementconfirmation; renewalconfirmation; renewaldetailsnotification; renewalinvite
+- where: BX: 8 BX email bodies: newbusinessquoteconfirmation, newbusiness-confirmation, mtaquoteconfirmation, mta-confirmation, reinstatementconfirmation, renewalconfirmation, renewaldetailsnotification, renewalinvite LEffectiveDate line (L24 to L28)
+- defect: EffectiveDate emitted as a date-time; every email-body XSD declares xs:date and the mapped samples are date-only. Same defect class as DC-BX-48 and DC-BX-54.
+- fix: date: 'yyyy-MM-dd' (proven on both BX samples; only EffectiveDate changes). | Date-time value in an xs:date element; consumer may reject or mis-display it.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, DATE_TIME
+- transaction_tags_derived: NB, MTA, RENEWAL, REINSTATEMENT, DOCUMENT_EMAIL
+- field_tokens_derived: EffectiveDate
+- search_terms: DC-BX-66 | newbusinessquoteconfirmation | newbusiness-confirmation | mtaquoteconfirmation | mta-confirmation | EffectiveDate | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-67
+- id: DC-BX-67
+- aliases: -
+- counted_in_overview: yes
+- title: TotalFirstPremium is not in either NB XSD (PremiumDetails offers PremiumIncludingIPT, PremiumExcludingIPT, AnnualPremium, TotalAnnualPremium).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (XSD, mapped sample 6)
+- source_status: Validate: owner answer needed
+- files: newbusinessquoteconfirmation; newbusiness-confirmation
+- where: BX: newbusinessquoteconfirmation, newbusiness-confirmation LL29 / L30
+- defect: TotalFirstPremium is not in either NB XSD (PremiumDetails offers PremiumIncludingIPT, PremiumExcludingIPT, AnnualPremium, TotalAnnualPremium). Mapped sample 6 maps TotalAnnualPremium to AnnualGrossPremium (marked TODO validate); the template reads GrossPremium. Both hold the same value on the NB sample.
+- fix: Flagged mapping note. Schema owner to confirm the element name and premium source. | Element name and source differ from the contract; works only if the SmartComm template reads TotalFirstPremium.
+- related_actions: W2A-Q10, W2A-Q11
+- symptom_tags_derived: XSD_OR_CONTRACT
+- transaction_tags_derived: NB, DOCUMENT_EMAIL
+- field_tokens_derived: TotalFirstPremium, PremiumDetails, PremiumIncludingIPT, PremiumExcludingIPT, AnnualPremium, TotalAnnualPremium, AnnualGrossPremium, GrossPremium, SmartComm
+- search_terms: DC-BX-67 | newbusinessquoteconfirmation | newbusiness-confirmation | TotalFirstPremium | PremiumDetails | PremiumIncludingIPT | PremiumExcludingIPT | AnnualPremium | TotalAnnualPremium
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-68
+- id: DC-BX-68
+- aliases: -
+- counted_in_overview: yes
+- title: Broker FirstName is filled from SalespersonName (a full name in the sample).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): FirstName holds the full SalespersonName; LastName absent in all renders. LastName is not in data dictionary v46 or the samples
+- source_status: Validate: owner answer needed
+- files: newbusinessquoteconfirmation; newbusiness-confirmation; mtaquoteconfirmation; mta-confirmation; reinstatementconfirmation; renewalconfirmation; renewaldetailsnotification; renewalinvite
+- where: BX: 8 BX email bodies: newbusinessquoteconfirmation, newbusiness-confirmation, mtaquoteconfirmation, mta-confirmation, reinstatementconfirmation, renewalconfirmation, renewaldetailsnotification, renewalinvite LBrokerName block (FirstName, LastName)
+- defect: Broker FirstName is filled from SalespersonName (a full name in the sample). LastName reads a variable named LastName, which is not in the data dictionary, so the LastName element is never emitted. Mapped samples expect first and last names split.
+- fix: Question to Jeff: does a broker last-name attribute exist, and its name? If not, confirm FirstName should carry the full SalespersonName. | Broker name may show in full in FirstName with no last name.
+- related_actions: W2A-Q2
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, MTA, RENEWAL, REINSTATEMENT, BROKER_AGENT, DOCUMENT_EMAIL
+- field_tokens_derived: FirstName, SalespersonName, LastName
+- search_terms: DC-BX-68 | newbusinessquoteconfirmation | newbusiness-confirmation | mtaquoteconfirmation | mta-confirmation | FirstName | SalespersonName | LastName
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-69
+- id: DC-BX-69
+- aliases: -
+- counted_in_overview: yes
+- title: OrganisationName has no default; a missing insured name gives an empty mandatory element (XSD minOccurs 1).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): missing InsuredLongName gives
+- source_status: Open: fix in proposed version
+- files: mta-confirmation
+- where: BX: mta-confirmation LL22
+- defect: OrganisationName has no default; a missing insured name gives an empty mandatory element (XSD minOccurs 1). It is the only one of the 13 email bodies without a default; the LB twin has one.
+- fix: Add default:"NA" before escape, matching the other 12 bodies (proven). | Empty mandatory element in a customer email.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: MTA, DOCUMENT_EMAIL
+- field_tokens_derived: OrganisationName, minOccurs
+- search_terms: DC-BX-69 | mta-confirmation | OrganisationName | minOccurs | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-18
+- id: DC-LB-18
+- aliases: -
+- counted_in_overview: yes
+- title: InsuredName unescaped in the subject.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local): same cases as BX; LB output identical to BX after suffix normalisation (20 of 20)
+- source_status: Open: fix in proposed version
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L223-224
+- defect: InsuredName unescaped in the subject. Twin of DC-BX-N12.
+- fix: assign SubjectLine = SubjectLine | strip_newlines | replace: '\\', '\\' | replace: '"', '\"' (after the append chain). Tested valid for a quote, a line feed and a quote in the reference at the default DotLiquid compatibility level (DotLiquid20), where replace matches as a regular expression, so keep the double backslash. At DotLiquid21 or later replace is literal and a backslash in the name still breaks the JSON; a tab or a lone carriage return breaks it at every level. Alternative tested valid at all three levels: split: '\' | join: '\\' (repeated backslashes collapse to one; a trailing backslash is dropped). Choose after the host compatibility level is confirmed.
+- related_actions: W2A-Q4, W2A-Q5
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: InsuredName, SubjectLine
+- search_terms: DC-LB-18 | dao-email-transform-request | InsuredName | SubjectLine | special character / quote / ampersand
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-19
+- id: DC-LB-19
+- aliases: -
+- counted_in_overview: yes
+- title: Empty attachment self when no non-email documents.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local)
+- source_status: Open: fix in proposed version
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L100-121
+- defect: Empty attachment self when no non-email documents. Twin of DC-BX-23.
+- fix: As DC-BX-23.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-19 | dao-email-transform-request | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-20
+- id: DC-LB-20
+- aliases: -
+- counted_in_overview: yes
+- title: Only classification validated.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L69-71
+- defect: Only classification validated. Twin of DC-BX-24.
+- fix: As DC-BX-24.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-20 | dao-email-transform-request
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-21
+- id: DC-LB-21
+- aliases: -
+- counted_in_overview: yes
+- title: Same reference and from bindings as BX.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: inferred (static); LB sample not processed
+- source_status: Validate: owner answer needed
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L13, 236
+- defect: Same reference and from bindings as BX. Twin of DC-BX-25.
+- fix: As DC-BX-25: confirm the source of the subject reference. | from part closed 24.11.2026 (hardcoded no-reply, host-supplied). Subject-reference source parked.
+- related_actions: -
+- symptom_tags_derived: HOST_INPUT_SHAPE
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-21 | dao-email-transform-request
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-22
+- id: DC-LB-22
+- aliases: -
+- counted_in_overview: yes
+- title: source '16', brand '1', owner '15', line of business '2' and the classification IDs (160, 190, 52, 162, 226, 56, 198, 164) are identical to BX.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT17 Copied without adapting (Cross-product clone not adapted)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Validate: owner answer needed
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L43-66, 84, 144-146
+- defect: source '16', brand '1', owner '15', line of business '2' and the classification IDs (160, 190, 52, 162, 226, 56, 198, 164) are identical to BX.
+- fix: Confirm the classification IDs for D&O. | Owner: values hardcoded in the schema are the same. Closed for source, brand, owner and line of business. Classification IDs are not schema-hardcoded: one-line TBC for D&O.
+- related_actions: W2A-Q9
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-22 | dao-email-transform-request
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-24
+- id: DC-LB-24
+- aliases: -
+- counted_in_overview: yes
+- title: direction 'A', the locally built subject and the 9 undefined metadata labels.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Logged: closed, known or flagged
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L156-157, 149-214, 223-224
+- defect: direction 'A', the locally built subject and the 9 undefined metadata labels. Twin of DC-BX-32, 33, 34.
+- fix: None. | Direction closed; subject Known; extras parked.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-24 | dao-email-transform-request
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-29
+- id: DC-LB-29
+- aliases: -
+- counted_in_overview: yes
+- title: InsuredName unescaped in metadata.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local) on BX; LB code identical
+- source_status: Open: fix in proposed version
+- files: dao-documentpolicy-transform-request.liquid
+- where: LB: dao-documentpolicy L112
+- defect: InsuredName unescaped in metadata. Twin of DC-BX-N12 second site.
+- fix: Apply the same filter chain inline on the InsuredName value (released L112, proposed L114): {{ InsuredName | strip_newlines | replace: '\\', '\\' | replace: '"', '\"' }}. Tested valid for a quote, a line feed and a quote in the reference at the default DotLiquid compatibility level (DotLiquid20), where replace matches as a regular expression, so keep the double backslash. At DotLiquid21 or later replace is literal and a backslash in the name still breaks the JSON; a tab or a lone carriage return breaks it at every level. Alternative tested valid at all three levels: split: '\' | join: '\\' (repeated backslashes collapse to one; a trailing backslash is dropped). Choose after the host compatibility level is confirmed.
+- related_actions: W2A-Q4, W2A-Q5
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: InsuredName
+- search_terms: DC-LB-29 | dao-documentpolicy-transform-request | InsuredName | special character / quote / ampersand
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-31
+- id: DC-LB-31
+- aliases: -
+- counted_in_overview: yes
+- title: No validation. Twin of DC-BX-36.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) on BX; LB code identical
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: dao-documentpolicy-transform-request.liquid
+- where: LB: dao-documentpolicy Lwhole file
+- defect: No validation. Twin of DC-BX-36.
+- fix: As DC-BX-36.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-31 | dao-documentpolicy-transform-request
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-35
+- id: DC-LB-35
+- aliases: -
+- counted_in_overview: yes
+- title: Same missing CreateDocumentRequest contract.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Validate: owner answer needed
+- files: dao-documentpolicy-transform-request.liquid
+- where: LB: dao-documentpolicy L21-22
+- defect: Same missing CreateDocumentRequest contract.
+- fix: As DC-BX-40.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: CreateDocumentRequest
+- search_terms: DC-LB-35 | dao-documentpolicy-transform-request | CreateDocumentRequest | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-37
+- id: DC-LB-37
+- aliases: -
+- counted_in_overview: yes
+- title: Date-time against xs:date.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Open: fix in proposed version
+- files: dao_cancellation-schedule
+- where: LB: dao_cancellation-schedule L41
+- defect: Date-time against xs:date. Twin of DC-BX-48.
+- fix: date: 'yyyy-MM-dd'. | Owner: date-only.
+- related_actions: -
+- symptom_tags_derived: DATE_TIME
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-37 | dao_cancellation-schedule | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-38
+- id: DC-LB-38
+- aliases: -
+- counted_in_overview: yes
+- title: TotalReturnPremium reads IN_AOMS_TotalReturnPremium (mapping sheet says CancellationRefund).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Logged: closed, known or flagged
+- files: dao_cancellation-schedule
+- where: LB: dao_cancellation-schedule L45
+- defect: TotalReturnPremium reads IN_AOMS_TotalReturnPremium (mapping sheet says CancellationRefund).
+- fix: Confirm the source. | Flag, circle back. v1.2: flagged mapping note (owner 24.11.2026: mapping variations are flagged each time, not resolved each time).
+- related_actions: W2A-Q11
+- symptom_tags_derived: -
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: IN_AOMS_TotalReturnPremium, TotalReturnPremium, CancellationRefund
+- search_terms: DC-LB-38 | dao_cancellation-schedule | IN_AOMS_TotalReturnPremium | TotalReturnPremium | CancellationRefund
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-39
+- id: DC-LB-39
+- aliases: -
+- counted_in_overview: yes
+- title: Status always 'success' with NA and 0 defaults (N7); Response root vs XSD not raised.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Open (no fix position)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Carried-in seed applies
+- files: dao_cancellation-schedule
+- where: LB: dao_cancellation-schedule L11-13, 18-45
+- defect: Status always 'success' with NA and 0 defaults (N7); Response root vs XSD not raised.
+- fix: As N7.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, DEFAULT_VALUE
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-39 | dao_cancellation-schedule
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-42
+- id: DC-LB-42
+- aliases: -
+- counted_in_overview: yes
+- title: Date-time against xs:date.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation confirmation
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Open: fix in proposed version
+- files: dao_cancellation-confirmation-policy
+- where: LB: dao_cancellation-confirmation-policy L24, 32
+- defect: Date-time against xs:date. Twin of DC-BX-54.
+- fix: date: 'yyyy-MM-dd'. | Owner: date-only.
+- related_actions: -
+- symptom_tags_derived: DATE_TIME
+- transaction_tags_derived: CANCELLATION
+- field_tokens_derived: -
+- search_terms: DC-LB-42 | dao_cancellation-confirmation-policy | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-43
+- id: DC-LB-43
+- aliases: -
+- counted_in_overview: yes
+- title: LB TotalReturnPremium reads IN_AOMS_TotalReturnPremium; BX and the mapping sheet use CancellationRefund.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation confirmation
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): both set gives BX 1398.89, LB 1000.5
+- source_status: Logged: closed, known or flagged
+- files: dao_cancellation-confirmation-policy
+- where: LB: dao_cancellation-confirmation-policy L26
+- defect: LB TotalReturnPremium reads IN_AOMS_TotalReturnPremium; BX and the mapping sheet use CancellationRefund.
+- fix: Confirm the source. | Flag, circle back. v1.2: flagged mapping note (owner 24.11.2026: mapping variations are flagged each time, not resolved each time).
+- related_actions: W2A-Q11
+- symptom_tags_derived: -
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: IN_AOMS_TotalReturnPremium, TotalReturnPremium, CancellationRefund
+- search_terms: DC-LB-43 | dao_cancellation-confirmation-policy | IN_AOMS_TotalReturnPremium | TotalReturnPremium | CancellationRefund
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-44
+- id: DC-LB-44
+- aliases: -
+- counted_in_overview: yes
+- title: Status always 'success' with NA and 0 defaults (N7).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Open (no fix position)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation confirmation
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Carried-in seed applies
+- files: dao_cancellation-confirmation-policy
+- where: LB: dao_cancellation-confirmation-policy L12, 18-38
+- defect: Status always 'success' with NA and 0 defaults (N7).
+- fix: As N7.
+- related_actions: -
+- symptom_tags_derived: DEFAULT_VALUE
+- transaction_tags_derived: CANCELLATION
+- field_tokens_derived: -
+- search_terms: DC-LB-44 | dao_cancellation-confirmation-policy
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-48
+- id: DC-LB-48
+- aliases: -
+- counted_in_overview: yes
+- title: EffectiveDate emitted as a date-time against xs:date.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Open: fix in proposed version
+- files: newbusinessquoteconfirmation; newbusinesspolicyconfirmation; mtaquoteconfirmation; mtapolicyconfirmation; reinstatementpolicyconfirmation
+- where: LB: 5 LB email bodies: newbusinessquoteconfirmation, newbusinesspolicyconfirmation, mtaquoteconfirmation, mtapolicyconfirmation, reinstatementpolicyconfirmation LEffectiveDate line (L24 to L28)
+- defect: EffectiveDate emitted as a date-time against xs:date. Twin of DC-BX-66.
+- fix: date: 'yyyy-MM-dd' (proven). | As DC-BX-66.
+- related_actions: -
+- symptom_tags_derived: DATE_TIME
+- transaction_tags_derived: NB, REINSTATEMENT, DOCUMENT_EMAIL
+- field_tokens_derived: EffectiveDate
+- search_terms: DC-LB-48 | newbusinessquoteconfirmation | newbusinesspolicyconfirmation | mtaquoteconfirmation | mtapolicyconfirmation | EffectiveDate | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-49
+- id: DC-LB-49
+- aliases: -
+- counted_in_overview: yes
+- title: TotalFirstPremium not in the NB XSDs.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (XSD)
+- source_status: Validate: owner answer needed
+- files: dao_newbusinessquoteconfirmation; dao_newbusinesspolicyconfirmation
+- where: LB: dao_newbusinessquoteconfirmation, dao_newbusinesspolicyconfirmation LTotalFirstPremium line
+- defect: TotalFirstPremium not in the NB XSDs. Twin of DC-BX-67.
+- fix: Flagged mapping note; as DC-BX-67. | As DC-BX-67.
+- related_actions: W2A-Q11
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, DOCUMENT_EMAIL
+- field_tokens_derived: TotalFirstPremium
+- search_terms: DC-LB-49 | dao_newbusinessquoteconfirmation | dao_newbusinesspolicyconfirmation | TotalFirstPremium
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-50
+- id: DC-LB-50
+- aliases: -
+- counted_in_overview: yes
+- title: Broker FirstName from SalespersonName; LastName variable not in the dictionary.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static); same code as BX
+- source_status: Validate: owner answer needed
+- files: newbusinessquoteconfirmation; newbusinesspolicyconfirmation; mtaquoteconfirmation; mtapolicyconfirmation; reinstatementpolicyconfirmation
+- where: LB: 5 LB email bodies: newbusinessquoteconfirmation, newbusinesspolicyconfirmation, mtaquoteconfirmation, mtapolicyconfirmation, reinstatementpolicyconfirmation LBrokerName block
+- defect: Broker FirstName from SalespersonName; LastName variable not in the dictionary. Twin of DC-BX-68.
+- fix: As DC-BX-68. | As DC-BX-68.
+- related_actions: W2A-Q2
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, REINSTATEMENT, BROKER_AGENT, DOCUMENT_EMAIL
+- field_tokens_derived: FirstName, SalespersonName, LastName
+- search_terms: DC-LB-50 | newbusinessquoteconfirmation | newbusinesspolicyconfirmation | mtaquoteconfirmation | mtapolicyconfirmation | FirstName | SalespersonName | LastName
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-51
+- id: DC-LB-51
+- aliases: -
+- counted_in_overview: yes
+- title: Status always success with NA and 0 defaults.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Open (no fix position)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Carried-in seed applies
+- files: newbusinessquoteconfirmation; newbusinesspolicyconfirmation; mtaquoteconfirmation; mtapolicyconfirmation; reinstatementpolicyconfirmation
+- where: LB: 5 LB email bodies: newbusinessquoteconfirmation, newbusinesspolicyconfirmation, mtaquoteconfirmation, mtapolicyconfirmation, reinstatementpolicyconfirmation LStatus and defaults
+- defect: Status always success with NA and 0 defaults. Twin of DC-BX-N7.
+- fix: As N7. | As N7.
+- related_actions: -
+- symptom_tags_derived: DEFAULT_VALUE
+- transaction_tags_derived: NB, REINSTATEMENT, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-51 | newbusinessquoteconfirmation | newbusinesspolicyconfirmation | mtaquoteconfirmation | mtapolicyconfirmation
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-26
+- id: DC-BX-26
+- aliases: -
+- counted_in_overview: yes
+- title: Template reads createdFrom while the Instanda samples carry CreatedFrom (the email-event payload is not in the project); works only because this engi…
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local): probe {"X":1} read as {{ x }} gives 1; case D. Payload casing: unknown (email-event payload not in the project)
+- source_status: Logged: closed, known or flagged
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L11-13
+- defect: Template reads createdFrom while the Instanda samples carry CreatedFrom (the email-event payload is not in the project); works only because this engine resolves variable names case-insensitively.
+- fix: Host test: render {{ x }} with payload {"X":1}. | Owner: not a problem, the BX templates are working. Closed as Intentional. Untested on the host.
+- related_actions: W2A-Q3
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: createdFrom
+- search_terms: DC-BX-26 | dc-completecomputer-email-transform-request | createdFrom
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-27
+- id: DC-BX-27
+- aliases: -
+- counted_in_overview: yes
+- title: No reinstatement branch (documentpolicy routes reinstatementconfirmation); renewal salecomplete without an autorenew label also falls through.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): cases G, H
+- source_status: Logged: closed, known or flagged
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L44-72
+- defect: No reinstatement branch (documentpolicy routes reinstatementconfirmation); renewal salecomplete without an autorenew label also falls through. Both return {"status":"error"}, valid JSON but not an event.
+- fix: Add a reinstatement branch when reinstatement emails go live. | Owner: the error appears on an internal report only; reinstatements are not delivered yet.
+- related_actions: -
+- symptom_tags_derived: ROUTING_NO_FALLBACK
+- transaction_tags_derived: RENEWAL, REINSTATEMENT, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-27 | dc-completecomputer-email-transform-request | document not routed
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-28
+- id: DC-BX-28
+- aliases: -
+- counted_in_overview: yes
+- title: P-BREAK dismissed as a defect (break works).
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local): cases I, K
+- source_status: Logged: closed, known or flagged
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L102-137
+- defect: P-BREAK dismissed as a defect (break works). Second email document silently dropped (owner: only one is possible, so withdrawn). With no email document, documentLink.self is omitted although the contract requires it. Matching by name contains 'email'.
+- fix: None unless an email document can be absent.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK, SILENT_FAILURE
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: documentLink
+- search_terms: DC-BX-28 | dc-completecomputer-email-transform-request | documentLink | missing or blank value | status success but data missing
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-29
+- id: DC-BX-29
+- aliases: -
+- counted_in_overview: yes
+- title: to, cc and bcc wrap the metadata value as one array element; a list such as a;b would become one address.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: unknown
+- source_status: Validate: owner answer needed
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L227-234
+- defect: to, cc and bcc wrap the metadata value as one array element; a list such as a;b would become one address.
+- fix: Ask the owner for the value format. | Parked.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-29 | dc-completecomputer-email-transform-request
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-30
+- id: DC-BX-30
+- aliases: -
+- counted_in_overview: yes
+- title: Hardcoded type, source '16', brand '1', owner '15', line of business '2', fileName.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT13 Hard-coded values (Hard-coded constants)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static); DT workbook
+- source_status: Logged: closed, known or flagged
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L85, 145-147, 154, 176, 180
+- defect: Hardcoded type, source '16', brand '1', owner '15', line of business '2', fileName. isEmailSent is 'true' but EmailRequired is 'True'.
+- fix: Align the casing. | Owner and DT workbook: constants are hardcoded and as-is. Only the casing difference remains open.
+- related_actions: -
+- symptom_tags_derived: ROUTING_NO_FALLBACK, HARD_CODED
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: fileName, isEmailSent, EmailRequired
+- search_terms: DC-BX-30 | dc-completecomputer-email-transform-request | fileName | isEmailSent | EmailRequired | document not routed
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-31
+- id: DC-BX-31
+- aliases: -
+- counted_in_overview: yes
+- title: Trailing whitespace on 25 lines and blank-with-space lines inside the JSON.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L25 lines
+- defect: Trailing whitespace on 25 lines and blank-with-space lines inside the JSON. Output valid. Aligns with legacy RDN8/X18.
+- fix: Tidy.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, HOST_SYNTAX_LEVEL
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-31 | dc-completecomputer-email-transform-request | missing or blank value | DotLiquid syntax level
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-34
+- id: DC-BX-34
+- aliases: -
+- counted_in_overview: yes
+- title: 14 metadata labels sent; the DT workbook defines 5.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (DT workbook, thread)
+- source_status: Validate: owner answer needed
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L152-215
+- defect: 14 metadata labels sent; the DT workbook defines 5. DocumentCorrelationId and DocumentReferenceID follow the Fleet example; 7 are unexplained (fileName, PackageId, QuoteRef, isEmailSent, EmailRequired, ProductName, BlobName).
+- fix: Ask DT Business/FnD for the required set. | D&C: the required set was agreed between DT Business and FnD (outside D&C scope). Parked.
+- related_actions: -
+- symptom_tags_derived: ROUTING_NO_FALLBACK
+- transaction_tags_derived: QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: DocumentCorrelationId, DocumentReferenceID, fileName, PackageId, QuoteRef, isEmailSent, EmailRequired, ProductName, BlobName
+- search_terms: DC-BX-34 | dc-completecomputer-email-transform-request | DocumentCorrelationId | DocumentReferenceID | fileName | PackageId | QuoteRef | isEmailSent | document not routed
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-37
+- id: DC-BX-37
+- aliases: -
+- counted_in_overview: yes
+- title: ProductName | downcase is never used in a comparison but lowercases the emitted metadata value ('complete computer').
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Validate: owner answer needed
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy L13
+- defect: ProductName | downcase is never used in a comparison but lowercases the emitted metadata value ('complete computer').
+- fix: Confirm intent; remove if unintended. | Question unanswered.
+- related_actions: W2A-Q8
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: ProductName
+- search_terms: DC-BX-37 | dc-completecomputer-documentpolicy-transform-request | ProductName
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-38
+- id: DC-BX-38
+- aliases: -
+- counted_in_overview: yes
+- title: Any SaleStage other than 'quote' falls through to PolicyNumber.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Validate: owner answer needed
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy L15-19
+- defect: Any SaleStage other than 'quote' falls through to PolicyNumber. The DT workbook says 'Quoted'; with 'Quoted' the businessObjectId would be PolicyNumber. Works today with 'Quote'.
+- fix: Confirm the value set; add an explicit branch and a fallback. | Question unanswered.
+- related_actions: W2A-Q8
+- symptom_tags_derived: ROUTING_NO_FALLBACK
+- transaction_tags_derived: QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: SaleStage, PolicyNumber, businessObjectId
+- search_terms: DC-BX-38 | dc-completecomputer-documentpolicy-transform-request | SaleStage | PolicyNumber | businessObjectId | document not routed
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-39
+- id: DC-BX-39
+- aliases: -
+- counted_in_overview: yes
+- title: mimeType is '2' only for names containing confirmation or notification; confirmedclaimsexperience and importantpolicyupdate get '1' like schedules.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local)
+- source_status: Validate: owner answer needed
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy L214-218
+- defect: mimeType is '2' only for names containing confirmation or notification; confirmedclaimsexperience and importantpolicyupdate get '1' like schedules.
+- fix: Confirm the importantpolicyupdate type. | Narrowed: COCEP is a PDF in the codes table, so '1' is right for confirmedclaimsexperience. importantpolicyupdate (CRIMPUP) is not in the table: unknown.
+- related_actions: W2A-Q8
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: mimeType
+- search_terms: DC-BX-39 | dc-completecomputer-documentpolicy-transform-request | mimeType
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-41
+- id: DC-BX-41
+- aliases: -
+- counted_in_overview: yes
+- title: A 12-branch and a 20-branch chain key on the same 20 names, and the 8 confirmation codes repeat in the email template.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy L68-92, 151-211
+- defect: A 12-branch and a 20-branch chain key on the same 20 names, and the 8 confirmation codes repeat in the email template. All 8 match today (verified).
+- fix: Candidate single lookup for the optimisation round (output-neutral).
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-41 | dc-completecomputer-documentpolicy-transform-request
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-42
+- id: DC-BX-42
+- aliases: -
+- counted_in_overview: yes
+- title: EmailRequired is 'True' for every document type; documentChannel is '1'.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT13 Hard-coded values (Hard-coded constants)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Validate: owner answer needed
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy L54-56, 212
+- defect: EmailRequired is 'True' for every document type; documentChannel is '1'.
+- fix: Confirm intent. | Question unanswered.
+- related_actions: W2A-Q8
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: EmailRequired, documentChannel
+- search_terms: DC-BX-42 | dc-completecomputer-documentpolicy-transform-request | EmailRequired | documentChannel
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-43
+- id: DC-BX-43
+- aliases: -
+- counted_in_overview: yes
+- title: Dead assign DocumentRef = '' (always overwritten); mixed indentation.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (static)
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy L14, 37
+- defect: Dead assign DocumentRef = '' (always overwritten); mixed indentation.
+- fix: Tidy.
+- related_actions: -
+- symptom_tags_derived: DEAD_GATE_OR_CHECK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: DocumentRef
+- search_terms: DC-BX-43 | dc-completecomputer-documentpolicy-transform-request | DocumentRef
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-45
+- id: DC-BX-45
+- aliases: -
+- counted_in_overview: yes
+- title: documentType codes vs the 25-code tab: CRIMPUP (importantpolicyupdate) and CRREINE (renewaldetailsnotification) are not in the tab; adjustment codes…
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static) against the Document_Type_Codes tab
+- source_status: Validate: owner answer needed
+- files: dc-completecomputer-documentpolicy-transform-request.liquid
+- where: BX: documentpolicy L68-92
+- defect: documentType codes vs the 25-code tab: CRIMPUP (importantpolicyupdate) and CRREINE (renewaldetailsnotification) are not in the tab; adjustment codes POASP, POACE, QUASP, QUACE are unused so MTA documents use base codes; renewalinviteconfirmation uses LFSAD (Leaseholder FSA Document). The other 9 of the 12 codes match.
+- fix: Confirm the codes with FnD. | Owner: mapping variation, flag and circle back.
+- related_actions: W2A-Q10
+- symptom_tags_derived: ROUTING_NO_FALLBACK
+- transaction_tags_derived: MTA, RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: documentType
+- search_terms: DC-BX-45 | dc-completecomputer-documentpolicy-transform-request | documentType | document not routed
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-46
+- id: DC-BX-46
+- aliases: -
+- counted_in_overview: yes
+- title: documentLink classId is ...core.document.Document; the D&C thread's hardcode list says ...core.document.DocumentLink.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (thread vs DT workbook and CISL contract)
+- source_status: Logged: closed, known or flagged
+- files: dc-completecomputer-email-transform-request.liquid
+- where: BX: email L126
+- defect: documentLink classId is ...core.document.Document; the D&C thread's hardcode list says ...core.document.DocumentLink.
+- fix: None. | Owner: hardcoded, so as-is. Closed.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: documentLink, classId
+- search_terms: DC-BX-46 | dc-completecomputer-email-transform-request | documentLink | classId
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-49
+- id: DC-BX-49
+- aliases: -
+- counted_in_overview: yes
+- title: PostTown reads IN_AOMS_PostTown, which is absent from the dictionary and the samples.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: proven (local); dictionary v46 has no IN_AOMS_PostTown
+- source_status: Logged: closed, known or flagged
+- files: cancellation-schedule
+- where: BX: cancellation-schedule L44
+- defect: PostTown reads IN_AOMS_PostTown, which is absent from the dictionary and the samples. Output is NA. It is the only template that uses it; CustomerAddressCity exists in the samples and in 4 other BX templates.
+- fix: Optional: use CustomerAddressCity. | Owner: likely not populated for BX, no source found, not critical. Known.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: IN_AOMS_PostTown, PostTown, CustomerAddressCity
+- search_terms: DC-BX-49 | cancellation-schedule | IN_AOMS_PostTown | PostTown | CustomerAddressCity | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-56
+- id: DC-BX-56
+- aliases: -
+- counted_in_overview: yes
+- title: Both date slots read IN_AOMS_PolicyEffectiveDate; the mapped sample shows two different dates.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: BX (Complete Computers)
+- system: Emails & routing / Cancellation confirmation
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Logged: closed, known or flagged
+- files: cancellation-confirmation-policy
+- where: BX: cancellation-confirmation-policy L24, 34
+- defect: Both date slots read IN_AOMS_PolicyEffectiveDate; the mapped sample shows two different dates.
+- fix: None. | Owner: it is the cancellation (transaction effective) date. Closed.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: IN_AOMS_PolicyEffectiveDate
+- search_terms: DC-BX-56 | cancellation-confirmation-policy | IN_AOMS_PolicyEffectiveDate
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-61
+- id: DC-BX-61
+- aliases: -
+- counted_in_overview: yes
+- title: A blank (empty-string) trade passes the 'n/a' and null test and emits an NA activity at 0%.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Claims experience & policy update
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): case D
+- source_status: Validate: owner answer needed
+- files: confirmedclaimsexperience
+- where: BX: confirmedclaimsexperience L45
+- defect: A blank (empty-string) trade passes the 'n/a' and null test and emits an NA activity at 0%. The sample uses 'n/a'.
+- fix: Also test for blank. | Question open: can Instanda send blanks?
+- related_actions: W2A-Q8
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE
+- transaction_tags_derived: CLAIMS
+- field_tokens_derived: -
+- search_terms: DC-BX-61 | confirmedclaimsexperience | missing or blank value | number or text type
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-62
+- id: DC-BX-62
+- aliases: -
+- counted_in_overview: yes
+- title: PolicyNumber defaults to 0 (all other templates use NA).
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Emails & routing / Claims experience & policy update
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local): case F
+- source_status: Open: fix in proposed version
+- files: confirmedclaimsexperience
+- where: BX: confirmedclaimsexperience L22, 34
+- defect: PolicyNumber defaults to 0 (all other templates use NA). A trailing '| default : 0' after escape never fires.
+- fix: Align the default; remove the dead filter.
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT, DEFAULT_VALUE, DEAD_GATE_OR_CHECK
+- transaction_tags_derived: CLAIMS
+- field_tokens_derived: PolicyNumber
+- search_terms: DC-BX-62 | confirmedclaimsexperience | PolicyNumber | special character / quote / ampersand
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-BX-65
+- id: DC-BX-65
+- aliases: -
+- counted_in_overview: yes
+- title: Literal Z after the local 'now' assumes a UTC server clock.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Emails & routing / Claims experience & policy update
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: inferred (static)
+- source_status: Validate: owner answer needed
+- files: importantpolicyupdate
+- where: BX: importantpolicyupdate L14
+- defect: Literal Z after the local 'now' assumes a UTC server clock. Otherwise the template matches the XSD minimum.
+- fix: Confirm the server time zone.
+- related_actions: W2A-Q3
+- symptom_tags_derived: XSD_OR_CONTRACT, DATE_TIME
+- transaction_tags_derived: CLAIMS
+- field_tokens_derived: -
+- search_terms: DC-BX-65 | importantpolicyupdate | date or time format
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-23
+- id: DC-LB-23
+- aliases: -
+- counted_in_overview: yes
+- title: D3: renewal branches exist but no LB renewal transform was supplied; no reinstatement branch.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Logged: closed, known or flagged
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L55-63
+- defect: D3: renewal branches exist but no LB renewal transform was supplied; no reinstatement branch.
+- fix: Log as copied routing or dead code under D3. | Owner: LB renewal is not yet live. Known.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: RENEWAL, REINSTATEMENT, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-23 | dao-email-transform-request
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-25
+- id: DC-LB-25
+- aliases: -
+- counted_in_overview: yes
+- title: Eight subjectSuffix strings read 'Complete Directors And Officers ...'.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT17 Copied without adapting (Cross-product clone not adapted)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (diff)
+- source_status: Logged: closed, known or flagged
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L45-66
+- defect: Eight subjectSuffix strings read 'Complete Directors And Officers ...'. The only logic difference from BX.
+- fix: Confirm the brand wording with the BA.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: subjectSuffix
+- search_terms: DC-LB-25 | dao-email-transform-request | subjectSuffix
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-26
+- id: DC-LB-26
+- aliases: -
+- counted_in_overview: yes
+- title: FileName assigned and never used.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (static)
+- source_status: Open: fix in proposed version
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L12
+- defect: FileName assigned and never used. Twin of N22.
+- fix: Remove it. Output unchanged.
+- related_actions: -
+- symptom_tags_derived: ROUTING_NO_FALLBACK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: FileName
+- search_terms: DC-LB-26 | dao-email-transform-request | FileName | document not routed
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-27
+- id: DC-LB-27
+- aliases: -
+- counted_in_overview: yes
+- title: isEmailSent/EmailRequired casing and trailing whitespace.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email event
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (static)
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: dao-email-transform-request.liquid
+- where: LB: dao-email L174-178, 25 lines
+- defect: isEmailSent/EmailRequired casing and trailing whitespace. Twin of DC-BX-30, 31.
+- fix: Tidy.
+- related_actions: -
+- symptom_tags_derived: HOST_SYNTAX_LEVEL
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: isEmailSent, EmailRequired
+- search_terms: DC-LB-27 | dao-email-transform-request | isEmailSent | EmailRequired | DotLiquid syntax level
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-32
+- id: DC-LB-32
+- aliases: -
+- counted_in_overview: yes
+- title: D3 settled: copied routing.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: LB (Directors & Officers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT17 Copied without adapting (Cross-product clone not adapted)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Logged: closed, known or flagged
+- files: dao-documentpolicy-transform-request.liquid
+- where: LB: dao-documentpolicy L68-92, 151-211
+- defect: D3 settled: copied routing. 9 of 20 routes have no LB transform in the W2a set: 7 renewal types (renewalschedule, -wodv, renewalinvitationschedule, -wodv, renewalinviteconfirmation, renewalconfirmation, renewaldetailsnotification) plus confirmedclaimsexperience and importantpolicyupdate. LB schedule templates are W2b.
+- fix: Ask whether D&O needs claims experience or important policy update documents. | Renewal not live (owner).
+- related_actions: W2A-Q9
+- symptom_tags_derived: ROUTING_NO_FALLBACK, COPIED_CODE
+- transaction_tags_derived: RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-32 | dao-documentpolicy-transform-request | document not routed
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-33
+- id: DC-LB-33
+- aliases: -
+- counted_in_overview: yes
+- title: BX values copied: ProductName lowercased, classification codes, brand constants, source.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT17 Copied without adapting (Cross-product clone not adapted)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Validate: owner answer needed
+- files: dao-documentpolicy-transform-request.liquid
+- where: LB: dao-documentpolicy L13, 22, 152-210, 223-225
+- defect: BX values copied: ProductName lowercased, classification codes, brand constants, source.
+- fix: Confirm for D&O. | Constants fine if schema-hardcoded; classification codes TBC.
+- related_actions: -
+- symptom_tags_derived: COPIED_CODE
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: ProductName
+- search_terms: DC-LB-33 | dao-documentpolicy-transform-request | ProductName
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-34
+- id: DC-LB-34
+- aliases: -
+- counted_in_overview: yes
+- title: SaleStage fallthrough, mimeType rule and EmailRequired always True are owner questions (twins of DC-BX-38, 39, 42); the dead assign is the only fix (…
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Emails & routing / Document routing
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) on BX
+- source_status: Open: fix recommended, not yet in a proposed version
+- files: dao-documentpolicy-transform-request.liquid
+- where: LB: dao-documentpolicy L14-19, 54-56, 214-218
+- defect: SaleStage fallthrough, mimeType rule and EmailRequired always True are owner questions (twins of DC-BX-38, 39, 42); the dead assign is the only fix (twin of DC-BX-43).
+- fix: As BX.
+- related_actions: -
+- symptom_tags_derived: DEAD_GATE_OR_CHECK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: SaleStage, mimeType, EmailRequired
+- search_terms: DC-LB-34 | dao-documentpolicy-transform-request | SaleStage | mimeType | EmailRequired
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-40
+- id: DC-LB-40
+- aliases: -
+- counted_in_overview: yes
+- title: LB has no subsidiary loop and no PolicyWording/PolicyOverview; BuildingName is filled from CustomerAddressLine2 (mapped sample says send empty); Post…
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static); proven (local)
+- source_status: Validate: owner answer needed
+- files: dao_cancellation-schedule
+- where: LB: dao_cancellation-schedule L28, 31 (subsidiary loop and ACOM elements absent)
+- defect: LB has no subsidiary loop and no PolicyWording/PolicyOverview; BuildingName is filled from CustomerAddressLine2 (mapped sample says send empty); PostTown reads CustomerAddressCity and works (the BX one reads a missing variable).
+- fix: Confirm whether D&O needs these. | For the drift section.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: PolicyWording, PolicyOverview, BuildingName, CustomerAddressLine2, PostTown, CustomerAddressCity
+- search_terms: DC-LB-40 | dao_cancellation-schedule | PolicyWording | PolicyOverview | BuildingName | CustomerAddressLine2 | PostTown | CustomerAddressCity | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-41
+- id: DC-LB-41
+- aliases: -
+- counted_in_overview: yes
+- title: Version '1.0.0' (3 parts) and blank lines before the root.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation schedule
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT14 Version and release control (Live-version uncertainty, version numbering)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (static)
+- source_status: Open: fix partly in proposed version
+- files: dao_cancellation-schedule
+- where: LB: dao_cancellation-schedule L1-11
+- defect: Version '1.0.0' (3 parts) and blank lines before the root.
+- fix: Next version: 4-part version (applied in the proposed version). The blank line before the root is not changed in the proposed version.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: CANCELLATION, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-41 | dao_cancellation-schedule | missing or blank value
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-45
+- id: DC-LB-45
+- aliases: -
+- counted_in_overview: yes
+- title: No PolicyWording or PolicyOverview; BX added them on 15 Oct.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Emails & routing / Cancellation confirmation
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Validate: owner answer needed
+- files: dao_cancellation-confirmation-policy
+- where: LB: dao_cancellation-confirmation-policy Labsent (BX L31-32)
+- defect: No PolicyWording or PolicyOverview; BX added them on 15 Oct.
+- fix: Confirm whether D&O needs them. | Config-managed.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: CANCELLATION
+- field_tokens_derived: PolicyWording, PolicyOverview
+- search_terms: DC-LB-45 | dao_cancellation-confirmation-policy | PolicyWording | PolicyOverview
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-52
+- id: DC-LB-52
+- aliases: -
+- counted_in_overview: yes
+- title: ACOM IDs default to "NA" in LB and to 0 in BX; the LB NB quote body has no ACOM elements (BX added them in v1.6, 15 Oct).
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Closed / accepted by owner
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: Logged: closed, known or flagged
+- files: dao_newbusinesspolicyconfirmation; dao_mtaquoteconfirmation; dao_mtapolicyconfirmation
+- where: LB: dao_newbusinesspolicyconfirmation, dao_mtaquoteconfirmation, dao_mtapolicyconfirmation; absent in dao_newbusinessquoteconfirmation LPolicyWording, PolicyOverview
+- defect: ACOM IDs default to "NA" in LB and to 0 in BX; the LB NB quote body has no ACOM elements (BX added them in v1.6, 15 Oct).
+- fix: Logged as a drift note (owner: ACOM IDs config-managed). | None while ACOM IDs are config-managed.
+- related_actions: -
+- symptom_tags_derived: DEFAULT_VALUE
+- transaction_tags_derived: NB, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-52 | dao_newbusinesspolicyconfirmation | dao_mtaquoteconfirmation | dao_mtapolicyconfirmation
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+### DC-LB-53
+- id: DC-LB-53
+- aliases: -
+- counted_in_overview: yes
+- title: 3-part version 1.0.0 in the headers (as DC-LB-41).
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Emails & routing / Email bodies
+- api_group: Docs & comms
+- review_area: Emails & routing
+- report: W2a - Docs & Comms: emails, routing, cancellations and claims (W2a) v1.1 24.11.2026 (held: Work system)
+- problem_type: PT14 Version and release control (Live-version uncertainty, version numbering)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (static)
+- source_status: Open: fix in proposed version
+- files: newbusinessquoteconfirmation; newbusinesspolicyconfirmation; mtaquoteconfirmation; mtapolicyconfirmation; reinstatementpolicyconfirmation
+- where: LB: 5 LB email bodies: newbusinessquoteconfirmation, newbusinesspolicyconfirmation, mtaquoteconfirmation, mtapolicyconfirmation, reinstatementpolicyconfirmation LHeader L5
+- defect: 3-part version 1.0.0 in the headers (as DC-LB-41).
+- fix: Next version uses 4 parts (1.0.0.1). | Hygiene.
+- related_actions: -
+- symptom_tags_derived: VERSION_CONTROL
+- transaction_tags_derived: NB, REINSTATEMENT, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-53 | newbusinessquoteconfirmation | newbusinesspolicyconfirmation | mtaquoteconfirmation | mtapolicyconfirmation
+- source: Report_design/stakeholder-overview/build/work/w2a.json (parsed from DC-W2a_code-audit_v1_1_241126, work system)
+
+# END OF FILE 2 of 5 (AI-REF-LIQ-AUDIT v1.1, 07.12.2026)

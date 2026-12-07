@@ -1,0 +1,1918 @@
+---
+doc_id: AI-REF-LIQ-AUDIT
+file: 3 of 5 (AI-REF-LIQ_3-of-5_Records_DocsComms-Schedules-AOMS_v1.1.md)
+version: v1.1 (07.12.2026)
+contents: sections 4.2, 4.3 and 5: finding records for W2b (policy schedules) and AOMS documents, plus the 7 duplicates
+records_in_this_file: 59
+set: AI-REF-LIQ_1-of-5_Core-Rules-Indexes-Actions_v1.1.md; AI-REF-LIQ_2-of-5_Records_DocsComms-Emails-Routing_v1.1.md; AI-REF-LIQ_3-of-5_Records_DocsComms-Schedules-AOMS_v1.1.md; AI-REF-LIQ_4-of-5_Records_Pricing-Radar-LexisNexis_v1.1.md; AI-REF-LIQ_5-of-5_Records_Contracts-Accounts-BXonly_v1.1.md
+rules: Project custom instructions (copy in file 1 section 0). Indexes are in file 1; records are in files 2-5.
+basis: audit Round 1; templates as at 14.11.2026; samples up to 07.12.2026; status as at 07.12.2026; companion report Summary-Overview-Report_v1.1_071226 (dataset overview-data_v0.7_071226)
+generated_by: _reference/ai-reference/build_ai_reference.py (do not hand-edit; rebuild)
+---
+
+# 4. FINDING RECORDS (counted; grouped by report, most serious first)
+## 4.2 Report W2b: Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) (37 findings)
+
+### DC-BX-70
+- id: DC-BX-70
+- aliases: N4
+- counted_in_overview: yes
+- title: Customer or premises city is not escaped.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; NB policy schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local, both syntax levels)
+- source_status: open
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid
+- where: NB: bx-nbp L491 (premises city) || MTA: bx-mtap L105 (customer city)
+- defect: Customer or premises city is not escaped. The `PostTown` line ends `| default:"NA" | }}`, a filter with no name, so the value goes out as typed. A city containing `&` or `<` makes the whole document not well-formed. The quote templates have `escape` on the same element.
+- fix: `| default:"NA" | escape`
+- fix_ref: F1 (applied in a W2b PROPOSED next version)
+- related_actions: -
+- symptom_tags_derived: INVALID_XML, UNESCAPED_TEXT
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: PostTown
+- search_terms: DC-BX-70 | N4 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-mta-schedule-transform-request | PostTown | not well-formed XML | special character / quote / ampersand
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-79
+- id: DC-BX-79
+- aliases: N10
+- counted_in_overview: yes
+- title: The templates read a different GetEndorsements shape from the one the API returns.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule; Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: -
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local) with real responses; host reshape unknown
+- source_status: carried-in
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: NB: bx-nbp LexternalAPIName 22, 125, 261; premises path 34, 139, 279 || NB: bx-nbq LexternalAPIName 23, 122, 258; premises path 35, 136, 276 || MTA: bx-mtap LexternalAPIName 21, 125, 251; premises path 33, 139, 269 || MTA: bx-mtaq LexternalAPIName 21, 124, 260; premises path 33, 138, 278 || RN: bx-invw LexternalAPIName 101, 239; premises path 116, 258 || RN: bx-rns LexternalAPIName 85, 221; premises path 99, 239
+- defect: The templates read a different GetEndorsements shape from the one the API returns. They read `externalAPIName`, `multiItem.multiItem[]`, `VariableValue` and `Instances`. The API (YAML and two real responses) returns `multiItems`, `variableValue` and `instances`, with no `externalAPIName`. With only the name added, policy-level clauses print and no premises clauses print at all, with `Status` still `success`. Reshaped as in RCA 4.1, every clause lands on the right premise (MTA premises 1 to 3 get 2, 3 and 3 clauses; NB premises 1 and 2 get 2 and 3).
+- fix: Integration owner: settle the contract (reshape in the Function App, or read the documented shape in the template) and add a check that fails loudly when premises endorsements exist but none are written.
+- related_actions: -
+- symptom_tags_derived: WRONG_FIELD_OR_VALUE
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: externalAPIName, multiItem.multiItem, VariableValue, multiItems, GetEndorsements, multiItem
+- search_terms: DC-BX-79 | N10 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | externalAPIName | multiItem.multiItem | VariableValue | multiItems | GetEndorsements | multiItem | wrong value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-85
+- id: DC-BX-85
+- aliases: -
+- counted_in_overview: yes
+- title: The renewal invitation needs its clause arrays at the root, but the real payload carries them inside the payload.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / Renewal invitation
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: -
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: proven (local) on a real renewal payload; host binding unknown
+- source_status: open
+- files: dc-completecomputer-renewalinvitationschedule-transform-request.liquid
+- where: RN: bx-inv L22–141 (policy level), 225–282 and 340–401 (premises)
+- defect: The renewal invitation needs its clause arrays at the root, but the real payload carries them inside the payload. It reads `CurrentPolicyClauses`, `PreviousPolicyClauses`, `CurrentPremisesClauses` and `PreviousPremisesClauses` as bare root variables (by design, per the clause-array note). The real renewal payload has them beside `Premises`, which the template sees as `docsandcomms`. As supplied, no clause statuses print. With the arrays at root it is correct, including a simulated underwriting change (Added, Removed, Current).
+- fix: Document the root-level requirement and add a visible check when the arrays are empty; or read `docsandcomms.` if that is where they arrive. Settle with one correlated BX renewal run.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: CurrentPolicyClauses, PreviousPolicyClauses, CurrentPremisesClauses, PreviousPremisesClauses
+- search_terms: DC-BX-85 | dc-completecomputer-renewalinvitationschedule-transform-request | CurrentPolicyClauses | PreviousPolicyClauses | CurrentPremisesClauses | PreviousPremisesClauses
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-54
+- id: DC-LB-54
+- aliases: Q46, C2
+- counted_in_overview: yes
+- title: The LB policy schedules print the quote reference where the policy number belongs, and never print the policy number.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule; NB policy schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: DEFECT
+- host_scope: Both
+- evidence: proven (local); payload and examples checked
+- source_status: carried-in
+- files: dao_newbusinesspolicyschedule-transform-request.liquid; dao_mtapolicyschedule-transform-request.liquid
+- where: NB: lb-nbp L47 || MTA: lb-mtap L47
+- defect: The LB policy schedules print the quote reference where the policy number belongs, and never print the policy number. `AgreementReferenceNumber` reads `QuoteRef`; there is no `PolicyNumber` element. The LB payload carries a policy number. The BX policy schedules emit `PolicyNumber`. The 1.0.0.5 MTA fix (C2) put the policy number in `AgreementReferenceNumber`, but the deployed version is 1.0.0.1. The agreed D&O policy examples carry `AgreementReferenceNumber` only, so which identifier belongs there is a schema question (SQ-18).
+- fix: Held back: set `AgreementReferenceNumber` from `PolicyNumber` (fall back to `QuoteRef`) once Docs & Comms and the BA confirm (SQ-18).
+- related_actions: SQ-18
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: AgreementReferenceNumber, QuoteRef, PolicyNumber
+- search_terms: DC-LB-54 | Q46 | C2 | dao_newbusinesspolicyschedule-transform-request | dao_mtapolicyschedule-transform-request | AgreementReferenceNumber | QuoteRef | PolicyNumber | missing or blank value | wrong value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-55
+- id: DC-LB-55
+- aliases: -
+- counted_in_overview: yes
+- title: The LB templates depend on a syntax level the host may not run.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: -
+- classification: DEFECT
+- host_scope: Verify (syntax level)
+- evidence: proven (local, levels 20 and 22); host level unknown
+- source_status: open
+- files: dao_newbusinesspolicyschedule-transform-request.liquid; dao_newbusinessquoteschedule-transform-request.liquid; dao_mtapolicyschedule-transform-request.liquid; dao_mtaquoteschedule-transform-request.liquid
+- where: NB: lb-nbp L78 emits || NB: lb-nbq L77 emits || MTA: lb-mtap L49 emits || MTA: lb-mtaq L48 emits
+- defect: The LB templates depend on a syntax level the host may not run. They write values as `<X>`, a new line, `{{- ... -}}`, a new line, `</X>` and rely on the dashes to trim. At DotLiquid syntax level 20 (the default) the dashes on output tags do not trim, so values arrive as `"\nNo\t\t"`: 6, 6, 10 and 9 XSD errors in the four templates, against 1, 1, 0 and 0 at level 22. The BX templates give identical results at both levels.
+- fix: Write each value on one line, `<X>{{ ... }}</X>`. Output is identical at either level (proven).
+- fix_ref: F7 (applied in a W2b PROPOSED next version)
+- related_actions: HT-W3-1
+- symptom_tags_derived: XSD_OR_CONTRACT, HOST_SYNTAX_LEVEL, DEFAULT_VALUE
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-55 | dao_newbusinesspolicyschedule-transform-request | dao_newbusinessquoteschedule-transform-request | dao_mtapolicyschedule-transform-request | dao_mtaquoteschedule-transform-request | DotLiquid syntax level
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-58
+- id: DC-LB-58
+- aliases: -
+- counted_in_overview: yes
+- title: Customer city is not escaped in the MTA policy schedule.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: ONE-SIDED-FIX
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_mtapolicyschedule-transform-request.liquid
+- where: MTA: lb-mtap L78
+- defect: Customer city is not escaped in the MTA policy schedule. Same nameless filter as DC-BX-70. The LB MTA quote has `escape`, so this is a one-sided fix.
+- fix: `| default:"NA" | escape`
+- fix_ref: F1 (applied in a W2b PROPOSED next version)
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-58 | dao_mtapolicyschedule-transform-request | special character / quote / ampersand
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-71
+- id: DC-BX-71
+- aliases: N8
+- counted_in_overview: yes
+- title: The convictions loop miscounts when the count is text.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule; Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT03 Text treated as a number (Arithmetic or formatting on a string value)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Verify (syntax level)
+- evidence: proven (local); host level unknown
+- source_status: carried-in
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: NB: bx-nbp L375 || NB: bx-nbq L372 || MTA: bx-mtap L365 || MTA: bx-mtaq L374 || RN: bx-inv L433 || RN: bx-invw L357 || RN: bx-rns L338
+- defect: The convictions loop miscounts when the count is text. `CountConvictions | minus: 1` throws at syntax level 20 for a numeric string or an empty string; the assign is skipped and `count` keeps the value 4 from an earlier loop, so 5 blocks are written whatever the real count. At level 22 numeric strings work but `""` still fails. The samples carry `0.0`, so they never show it.
+- fix: Do not do arithmetic on a possibly-text value, and use a dedicated variable instead of `count`. Needs a developer and BA choice.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE, HOST_SYNTAX_LEVEL
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: CountConvictions
+- search_terms: DC-BX-71 | N8 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | CountConvictions | missing or blank value | number or text type | DotLiquid syntax level
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-72
+- id: DC-BX-72
+- aliases: N6
+- counted_in_overview: yes
+- title: Clause validation can never fire.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: carried-in
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid
+- where: NB: bx-nbp L27, 41 (and 35) || NB: bx-nbq L28, 42 || MTA: bx-mtap L26, 40 || MTA: bx-mtaq L26, 40
+- defect: Clause validation can never fire. The loops test the field names (and the list string starts with a space), so `errors` stays empty and `Status` is always `success`. `ClauseReference` and `ClauseTitle` are mandatory in the XSD. In the NB policy the premises gate also tests `Instances.endorsementList.size` on an array, which is always false.
+- fix: Test the assigned values and trim the list. Behaviour change when a clause cannot be parsed: needs BA approval.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK, NUMBER_OR_TYPE, DEAD_GATE_OR_CHECK
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: ClauseReference, ClauseTitle, Instances.endorsementList.size, endorsementList
+- search_terms: DC-BX-72 | N6 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | ClauseReference | ClauseTitle | Instances.endorsementList.size | endorsementList | missing or blank value | number or text type
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-73
+- id: DC-BX-73
+- aliases: N2, N1
+- counted_in_overview: yes
+- title: A clause can print under the wrong address, with no error.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule; Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT08 Wrong item matched (Index or premise matching)
+- family: Data read from the wrong place
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local, both levels); index model unconfirmed
+- source_status: carried-in
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: NB: bx-nbp L158–164, 298–304 || NB: bx-nbq L155–161, 295–301 || MTA: bx-mtap L153–163, 288–299 || MTA: bx-mtaq L157–168, 297–308 || RN: bx-invw L135–146, 277–288 || RN: bx-rns L118–129, 258–269
+- defect: A clause can print under the wrong address, with no error. The premise address defaults to premise 1 (`docsindex` 0) when the clause index is not in `Premises_IndexList`, when the list is missing, or when it has spaces (`"1, 3"`). Clause matching itself is correct for lists `1,2,3` and `1,3`, with an integer or a text index.
+- fix: Compare after `strip`; default `-1` and print the address only when found. Settle the index model first (integration owner).
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE, SILENT_FAILURE, DEFAULT_VALUE
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: Premises_IndexList
+- search_terms: DC-BX-73 | N2 | N1 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | Premises_IndexList | missing or blank value | wrong value | status success but data missing
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-76
+- id: DC-BX-76
+- aliases: -
+- counted_in_overview: yes
+- title: Required elements have no default.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; NB policy schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: ONE-SIDED-FIX
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid
+- where: NB: bx-nbp L259 (Terrorism HasInsured) || NB: bx-nbq L256 (Terrorism HasInsured) || MTA: bx-mtap L193 (DayOneUplift), 249 (Terrorism HasInsured), 457 (HasBreach)
+- defect: Required elements have no default. `DayOneUpliftPercentage`, the Terrorism `HasInsured` (mandatory `Yes`/`No`) and `HasBreach` render empty when the source is missing. The quote and NB siblings already have defaults for some of these, so the templates disagree with each other.
+- fix: `default:0` and `default:"No"`, as the siblings do.
+- fix_ref: F2 (applied in a W2b PROPOSED next version)
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: DayOneUpliftPercentage, HasInsured, HasBreach
+- search_terms: DC-BX-76 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | DayOneUpliftPercentage | HasInsured | HasBreach | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-80
+- id: DC-BX-80
+- aliases: -
+- counted_in_overview: yes
+- title: A Yes/No element defaults to 0 or NA.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA quote schedule; NB quote schedule; Renewal invitation
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: ONE-SIDED-FIX
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid
+- where: NB: bx-nbq L467, 468 (Legislation, WelfareLegislation), 520 (HasClaims) || MTA: bx-mtaq L403 (HasAmendmends) || RN: bx-inv L582 (HasClaims) || RN: bx-invw L502 (HasFloodHistory), 506 (HasClaims)
+- defect: A `Yes`/`No` element defaults to `0` or `NA`. `HasAmendmends` (MTA quote), `Legislation`, `WelfareLegislation` and `HasClaims` (NB quote), `HasClaims` (invitation and invitation `-wodv`) and `HasFloodHistory` (invitation `-wodv`) fall back to a value the XSD does not allow. One-sided: the policy siblings have `"No"`. Proven by removing the source value.
+- fix: `default:"No"`.
+- fix_ref: F3 (applied in a W2b PROPOSED next version)
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, DEFAULT_VALUE
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: HasAmendmends, WelfareLegislation, HasClaims, HasFloodHistory
+- search_terms: DC-BX-80 | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | dc-completecomputer-renewalinvitationschedule-transform-request | dc-completecomputer-renewalinvitationschedule-wodv-transform-request | HasAmendmends | WelfareLegislation | HasClaims | HasFloodHistory
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-81
+- id: DC-BX-81
+- aliases: -
+- counted_in_overview: yes
+- title: The policy schedule writes its header elements out of XSD order.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; NB policy schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid
+- where: NB: bx-nbp L66–70 || MTA: bx-mtap L65–67
+- defect: The policy schedule writes its header elements out of XSD order. `PolicyNumber`, `RenewalDate` and `ProcessingBranch` come before the premium elements; the XSD sequence puts them after. The older MTA quote example and the NB policy example have the same order, so the examples and the XSD disagree (SQ-2). The MTA quote template already follows the XSD.
+- fix: Re-order as the MTA quote schedule does, once Docs & Comms confirms the order (SQ-2).
+- related_actions: SQ-2
+- symptom_tags_derived: XSD_OR_CONTRACT, UNESCAPED_TEXT, VERSION_CONTROL
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: PolicyNumber, RenewalDate, ProcessingBranch
+- search_terms: DC-BX-81 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-mta-schedule-transform-request | PolicyNumber | RenewalDate | ProcessingBranch | special character / quote / ampersand
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-82
+- id: DC-BX-82
+- aliases: -
+- counted_in_overview: yes
+- title: RenewalDate is mandatory but empty at the MTA-quote stage.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid
+- where: MTA: bx-mtaq L76 || MTA: bx-mtap L66
+- defect: `RenewalDate` is mandatory but empty at the MTA-quote stage. The Referred payload has no `IN_AOMS_RenewalDate`, so the element is empty (invalid `xs:dateTime`). The Bind payload has it.
+- fix: Confirm whether the date exists when the MTA quote is produced (SQ-12); then agree a default or a stage rule.
+- related_actions: SQ-12
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: RenewalDate, IN_AOMS_RenewalDate, dateTime
+- search_terms: DC-BX-82 | dc-completecomputer-mtaquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | RenewalDate | IN_AOMS_RenewalDate | dateTime | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-86
+- id: DC-BX-86
+- aliases: -
+- counted_in_overview: yes
+- title: Clause codes and titles are not escaped in the premises block.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Policy schedules / Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-renewalinvitationschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: RN: bx-inv L244, 245, 252, 253, 271, 272, 361, 362, 370, 371, 390, 391; excess 203–218 || RN: bx-invw L80, 81, 84, 85, 90, 91, 94, 95 (excess) || RN: bx-rns L75, 76, 79, 80 (excess)
+- defect: Clause codes and titles are not escaped in the premises block. Twelve emits lack `escape`; a title containing `&` or `<` makes the document not well-formed (proven). The policy-level titles in the same template are escaped. Twenty numeric excess emits across the three renewal templates (8, 4 and 8) also lack `escape`. The invitation `-wodv` has no clause-code or title defect: its clause emits are escaped.
+- fix: Add `| escape` to all twelve clause emits and the excess emits.
+- fix_ref: F5 (applied in a W2b PROPOSED next version)
+- related_actions: SQ-16
+- symptom_tags_derived: INVALID_XML, UNESCAPED_TEXT, NUMBER_OR_TYPE
+- transaction_tags_derived: RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-86 | dc-completecomputer-renewalinvitationschedule-transform-request | dc-completecomputer-renewalinvitationschedule-wodv-transform-request | dc-completecomputer-renewalschedule-wodv-transform-request | not well-formed XML | special character / quote / ampersand | number or text type
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-87
+- id: DC-BX-87
+- aliases: -
+- counted_in_overview: yes
+- title: TotalLastYearPremium is written before AnnualPremium.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Policy schedules / Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-renewalinvitationschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: RN: bx-inv L157 || RN: bx-invw L35 || RN: bx-rns L32
+- defect: `TotalLastYearPremium` is written before `AnnualPremium`. The XSD puts it straight after `TotalAnnualPremium` (position 19 of the sequence), and the valid invitation example does too. All three renewal templates break the sequence.
+- fix: Move the element after `TotalAnnualPremium`.
+- fix_ref: F6 (applied in a W2b PROPOSED next version)
+- related_actions: SQ-13
+- symptom_tags_derived: XSD_OR_CONTRACT
+- transaction_tags_derived: RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: TotalLastYearPremium, AnnualPremium, TotalAnnualPremium
+- search_terms: DC-BX-87 | dc-completecomputer-renewalinvitationschedule-transform-request | dc-completecomputer-renewalinvitationschedule-wodv-transform-request | dc-completecomputer-renewalschedule-wodv-transform-request | TotalLastYearPremium | AnnualPremium | TotalAnnualPremium
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-89
+- id: DC-BX-89
+- aliases: -
+- counted_in_overview: yes
+- title: Two clause index models in one family.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / Renewal invitation
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT08 Wrong item matched (Index or premise matching)
+- family: Data read from the wrong place
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-renewalinvitationschedule-transform-request.liquid
+- where: RN: bx-inv L227, 344
+- defect: Two clause index models in one family. The invitation matches a clause index to the premise's array position; the NB, MTA and renewal-schedule templates map the index through `Premises_IndexList`. After a removal (list `1,3`), one model loses premise 3's clauses and the other prints them. Proven both ways; which model Instanda and DeltaView use is not known.
+- fix: Integration owner settles one model; then align.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, MTA, RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: Premises_IndexList
+- search_terms: DC-BX-89 | dc-completecomputer-renewalinvitationschedule-transform-request | Premises_IndexList
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-56
+- id: DC-LB-56
+- aliases: DMS2
+- counted_in_overview: yes
+- title: Excess amounts can print as invalid numbers.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT03 Text treated as a number (Arithmetic or formatting on a string value)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_newbusinesspolicyschedule-transform-request.liquid; dao_newbusinessquoteschedule-transform-request.liquid; dao_mtapolicyschedule-transform-request.liquid; dao_mtaquoteschedule-transform-request.liquid
+- where: NB: lb-nbp L92, 96, 101, 106 || NB: lb-nbq L88, 92, 97, 102 || MTA: lb-mtap L89, 93, 98, 103 || MTA: lb-mtaq L88, 92, 97, 102
+- defect: Excess amounts can print as invalid numbers. `| append: '.00' | default: 0` adds `.00` to every value, so `£1,000.50` becomes `1000.50.00` and a blank becomes `.00`; the default can never fire because the appended text is never blank.
+- fix: Add `.00` only when the amount has no decimal point. Valid outputs do not change.
+- fix_ref: F8 (applied in a W2b PROPOSED next version)
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DEFAULT_VALUE, DEAD_GATE_OR_CHECK
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-56 | DMS2 | dao_newbusinesspolicyschedule-transform-request | dao_newbusinessquoteschedule-transform-request | dao_mtapolicyschedule-transform-request | dao_mtaquoteschedule-transform-request | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-57
+- id: DC-LB-57
+- aliases: -
+- counted_in_overview: yes
+- title: Yes/No elements default to 0 or NA.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_newbusinesspolicyschedule-transform-request.liquid; dao_newbusinessquoteschedule-transform-request.liquid; dao_mtapolicyschedule-transform-request.liquid; dao_mtaquoteschedule-transform-request.liquid
+- where: NB: lb-nbp L184 (high-risk answer), 365, 366 (Legislation, WelfareLegislation), 493 (benefits changes) || NB: lb-nbq L180 (high-risk answer), 360, 361 (Legislation, WelfareLegislation), 488 (benefits changes) || MTA: lb-mtap L179 (high-risk answer), 444 (benefits changes) || MTA: lb-mtaq L178 (high-risk answer), 257 (HasAmendmends), 440 (benefits changes)
+- defect: `Yes`/`No` elements default to `0` or `NA`. Thirteen defaults across the four templates: `IsOperatingInHighRiskSector` (`NA`), `ChangesMadeToMembersBenefitsInPast12Months` (`0`), `HasAmendmends` in the MTA quote (`0`) and `Legislation`, `WelfareLegislation` in the NB templates (`0`). Several sit behind gates, so the sample never reaches them; proven with targeted payloads.
+- fix: `default: 'No'`.
+- fix_ref: F3 (applied in a W2b PROPOSED next version)
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT, VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: IsOperatingInHighRiskSector, ChangesMadeToMembersBenefitsInPast12Months, HasAmendmends, WelfareLegislation
+- search_terms: DC-LB-57 | dao_newbusinesspolicyschedule-transform-request | dao_newbusinessquoteschedule-transform-request | dao_mtapolicyschedule-transform-request | dao_mtaquoteschedule-transform-request | IsOperatingInHighRiskSector | ChangesMadeToMembersBenefitsInPast12Months | HasAmendmends | WelfareLegislation | special character / quote / ampersand | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-59
+- id: DC-LB-59
+- aliases: -
+- counted_in_overview: yes
+- title: Clause validation can never fire
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: -
+- classification: SHARED-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_newbusinesspolicyschedule-transform-request.liquid; dao_newbusinessquoteschedule-transform-request.liquid; dao_mtapolicyschedule-transform-request.liquid; dao_mtaquoteschedule-transform-request.liquid
+- where: NB: lb-nbp L26 || NB: lb-nbq L26 || MTA: lb-mtap L26 || MTA: lb-mtaq L26
+- defect: Clause validation can never fire (same as DC-BX-72): the loop tests the field names and the list starts with a space.
+- fix: As DC-BX-72; BA approval for the behaviour change.
+- related_actions: -
+- symptom_tags_derived: DEAD_GATE_OR_CHECK
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-59 | dao_newbusinesspolicyschedule-transform-request | dao_newbusinessquoteschedule-transform-request | dao_mtapolicyschedule-transform-request | dao_mtaquoteschedule-transform-request
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-60
+- id: DC-LB-60
+- aliases: -
+- counted_in_overview: yes
+- title: The convictions loop miscounts when the count is text
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT03 Text treated as a number (Arithmetic or formatting on a string value)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: SHARED-ISSUE
+- host_scope: Verify (syntax level)
+- evidence: proven (local)
+- source_status: open
+- files: dao_newbusinesspolicyschedule-transform-request.liquid; dao_newbusinessquoteschedule-transform-request.liquid; dao_mtapolicyschedule-transform-request.liquid; dao_mtaquoteschedule-transform-request.liquid
+- where: NB: lb-nbp L234 || NB: lb-nbq L229 || MTA: lb-mtap L229 || MTA: lb-mtaq L228
+- defect: The convictions loop miscounts when the count is text (same as DC-BX-71).
+- fix: As DC-BX-71.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-60 | dao_newbusinesspolicyschedule-transform-request | dao_newbusinessquoteschedule-transform-request | dao_mtapolicyschedule-transform-request | dao_mtaquoteschedule-transform-request
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-74
+- id: DC-BX-74
+- aliases: N17
+- counted_in_overview: yes
+- title: Bare .size on lists that may be missing.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule; Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Verify
+- evidence: inferred; no crash locally
+- source_status: carried-in
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: NB: bx-nbp L35, 144, 153, 280, 284, 293 || NB: bx-nbq L36, 141, 150, 277, 281, 290 || MTA: bx-mtap L34, 143, 150, 270, 274, 283 || MTA: bx-mtaq L34, 143, 152, 279, 283, 292 || RN: bx-inv L6 hits || RN: bx-invw L121, 130, 259, 263, 272 || RN: bx-rns L5 hits
+- defect: Bare `.size` on lists that may be missing. A missing `endorsementList` or `Instances` logs an error and renders here; behaviour on the host is not known.
+- fix: Assign `| size` first, as the policy-level block already does. Host test 5.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: endorsementList
+- search_terms: DC-BX-74 | N17 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | endorsementList | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-75
+- id: DC-BX-75
+- aliases: CF-2
+- counted_in_overview: yes
+- title: The clause block is written twice
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule; Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: inferred (code, XSD, example)
+- source_status: carried-in
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: NB: bx-nbp L123 and 258 || NB: bx-nbq L120 and 255 || MTA: bx-mtap L123 and 248 || MTA: bx-mtaq L122 and 257 || RN: bx-invw L99 and 236 || RN: bx-rns L83 and 218
+- defect: The clause block is written twice, under `<Clause>` and again under `<Terrorism>`. The XSD allows both and the agreed MTA example has clauses under `Terrorism`, so this is a question for Docs & Comms (SQ-7). Duplicated code also doubles any fix.
+- fix: Ask Docs & Comms. If intended, extract the shared logic.
+- related_actions: SQ-7
+- symptom_tags_derived: XSD_OR_CONTRACT
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-75 | CF-2 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-77
+- id: DC-BX-77
+- aliases: -
+- counted_in_overview: yes
+- title: Spaces sit inside element values
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule; Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: NB: bx-nbp L6 values || NB: bx-nbq L6 values || MTA: bx-mtap L414, 418, 422, 432, 479 || MTA: bx-mtaq L6 values || RN: bx-inv L7 values || RN: bx-invw L7 values (80, 407, 411, 415, 425, 472) || RN: bx-rns L6 values
+- defect: Spaces sit inside element values (`> {{ x }}<`), so the value arrives with spaces. One padded `xs:dateTime` (`MostRecentCCJDate`) is rejected by libxml2; a strict XSD whitespace rule would trim it, so acceptance depends on the consumer (SQ-10).
+- fix: Remove the spaces. Whitespace only.
+- fix_ref: F4 (applied in a W2b PROPOSED next version)
+- related_actions: SQ-10
+- symptom_tags_derived: XSD_OR_CONTRACT, HOST_SYNTAX_LEVEL
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: dateTime, MostRecentCCJDate
+- search_terms: DC-BX-77 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | dateTime | MostRecentCCJDate | DotLiquid syntax level
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-78
+- id: DC-BX-78
+- aliases: -
+- counted_in_overview: yes
+- title: A blank trade is not skipped.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid
+- where: NB: bx-nbp L363 || NB: bx-nbq L360 || MTA: bx-mtap L353 || MTA: bx-mtaq L362
+- defect: A blank trade is not skipped. The trade loop skips `"n/a"` and missing values but not `""`, so a blank trade becomes a business activity with `NA`.
+- fix: Add `!= blank` once BA confirms (the W2a blank-trades question).
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-78 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-83
+- id: DC-BX-83
+- aliases: -
+- counted_in_overview: yes
+- title: The wall and roof Percentage has no default.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule; Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: NB: bx-nbp L502, 514 || NB: bx-nbq L499, 511 || MTA: bx-mtap L492, 504 || MTA: bx-mtaq L501, 513 || RN: bx-inv L561, 573 || RN: bx-invw L485, 497 || RN: bx-rns L470, 487
+- defect: The wall and roof `Percentage` has no default. A material with a blank percentage gives an empty `xs:decimal`, which is invalid. In the current payloads the plain percentage field is absent when blank (an `_def` helper holds 0.0). The two invitation templates read the `_def` helper for the wall percentage and avoid the empty element; the MTA, NB and renewal schedule templates read the plain field and print it empty (proven with a synthetic wall material). The plain names are the data dictionary's, so this is a choice to confirm, not a mistake in itself.
+- fix: Default or skip when blank (agree with the owner).
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-83 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-84
+- id: DC-BX-84
+- aliases: -
+- counted_in_overview: yes
+- title: Text elements default to the number 0.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / NB policy schedule; NB quote schedule; Renewal invitation
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid
+- where: NB: bx-nbp L69 (BranchPhoneNumber) || NB: bx-nbq L107–108 (broker name and number) || RN: bx-inv L173 (OrganisationName) || RN: bx-invw L50 (OrganisationName)
+- defect: Text elements default to the number 0. A missing branch phone number, broker name or number, or insured name prints `0`; the siblings use `NA`.
+- fix: Default `"NA"` after the BA answer.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: NB, RENEWAL, QUOTE, BROKER_AGENT, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-84 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-renewalinvitationschedule-transform-request | dc-completecomputer-renewalinvitationschedule-wodv-transform-request | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-88
+- id: DC-BX-88
+- aliases: -
+- counted_in_overview: yes
+- title: Filter order on TotalLastYearPremium.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: BX (Complete Computers)
+- system: Policy schedules / Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Verify
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: RN: bx-rns L32
+- defect: Filter order on `TotalLastYearPremium`. `| escape | default: 0` in the renewal schedule. On the local engine a missing or empty value still gives `0`, so the default does fire; this is hygiene, not a defect here.
+- fix: Order `default` then `escape`, as the invitation does. Host test 8.
+- fix_ref: F6 (applied in a W2b PROPOSED next version)
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: TotalLastYearPremium
+- search_terms: DC-BX-88 | dc-completecomputer-renewalschedule-wodv-transform-request | TotalLastYearPremium | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-90
+- id: DC-BX-90
+- aliases: -
+- counted_in_overview: yes
+- title: Which invitation variant runs live cannot be proven from the files.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / Renewal invitation
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT14 Version and release control (Live-version uncertainty, version numbering)
+- family: Housekeeping and control
+- pattern: -
+- classification: VALIDATE
+- host_scope: Verify
+- evidence: inferred (clause-array note)
+- source_status: open
+- files: dc-completecomputer-renewalinvitationschedule-transform-request.liquid
+- where: RN: bx-inv Ln/a
+- defect: Which invitation variant runs live cannot be proven from the files. The with-DeltaView invitation, the without-DeltaView invitation (1.1.0.0, reviewed here) and the renewal schedule take different inputs and print different clause information: Current, Added and Removed; `Current` for every clause; or no status.
+- fix: Integration owner confirms the selection rule.
+- related_actions: SQ-15
+- symptom_tags_derived: -
+- transaction_tags_derived: RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-90 | dc-completecomputer-renewalinvitationschedule-transform-request
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-91
+- id: DC-BX-91
+- aliases: -
+- counted_in_overview: yes
+- title: Current equals Previous on the real renewal payload
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: BX (Complete Computers)
+- system: Policy schedules / Renewal invitation
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: -
+- classification: VALIDATE
+- host_scope: n/a
+- evidence: real payload; clause-array note (inferred)
+- source_status: open
+- files: dc-completecomputer-renewalinvitationschedule-transform-request.liquid
+- where: RN: bx-inv Ln/a
+- defect: Current equals Previous on the real renewal payload, so every clause shows as Current. This fits the mirror-then-replace proposal (UTS-19331), where genuinely updated current clauses exist only after underwriting applies them at Quote stage. Not a template defect; the Added and Removed output depends on that state.
+- fix: Confirm whether the workaround is deployed and at which stage the schedule is produced.
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-91 | dc-completecomputer-renewalinvitationschedule-transform-request
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-BX-92
+- id: DC-BX-92
+- aliases: -
+- counted_in_overview: yes
+- title: Hygiene.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule; Renewal invitation; Renewal schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dc-completecomputer-newbusiness-schedule-transform-request.liquid; dc-completecomputer-newbusinessquoteschedule-transform-request.liquid; dc-completecomputer-mta-schedule-transform-request.liquid; dc-completecomputer-mtaquoteschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-transform-request.liquid; dc-completecomputer-renewalinvitationschedule-wodv-transform-request.liquid; dc-completecomputer-renewalschedule-wodv-transform-request.liquid
+- where: NB: bx-nbp L19 lines || NB: bx-nbq L27 lines || MTA: bx-mtap L20 lines || MTA: bx-mtaq L24 lines || RN: bx-inv L27 lines || RN: bx-invw L27 lines || RN: bx-rns L25 lines
+- defect: Hygiene. Trailing whitespace (19 to 27 lines per BX template), spaces before pipes, and a stale byte-identical copy of the renewal schedule (`renewalschedule-transform-request`, SHA `6ff67c2e9d`) that should be synced or retired.
+- fix: Trim trailing whitespace at the next release; retire or sync the duplicate.
+- related_actions: -
+- symptom_tags_derived: HOST_SYNTAX_LEVEL, COPIED_CODE
+- transaction_tags_derived: NB, MTA, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-BX-92 | dc-completecomputer-newbusiness-schedule-transform-request | dc-completecomputer-newbusinessquoteschedule-transform-request | dc-completecomputer-mta-schedule-transform-request | dc-completecomputer-mtaquoteschedule-transform-request | DotLiquid syntax level
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-61
+- id: DC-LB-61
+- aliases: -
+- counted_in_overview: yes
+- title: Gates compare exact-case text, and one gate names a trade.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule; NB policy schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: inferred
+- source_status: open
+- files: dao_newbusinesspolicyschedule-transform-request.liquid; dao_newbusinessquoteschedule-transform-request.liquid; dao_mtapolicyschedule-transform-request.liquid; dao_mtaquoteschedule-transform-request.liquid
+- where: NB: lb-nbp L182, 187, 192, 501 || NB: lb-nbq L178, 182, 187, 496 || MTA: lb-mtap L177, 182, 187, 452 || MTA: lb-mtaq L176, 181, 186, 448
+- defect: Gates compare exact-case text, and one gate names a trade. Four gates per file (`== 'Yes'`, `== 'Confirmed'`) are not lower-cased as the BX gates are, and the high-risk section opens only when `PrimaryTrade == "Resident Association"`.
+- fix: Lower-case the answers first; ask the BA whether the trade literal is intended.
+- related_actions: -
+- symptom_tags_derived: DEAD_GATE_OR_CHECK
+- transaction_tags_derived: NB, MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: PrimaryTrade
+- search_terms: DC-LB-61 | dao_newbusinesspolicyschedule-transform-request | dao_newbusinessquoteschedule-transform-request | dao_mtapolicyschedule-transform-request | dao_mtaquoteschedule-transform-request | PrimaryTrade
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-62
+- id: DC-LB-62
+- aliases: -
+- counted_in_overview: yes
+- title: No default on HasBreach in the MTA policy schedule
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Example fix, not deployed
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: ONE-SIDED-FIX
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_mtapolicyschedule-transform-request.liquid
+- where: MTA: lb-mtap L321
+- defect: No default on `HasBreach` in the MTA policy schedule, which the MTA quote has. One-sided.
+- fix: `default:"No"`
+- fix_ref: F2 (applied in a W2b PROPOSED next version)
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT, DEFAULT_VALUE
+- transaction_tags_derived: MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: HasBreach
+- search_terms: DC-LB-62 | dao_mtapolicyschedule-transform-request | HasBreach | special character / quote / ampersand
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-63
+- id: DC-LB-63
+- aliases: -
+- counted_in_overview: yes
+- title: Broker name and number default to 0 in the quote templates
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA quote schedule; NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_newbusinessquoteschedule-transform-request.liquid; dao_mtaquoteschedule-transform-request.liquid
+- where: NB: lb-nbq L82–83 || MTA: lb-mtaq L83 (number)
+- defect: Broker name and number default to `0` in the quote templates (`"NA"` in the policy templates), so a missing broker name prints `0`.
+- fix: Default `"NA"` after the BA answer.
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: NB, MTA, QUOTE, BROKER_AGENT, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: DC-LB-63 | dao_newbusinessquoteschedule-transform-request | dao_mtaquoteschedule-transform-request | missing or blank value
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-64
+- id: DC-LB-64
+- aliases: -
+- counted_in_overview: yes
+- title: The MTA quote lacks an element the MTA policy has.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_mtapolicyschedule-transform-request.liquid
+- where: MTA: lb-mtap L336–338
+- defect: The MTA quote lacks an element the MTA policy has. `WasLitigationAgainstProposerDirectorOrPartner` is written by the policy schedule only.
+- fix: Ask the BA whether the quote should carry it.
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: WasLitigationAgainstProposerDirectorOrPartner
+- search_terms: DC-LB-64 | dao_mtapolicyschedule-transform-request | WasLitigationAgainstProposerDirectorOrPartner | special character / quote / ampersand
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-65
+- id: DC-LB-65
+- aliases: -
+- counted_in_overview: yes
+- title: Hygiene.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule; MTA quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: -
+- classification: BASELINE-ISSUE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_mtapolicyschedule-transform-request.liquid; dao_mtaquoteschedule-transform-request.liquid
+- where: MTA: lb-mtap L9 lines || MTA: lb-mtaq L14 lines
+- defect: Hygiene. Trailing whitespace (9 and 14 lines in the two MTA files), a nested duplicate `EPLRequired` check, `endorsementItem.variableValue` against `["variableValue"]` between siblings, and a generic header description.
+- fix: Tidy at the next release.
+- related_actions: -
+- symptom_tags_derived: HOST_SYNTAX_LEVEL, VERSION_CONTROL
+- transaction_tags_derived: MTA, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: EPLRequired, endorsementItem.variableValue, variableValue, endorsementItem
+- search_terms: DC-LB-65 | dao_mtapolicyschedule-transform-request | dao_mtaquoteschedule-transform-request | EPLRequired | endorsementItem.variableValue | variableValue | endorsementItem | DotLiquid syntax level
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-66
+- id: DC-LB-66
+- aliases: -
+- counted_in_overview: yes
+- title: RenewalDate has no date format in the NB quote
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Policy schedules / NB quote schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_newbusinessquoteschedule-transform-request.liquid
+- where: NB: lb-nbq L57
+- defect: `RenewalDate` has no date format in the NB quote (the policy template formats it). Passes the XSD on the samples.
+- fix: Note only.
+- related_actions: -
+- symptom_tags_derived: XSD_OR_CONTRACT, DATE_TIME
+- transaction_tags_derived: NB, RENEWAL, QUOTE, DOCUMENT_EMAIL
+- field_tokens_derived: RenewalDate
+- search_terms: DC-LB-66 | dao_newbusinessquoteschedule-transform-request | RenewalDate | date or time format
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+
+### DC-LB-67
+- id: DC-LB-67
+- aliases: -
+- counted_in_overview: yes
+- title: An empty ProcessingBranch is written before the premium elements
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Recommended action (owner confirmation or host test first)
+- product: LB (Directors & Officers)
+- system: Policy schedules / MTA policy schedule
+- api_group: Docs & comms
+- review_area: Policy schedules
+- report: W2b - Docs & Comms: policy schedules NB, NBQ, MTA, MTAQ and renewal (W2b) v1.1 25.11.2026 (held: Work system)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: VALIDATE
+- host_scope: Both
+- evidence: proven (local)
+- source_status: open
+- files: dao_mtapolicyschedule-transform-request.liquid
+- where: MTA: lb-mtap L49
+- defect: An empty `ProcessingBranch` is written before the premium elements in the MTA policy schedule. At level 22 this is the one XSD error left; the agreed D&O MTA policy example validates without it.
+- fix: Remove or move once Docs & Comms confirms (SQ-2).
+- related_actions: SQ-2
+- symptom_tags_derived: XSD_OR_CONTRACT, VALUE_MISSING_OR_BLANK, HOST_SYNTAX_LEVEL
+- transaction_tags_derived: MTA, DOCUMENT_EMAIL
+- field_tokens_derived: ProcessingBranch
+- search_terms: DC-LB-67 | dao_mtapolicyschedule-transform-request | ProcessingBranch | missing or blank value | DotLiquid syntax level
+- source: Alt_Sys_Outputs/W2b_findings_v1_1_251126.json (W2b v1.1 25.11.2026, work system)
+## 4.3 Report AOMS: AOMS BX document defect resolution review (15 findings)
+
+### N13
+- id: N13
+- aliases: -
+- counted_in_overview: yes
+- title: if/elsif chains on FileName with no else.
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T1
+- source_status: -
+- files: documentpolicy; documentType
+- where: BX: documentpolicy L66–92 (`documentType`), L151–211
+- defect: `if/elsif` chains on `FileName` with no `else`. An unlisted or missing FileName emits `"label": "documentType", }`, which is invalid JSON
+- fix: Add an `else` with an explicit error or default value. Also confirm `renewalinviteconfirmation` matches the FileName actually sent for the renewal-invite email
+- related_actions: -
+- symptom_tags_derived: INVALID_JSON, VALUE_MISSING_OR_BLANK, ROUTING_NO_FALLBACK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: FileName, documentType
+- search_terms: N13 | documentpolicy | documentType | FileName | invalid JSON | missing or blank value | document not routed
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N5
+- id: N5
+- aliases: -
+- counted_in_overview: yes
+- title: No escape. A URL with a query string (?a=1&b=2) produces ill-formed XML
+- severity: High
+- severity_label: -
+- fix_recommended: yes
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T5
+- source_status: -
+- files: mta-conf; mtaq-conf; nb-conf; nbq-conf; reinst; renewal-conf; renewal-invite; rdn
+- where: BX: `` in 8 email bodies (mta-conf L49, mtaq-conf L49, nb-conf L46, nbq-conf L45, reinst L37, renewal-conf L43, renewal-invite L43, rdn L43)
+- defect: No `escape`. A URL with a query string (`?a=1&b=2`) produces ill-formed XML
+- fix: `| default:"" | escape` (open since X11)
+- related_actions: -
+- symptom_tags_derived: INVALID_XML, UNESCAPED_TEXT, NUMBER_OR_TYPE
+- transaction_tags_derived: NB, MTA, RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: N5 | mta-conf | mtaq-conf | nb-conf | nbq-conf | not well-formed XML | special character / quote / ampersand | number or text type
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N11
+- id: N11
+- aliases: -
+- counted_in_overview: yes
+- title: DeltaView arrays (CurrentPolicyClauses …) are read as root-level variables.
+- severity: Medium
+- severity_label: until confirmed
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T2b
+- source_status: -
+- files: rinv
+- where: BX: rinv L23–140, L236–396
+- defect: DeltaView arrays (`CurrentPolicyClauses` …) are read as root-level variables. If supplied under `docsandcomms`, all clause sections render empty
+- fix: Host question: confirm the binding on Function Apps
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: CurrentPolicyClauses
+- search_terms: N11 | rinv | CurrentPolicyClauses | missing or blank value
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N12
+- id: N12
+- aliases: -
+- counted_in_overview: yes
+- title: Free text emitted into JSON unescaped.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T9
+- source_status: -
+- files: SubjectLine; to/cc/bcc/from
+- where: BX: email envelope L224–237 (`SubjectLine`, `to/cc/bcc/from`), L165–213 metadata
+- defect: Free text emitted into JSON unescaped. An insured name such as `ACME "UK" Ltd` gives invalid JSON, and the email fails
+- fix: `| replace: '\\', '\\' | replace: '"', '\"'` (skill 4.3, B21) on free-text fields
+- related_actions: W2A-Q3
+- symptom_tags_derived: INVALID_JSON, UNESCAPED_TEXT
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: N12 | SubjectLine | to/cc/bcc/from | invalid JSON | special character / quote / ampersand
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N16
+- id: N16
+- aliases: -
+- counted_in_overview: yes
+- title: MTA and renewal use AnnualIPT; NB uses the first-premium IPT for both FirstPremiumTax and AnnualPremiumTax.
+- severity: Medium
+- severity_label: confirm
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT06 Reads a missing or wrong field (Gate or binding on a field absent from the payload, or the wrong field)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: static
+- source_status: -
+- files: As stated in the AOMS review: nb, nbq = IPT
+- where: BX: nb, nbq `` = `IPT`
+- defect: MTA and renewal use `AnnualIPT`; NB uses the first-premium `IPT` for both `FirstPremiumTax` and `AnnualPremiumTax`. Mapping with defect potential
+- fix: BA to confirm
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: NB, MTA, RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: AnnualIPT, FirstPremiumTax, AnnualPremiumTax
+- search_terms: N16 | AnnualIPT | FirstPremiumTax | AnnualPremiumTax
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N19
+- id: N19
+- aliases: -
+- counted_in_overview: yes
+- title: Premises clause code/title emitted without escape (policy clauses are escaped).
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred, same mechanism as T5
+- source_status: -
+- files: rinv
+- where: BX: rinv L244–253, L271–272, L361–391
+- defect: Premises clause code/title emitted without `escape` (policy clauses are escaped). A `&` in a clause title breaks the XML
+- fix: Add `| escape`
+- related_actions: -
+- symptom_tags_derived: INVALID_XML, UNESCAPED_TEXT
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: N19 | rinv | not well-formed XML | special character / quote / ampersand
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N20
+- id: N20
+- aliases: -
+- counted_in_overview: yes
+- title: The Terrorism section repeats all policy and premises clauses with wordings, not terrorism-specific clauses
+- severity: Medium
+- severity_label: question
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: static
+- source_status: -
+- files: As stated in the AOMS review: mta/mtaq/nb/nbq/renewal
+- where: BX: mta/mtaq/nb/nbq/renewal ``
+- defect: The Terrorism section repeats all policy and premises clauses with wordings, not terrorism-specific clauses
+- fix: BA / D&C: intended?
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: N20
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N3
+- id: N3
+- aliases: -
+- counted_in_overview: yes
+- title: Index scan tags have no - trim, so every iteration emits a blank line: O(P²) whitespace.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT16 Performance (Output size or processing time)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) Section 6
+- source_status: -
+- files: As stated in the AOMS review: same lines (untrimmed {% assign %} / {% for premiseIndex %} / {% if %})
+- where: BX: same lines (untrimmed `{% assign %}` / `{% for premiseIndex %}` / `{% if %}`)
+- defect: Index scan tags have no `-` trim, so every iteration emits a blank line: O(P²) whitespace. 59% of the output at 200 premises (2.0 of 3.4 MB); render time about P^1.3
+- fix: `{%- -%}` on the scan tags (output-neutral); `break`; direct index access (RCA §7.2)
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, HOST_SYNTAX_LEVEL, PERFORMANCE
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: N3 | missing or blank value | DotLiquid syntax level
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N7
+- id: N7
+- aliases: -
+- counted_in_overview: yes
+- title: Validation has been removed.
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static)
+- source_status: -
+- files: renewal; rinv; rinv-wodv
+- where: BX: All 9 email bodies, renewal, rinv, rinv-wodv (`success` hard-coded)
+- defect: Validation has been removed. Missing data renders as defaults (`NA`, `0`) in customer-facing documents with `success` (e.g. `<PolicyNumber>NA</PolicyNumber>`)
+- fix: Decide the contract with D&C (Q1.4): validate the mandatory fields and return `error`, or document defaults as accepted
+- related_actions: W2A-Q7
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, DEFAULT_VALUE
+- transaction_tags_derived: RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: PolicyNumber
+- search_terms: N7 | renewal | rinv | rinv-wodv | PolicyNumber | missing or blank value
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N14
+- id: N14
+- aliases: -
+- counted_in_overview: yes
+- title: Values padded with spaces: 1900-01-01T00:00:00 fails an xs:dateTime check; occurrence counts likewise.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT12 Output differs from the agreed specification (Schema, contract or acceptance-criteria mismatch)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T7
+- source_status: -
+- files: mta
+- where: BX: mta L432 (+ clones), L414/418/422
+- defect: Values padded with spaces: `<MostRecentCCJDate> 1900-01-01T00:00:00 </MostRecentCCJDate>` fails an `xs:dateTime` check; occurrence counts likewise. The `1900-01-01` sentinel also prints as a real date
+- fix: Remove the padding; suppress the sentinel date
+- related_actions: -
+- symptom_tags_derived: DATE_TIME
+- transaction_tags_derived: MTA, DOCUMENT_EMAIL
+- field_tokens_derived: MostRecentCCJDate, dateTime
+- search_terms: N14 | mta | MostRecentCCJDate | dateTime | date or time format
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N15
+- id: N15
+- aliases: -
+- counted_in_overview: yes
+- title: Inconsistent defaults for the same field: HasClaims "No" vs "NA"; Yes/No fields defaulting to 0 (HasAmendmends, Legislation); counts defaulting to "N…
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT04 Missing data not handled (No validation / placeholder defaults)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: static
+- source_status: -
+- files: clones
+- where: BX: clones (see Section 4)
+- defect: Inconsistent defaults for the same field: `HasClaims` `"No"` vs `"NA"`; Yes/No fields defaulting to `0` (`HasAmendmends`, `Legislation`); counts defaulting to `"No"` (`NumberOfBankruptcies`, nb); `InsuredLongName` default `0` (rinv L173)
+- fix: One default per field type
+- related_actions: -
+- symptom_tags_derived: DEFAULT_VALUE
+- transaction_tags_derived: NB, DOCUMENT_EMAIL
+- field_tokens_derived: HasClaims, HasAmendmends, NumberOfBankruptcies, InsuredLongName
+- search_terms: N15 | clones | HasClaims | HasAmendmends | NumberOfBankruptcies | InsuredLongName
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N18
+- id: N18
+- aliases: -
+- counted_in_overview: yes
+- title: \| escape \| default : 0 order
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: B5 (works locally)
+- source_status: -
+- files: renewal
+- where: BX: renewal L32
+- defect: `| escape | default : 0` order
+- fix: Normalise order
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT, DEFAULT_VALUE
+- transaction_tags_derived: RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: N18 | renewal | special character / quote / ampersand
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N21
+- id: N21
+- aliases: -
+- counted_in_overview: yes
+- title: EventTimeStamp uses server local time (B13)
+- severity: Low
+- severity_label: Verify
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT10 Date and time errors (Date format, type or time-zone handling)
+- family: Output does not match the agreed format
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: B13
+- source_status: -
+- files: As stated in the AOMS review: all "now" \| date
+- where: BX: all `"now" \| date`
+- defect: EventTimeStamp uses server local time (B13)
+- fix: Confirm host time zone (UTC)
+- related_actions: -
+- symptom_tags_derived: DATE_TIME
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: EventTimeStamp
+- search_terms: N21 | EventTimeStamp | date or time format
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N22
+- id: N22
+- aliases: -
+- counted_in_overview: yes
+- title: FileName assigned, never used
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT15 Housekeeping (Hygiene: whitespace, dead code, duplication, typos)
+- family: Housekeeping and control
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: static
+- source_status: -
+- files: envelope
+- where: BX: envelope L13
+- defect: `FileName` assigned, never used
+- fix: Remove
+- related_actions: -
+- symptom_tags_derived: ROUTING_NO_FALLBACK
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: FileName
+- search_terms: N22 | envelope | FileName | document not routed
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N9
+- id: N9
+- aliases: -
+- counted_in_overview: yes
+- title: If the endorsement HTML lacks the expected markers, the whole text becomes ClauseReference (Free text…) with success
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT09 Gaps in decision logic (Missing fallback branch or unhandled condition)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T8
+- source_status: -
+- files: As stated in the AOMS review: All externaldata schedules (split-based HTML parsing)
+- where: BX: All externaldata schedules (split-based HTML parsing)
+- defect: If the endorsement HTML lacks the expected markers, the whole text becomes `ClauseReference` (`<p>Free text…</p>`) with `success`
+- fix: Guard: only emit when `variableValue contains '<div class="endorsement-code">'`
+- related_actions: -
+- symptom_tags_derived: UNESCAPED_TEXT
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: ClauseReference, variableValue
+- search_terms: N9 | ClauseReference | variableValue | special character / quote / ampersand
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+# 5. DUPLICATES (same defect raised twice; not counted; full record kept for matching)
+
+### N1
+- id: N1
+- aliases: -
+- counted_in_overview: no - duplicate of DC-BX-73
+- title: Two different premise-index models.
+- severity: High
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT08 Wrong item matched (Index or premise matching)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T2
+- source_status: -
+- files: mta/mtaq/nb/nbq/renewal/rinv-wodv; positional
+- where: BX: mta/mtaq/nb/nbq/renewal/rinv-wodv (index lookup via `Premises_IndexList`) vs rinv L227, L344 (`idx = forloop.index`, positional)
+- defect: Two different premise-index models. With `Premises_IndexList = "1,3,4"` (premise 2 removed) and a clause on index 3, mta maps it to PREMISE-B, rinv to PREMISE-C. One of them prints clauses against the wrong address
+- fix: Confirm what `instance.index` / `CurrentPremisesIndex` means (positional or stable ID), then align all templates to one model
+- related_actions: -
+- symptom_tags_derived: WRONG_FIELD_OR_VALUE
+- transaction_tags_derived: NB, MTA, RENEWAL, DOCUMENT_EMAIL
+- field_tokens_derived: Premises_IndexList, instance.index, CurrentPremisesIndex
+- search_terms: N1 | mta/mtaq/nb/nbq/renewal/rinv-wodv | positional | Premises_IndexList | instance.index | CurrentPremisesIndex | wrong value
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N2
+- id: N2
+- aliases: -
+- counted_in_overview: no - duplicate of DC-BX-73
+- title: docsindex defaults to 0. An index not in Premises_IndexList attaches its clauses to the first premise's address instead of none or an error
+- severity: Medium
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT08 Wrong item matched (Index or premise matching)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T3
+- source_status: -
+- files: mta
+- where: BX: mta L153/288, mtaq 157/297, nb 158/298, nbq 155/295, renewal 118/258, rinv-wodv 135/277
+- defect: `docsindex` defaults to `0`. An index not in `Premises_IndexList` attaches its clauses to the first premise's address instead of none or an error
+- fix: Default to `-1` and skip the address block (or raise an error) when not found; `break` on match
+- related_actions: -
+- symptom_tags_derived: WRONG_FIELD_OR_VALUE, DEFAULT_VALUE
+- transaction_tags_derived: MTA, DOCUMENT_EMAIL
+- field_tokens_derived: Premises_IndexList
+- search_terms: N2 | mta | Premises_IndexList | wrong value
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N4
+- id: N4
+- aliases: -
+- counted_in_overview: no - duplicate of DC-BX-70
+- title: {{ … \| default:"NA" \| }}: dangling pipe and no escape.
+- severity: High
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT01 Special characters break the output (Unescaped text (XML/JSON))
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T5; dangling pipe tolerated locally (B19), Verify on host
+- source_status: -
+- files: mta
+- where: BX: mta L105 (customer PostTown), nb L491 (premises PostTown)
+- defect: `{{ … | default:"NA" |  }}`: dangling pipe and no `escape`. A city such as "Brighton & Hove" makes the whole schedule ill-formed XML
+- fix: `| default:"NA" | escape`
+- related_actions: -
+- symptom_tags_derived: INVALID_XML, UNESCAPED_TEXT, DEFAULT_VALUE
+- transaction_tags_derived: MTA, DOCUMENT_EMAIL
+- field_tokens_derived: -
+- search_terms: N4 | mta | not well-formed XML | special character / quote / ampersand
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N6
+- id: N6
+- aliases: -
+- counted_in_overview: no - duplicate of DC-BX-72
+- title: Clause validation loops over the field names (" ClauseReference") instead of values, so it can never fire.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT05 Checks that cannot work (Ineffective validation or filter logic)
+- family: Missing data slips through
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: inferred (static), certain
+- source_status: -
+- files: mta/mtaq/nbq
+- where: BX: mta/mtaq/nbq L25–30, L39–44; nb L34
+- defect: Clause validation loops over the field names (`" ClauseReference"`) instead of values, so it can never fire. nb also tests `multiItem.Instances.endorsementList.size` (array → nil), so its premises validation never runs
+- fix: Validate the assigned values, or remove the block
+- related_actions: -
+- symptom_tags_derived: VALUE_MISSING_OR_BLANK, WRONG_FIELD_OR_VALUE, DEAD_GATE_OR_CHECK
+- transaction_tags_derived: NB, MTA, DOCUMENT_EMAIL
+- field_tokens_derived: ClauseReference, multiItem.Instances.endorsementList.size, multiItem, endorsementList
+- search_terms: N6 | mta/mtaq/nbq | ClauseReference | multiItem.Instances.endorsementList.size | multiItem | endorsementList | missing or blank value | wrong value
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N8
+- id: N8
+- aliases: -
+- counted_in_overview: no - duplicate of DC-BX-71
+- title: CountConvictions \| minus: 1.
+- severity: Low
+- severity_label: -
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT03 Text treated as a number (Arithmetic or formatting on a string value)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T6
+- source_status: -
+- files: mta
+- where: BX: mta L365 (and clones)
+- defect: `CountConvictions | minus: 1`. Today a float (`0.0`) works. If sent as a string, `minus` writes "Liquid error" into the XML and the range loop emits 5 convictions instead of 2
+- fix: `| floor | minus: 1` (skill B18)
+- related_actions: -
+- symptom_tags_derived: WRONG_FIELD_OR_VALUE, NUMBER_OR_TYPE
+- transaction_tags_derived: MTA, DOCUMENT_EMAIL
+- field_tokens_derived: CountConvictions
+- search_terms: N8 | mta | CountConvictions | wrong value | number or text type
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N10
+- id: N10
+- aliases: -
+- counted_in_overview: no - duplicate of DC-BX-79
+- title: Templates read externalAPIName, multiItem.multiItem, VariableValue, Instances; the GetEndorsements API returns multiItems, variableValue, instances.
+- severity: High
+- severity_label: until confirmed
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT11 Hidden dependence on the platform or input shape (Host, engine, binding or input-shape dependency)
+- family: Data read from the wrong place
+- pattern: -
+- classification: -
+- host_scope: Both
+- evidence: proven (local) T4
+- source_status: -
+- files: As stated in the AOMS review: All externaldata schedules
+- where: BX: All externaldata schedules
+- defect: Templates read `externalAPIName`, `multiItem.multiItem`, `VariableValue`, `Instances`; the GetEndorsements API returns `multiItems`, `variableValue`, `instances`. Passed unreshaped, all premises clauses silently disappear
+- fix: Host question: confirm the Function App performs the same reshape as the Logic App did
+- related_actions: -
+- symptom_tags_derived: SILENT_FAILURE
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: externalAPIName, multiItem.multiItem, VariableValue, multiItems, multiItem, GetEndorsements
+- search_terms: N10 | externalAPIName | multiItem.multiItem | VariableValue | multiItems | multiItem | GetEndorsements | status success but data missing
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+### N17
+- id: N17
+- aliases: -
+- counted_in_overview: no - duplicate of DC-BX-74
+- title: Bare .size (instance.endorsementList.size, CurrentPolicyClauses.size)
+- severity: Low
+- severity_label: Verify
+- fix_recommended: no
+- fix_status: Fix described, no example
+- product: BX (Complete Computers)
+- system: AOMS documents / AOMS document templates
+- api_group: Docs & comms
+- review_area: AOMS documents
+- report: AOMS - AOMS BX document defect resolution review 1.1 19.11.2026 (held: project repository)
+- problem_type: PT07 Lists and separators (Loop separators, markers, empty or missing lists)
+- family: Unusual data breaks the output
+- pattern: -
+- classification: -
+- host_scope: Verify
+- evidence: B9
+- source_status: -
+- files: As stated in the AOMS review: mta/mtaq/nb/nbq 6 each, renewal 5, rinv 12
+- where: BX: mta/mtaq/nb/nbq 6 each, renewal 5, rinv 12
+- defect: Bare `.size` (`instance.endorsementList.size`, `CurrentPolicyClauses.size`)
+- fix: `| size`
+- related_actions: -
+- symptom_tags_derived: -
+- transaction_tags_derived: DOCUMENT_EMAIL
+- field_tokens_derived: instance.endorsementList.size, CurrentPolicyClauses.size, endorsementList, CurrentPolicyClauses
+- search_terms: N17 | instance.endorsementList.size | CurrentPolicyClauses.size | endorsementList | CurrentPolicyClauses
+- source: findings/AOMS-BX-defect-resolution-review-1.1.md (AOMS review 1.1, 19.11.2026)
+
+# END OF FILE 3 of 5 (AI-REF-LIQ-AUDIT v1.1, 07.12.2026)
