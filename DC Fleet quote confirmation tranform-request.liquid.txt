@@ -1,0 +1,109 @@
+{%- assign errors = "" -%}
+{% assign content = content.docsandcomms %}
+{%- assign Fields = "CompanyName,QuoteRef,IN_AOMS_PolicyEffectiveDate,FutureAnnualPremIncIPT,FutureAnnualPremExcIPT,ProductDescription,MainCoverType,BrokerSelectedCommission,QuoteCorrespondanceName,SalespersonEmail,SalespersonName" | Split: "," -%}
+    {%-  for field in Fields -%}
+     {%- assign field_value = content[field] -%}
+     {%-  if field_value == null or field_value == ""  -%}   
+       {%- assign errors = errors | Append: field | Append: " is missing or empty. " -%}
+     {%-  endif  -%}
+    {%-  endfor  -%}
+    
+       
+{%- if errors != "" -%}
+<Response>
+  <Status>error</Status>
+  <Message>{{ errors | Strip }}</Message>
+</Response>
+{%- else -%}
+<Response>
+<Status>success</Status>
+<PolicyConfirmationModel>
+  <CustomerName>
+    <FirstName>{{content.CompanyName}}</FirstName>  
+    </CustomerName>
+    <InsuranceAgreementDetails>
+     <AgreementReference>{{content.QuoteRef}}</AgreementReference>
+      <EffectiveDate>{{content.IN_AOMS_PolicyEffectiveDate | Date: "yyyy-MM-ddThh:mm:ss" }}</EffectiveDate>
+      {%- if content.IN_AOMS_QuoteValidToDate != null and content.IN_AOMS_QuoteValidToDate != "" -%}
+      <EffectiveToDate>{{content.IN_AOMS_QuoteValidToDate | Date: "yyyy-MM-ddThh:mm:ss" }}</EffectiveToDate>
+      {%- endif -%}
+      <PremiumDetails>
+        <PremiumIncludingIPT>{{content.FutureAnnualPremIncIPT}}</PremiumIncludingIPT>
+        <PremiumExcludingIPT>{{content.FutureAnnualPremExcIPT}}</PremiumExcludingIPT>
+      </PremiumDetails>
+      <InsuranceProduct>
+        <ProductDescription>{{content.ProductDescription}}</ProductDescription>
+      </InsuranceProduct>
+      <Cover>
+        <CoverDescription>{{content.MainCoverType}}</CoverDescription>  
+        <BrokerCommission>
+          <SelectedCommission>{{content.BrokerSelectedCommission}}</SelectedCommission>  
+        </BrokerCommission>
+      </Cover>
+      {%- if content.CoverageADPerilExcess or content.CoverageFTPerilExcess or content.CoverageWSPerilExcess -%}
+      <Excess>
+        {%- if content.CoverageADPerilExcess != null and content.CoverageADPerilExcess != "" -%}
+          <AccidentalDamage>{{content.CoverageADPerilExcess}}</AccidentalDamage> 
+        {%- endif -%}
+        {%- if content.CoverageFTPerilExcess != null and content.CoverageFTPerilExcess != "" -%}
+          <FireAndTheft>{{content.CoverageFTPerilExcess}}</FireAndTheft> 
+        {%- endif -%}
+        {%- if content.CoverageWSPerilExcess != null and content.CoverageWSPerilExcess != "" -%}
+          <Windscreen>{{content.CoverageWSPerilExcess}}</Windscreen>
+        {%- endif -%}
+      </Excess>
+      {%- endif -%}
+
+      {%- assign VehicleList = content.IN_AOMS_VehicleList | Split: "," -%}
+      {%- for VehicleType in VehicleList -%}
+      {%- assign VehicleListKey = "IN_BC_Has" | Append: VehicleType | Append: "SectionYesNo" -%}
+      {%- assign ListSection = content[VehicleListKey] | Downcase -%}
+      {%- if ListSection == "yes" -%} 
+        <VehicleGroup>
+        {%- if VehicleType == "AgriculturalVehicles" -%}
+        <NumberOfVehicles>{{ content.LLM_AgriculturalAndForestry_Count_Def | Default: 0 }}</NumberOfVehicles>
+        {%- elsif VehicleType == "CarJockeying" -%}
+        <NumberOfVehicles>0</NumberOfVehicles>
+        {%- elsif VehicleType == "CommercialVehiclesHR" or VehicleType == "CommercialVehiclesOG" -%}
+        <NumberOfVehicles>{{ content.LLM_CommercialVehicle_Count_Def | Default: 0 }}</NumberOfVehicles>
+        {%- elsif VehicleType == "MinibusesAndCoaches" -%}
+        <NumberOfVehicles>{{ content.LLM_BusAndCoach_Count_Def | Default: 0 }}</NumberOfVehicles>
+        {%- elsif VehicleType == "Motorcycles" -%}
+        <NumberOfVehicles>{{ content.LLM_Motorcycles_Count_Def | Default: 0 }}</NumberOfVehicles>
+        {%- elsif VehicleType == "PrivateCars" -%}
+        <NumberOfVehicles>{{ content.LLM_PrivateCars_Count_Def | Default: 0 }}</NumberOfVehicles>
+        {%- elsif VehicleType == "PrivatePublicHire" -%}
+        <NumberOfVehicles>0</NumberOfVehicles>
+        {%- elsif VehicleType == "SpecialTypes" -%}
+        <NumberOfVehicles>{{ content.LLM_SpecialTypesAndPlant_Count_Def | Default: 0 }}</NumberOfVehicles>
+        {%- elsif VehicleType == "TradePlate" -%}
+        <NumberOfVehicles>{{ content.LLM_TradePlates_Count_Def | Default: 0 }}</NumberOfVehicles>
+        {%- elsif VehicleType == "Trailers" -%}
+        <NumberOfVehicles>{{ content.LLM_Trailers_Count_Def | Default: 0 }}</NumberOfVehicles>
+        {%-  endif  -%}
+       {%- if VehicleType == "CommercialVehiclesHR" or VehicleType == "CommercialVehiclesOG" -%}
+        <VehicleType>CommercialVehicles</VehicleType>
+       {%- else -%}
+        <VehicleType>{{ VehicleType }}</VehicleType>
+       {%-  endif  -%}
+      </VehicleGroup>
+      {%- endif -%}
+      {%- endfor -%}
+    </InsuranceAgreementDetails>
+       {%- if content.QuoteCoveringNotes != null and content.QuoteCoveringNotes != "" -%}
+      <FreeFormatText>{{content.QuoteCoveringNotes}}</FreeFormatText>
+    {%- endif -%}
+      <Broker>
+        <BrokerName> 
+          <FirstName>{{content.QuoteCorrespondanceName}}</FirstName>     
+        </BrokerName>
+      </Broker>
+      <User>
+        <Email>{{content.SalespersonEmail}}</Email> 
+        <UserName>   
+          <FirstName>{{content.SalespersonName}}</FirstName> 
+        </UserName>
+      </User>     
+</PolicyConfirmationModel>
+</Response>
+{%- endif -%}

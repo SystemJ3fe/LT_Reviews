@@ -1,0 +1,391 @@
+{%- comment -%} Initialize error message collector {%- endcomment -%}
+{%- assign errors = "" -%}
+{% comment %} Extract and store data from payload {% endcomment %}
+{%- assign docscommsfleet = content.docsandcomms  -%}
+{%- assign createdfrom = docscommsfleet.CreatedFrom | Downcase -%}
+{%- assign salestage = docscommsfleet.SaleStage | Downcase -%}
+
+{%- assign EventTimeStamp = "now" | Date: "yyyy-MM-ddThh:mm:ss" -%}
+{%- assign CompanyName = docscommsfleet.CompanyName -%}
+{%- assign BuildingNumber = docscommsfleet.BusinessAddressLine1  -%}
+{%- assign Postcode = docscommsfleet.BusinessAddressPostcode  -%}
+{%- assign FullUnstructuredAddressLine = docscommsfleet.BusinessAddressFull -%}
+{%- assign BrokerName = docscommsfleet.BrokerName -%}
+{%- assign BrokerAccountNumber = docscommsfleet.BrokerAccountNumber -%}
+{%- assign ProductDescription = docscommsfleet.ProductDescription -%}
+{%- assign ReturnPremium = docscommsfleet.IN_AOMS_ReturnPremium -%}
+{%- assign TotalReturnPremium = docscommsfleet.IN_AOMS_TotalReturnPremium -%}
+{%- assign EffectiveDate = docscommsfleet.IN_AOMS_PolicyEffectiveDate | Date: "yyyy-MM-ddThh:mm:ss"-%}
+{%- assign Country = docscommsfleet.Country -%}
+{%- assign InsuredBusinessDescription = docscommsfleet.InsuredBusinessDescription -%}
+{%- assign PolicyWording = docscommsfleet.PolicyWording -%}
+{%- assign InstalmentIndicator = docscommsfleet.OfferedServiceChargeYesNo -%}
+{%- assign MainCoverType = docscommsfleet.MainCoverType -%}
+{%- assign InceptionDate = docscommsfleet.IN_AOMS_InceptionDate | Date: "yyyy-MM-ddThh:mm:ss" -%}
+{%- assign FutureNonAnnualPremIncIPT = docscommsfleet.FutureNonAnnualPremIncIPT -%}
+{%- assign IPTAmountNonAnnual = docscommsfleet.IPTAmountNonAnnual -%}
+{%- assign FutureNonAnnualPremiumExcIPT = docscommsfleet.FutureNonAnnualPremiumExcIPT -%}
+{%- assign FutureAnnualPremIncIPT = docscommsfleet.FutureAnnualPremIncIPT -%}
+{%- assign IPTAmount = docscommsfleet.IPTAmount -%}
+{%- assign FutureAnnualPremExcIPT = docscommsfleet.FutureAnnualPremExcIPT-%}
+{%- assign RenewalDate = docscommsfleet.IN_AOMS_RenewalDate | Date: "yyyy-MM-ddThh:mm:ss"  -%}
+{%- assign AdditionalPremium = docscommsfleet.IN_AOMS_AdditionalPremium -%}
+
+{%- if salestage == "quote" -%}
+  {%- assign Subjectivities = docscommsfleet.QuoteSubjectivities -%}
+{%- else -%}
+  {%- assign Subjectivities = docscommsfleet.PolicySubjectivities -%}
+{%- endif -%}
+{%- if salestage == "quote" -%} 
+  {%- assign AgreementReference = docscommsfleet.QuoteRef -%}
+{%- else -%}
+  {%- assign AgreementReference = docscommsfleet.PolicyNumber -%}
+{%- endif -%}
+
+{%- capture Clauses -%}
+  {%- for item in content.externaldata -%}
+    {%- if item.externalAPIName == "endorsements"  -%}
+      {%- if item.topLevel  -%}
+      {%- for endorsementItem in item.topLevel.endorsementList -%}
+       <Clause>
+        {% assign variableValue = endorsementItem.variableValue %}
+        {%- assign titleSection = variableValue | Split: '<div class="endorsement-title"' | Last -%}
+        {%- assign titleBlocks = titleSection | Split: '<div>' -%}
+        {%- assign ClauseReference = titleBlocks[1] | Split: '</div>' | First | Strip -%}
+        {%- assign ClauseTitle = titleBlocks[2] | Split: '</div>' | First | Strip -%}
+        {% assign textSection = variableValue | Split: '<div class="clause-text-wrapper">' | Last %}
+        {% assign textBlocks = textSection | Split: '<div>' %}
+        {% assign ClauseText = textBlocks[1] | Split: '</div>' | First | Strip %}
+						<ClauseReference>{{ ClauseReference |  Escape }}</ClauseReference>
+						<ClauseTitle>{{ ClauseTitle |  Escape }}</ClauseTitle>
+            {%- if ClauseText != null and ClauseText != ""  -%}
+						<ClauseText><![CDATA[{{ ClauseText }}]]></ClauseText>
+            {%- endif -%}
+        </Clause>
+      {%- endfor -%} 
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- capture RatingAdjustmentCondition -%}
+  <RatingAdjustmentCondition>
+        <ClauseReference>{{ docscommsfleet.IN_AOMS_AdjustmentClauseReference }}</ClauseReference>  
+        <ApplicableRateType>{{ docscommsfleet.TempVehicleChargeBasis }}</ApplicableRateType>
+        {%- if docscommsfleet.TempVehicleChargeBasis == "Pro rata" -%}
+        <ApplicableRates>
+        <ApplicableRate>{{docscommsfleet.ExposurePremiumAdjustmentMinimumRateProRata}}</ApplicableRate>	
+        </ApplicableRates>	  
+      {%- else -%}
+        <ApplicableRates>
+        <ApplicableRate>{{docscommsfleet.ExpoPremAdjustDailyRateUpToFiveDays}}</ApplicableRate>	
+        <ApplicableRate>{{docscommsfleet.ExpoPremAdjustDailyRateAfterFiveDays}}</ApplicableRate>
+        <ApplicableRate>{{docscommsfleet.ExposurePremiumAdjustmentMinimumRateVehRate}}</ApplicableRate>	
+        </ApplicableRates>	
+      {%- endif -%}  
+  </RatingAdjustmentCondition>  
+{%- endcapture -%}
+
+{%- capture VehicleGroup -%}
+  <Cover>
+        {%- assign numberOfVehicleTypes = docscommsfleet.NumberOFVehicleTypes -%}
+        {%- for count in (1..numberOfVehicleTypes) -%}
+        {%- assign vehicleTypeKey = 'AOMS_VehicleTypeName' | Append: count -%}
+        <StructuralComponent>
+            <VehicleType>{{ docscommsfleet[vehicleTypeKey] }}</VehicleType>
+            <Exposure>
+            {%- assign vehicleGroupKey = 'IN_AOMS_VehicleTypeGroup' | Append: count -%}
+            {%- for vehicleGroup in docscommsfleet[vehicleGroupKey] -%}
+                <VehicleGroup>
+                    {%- assign Cover = 'IN_AOMS_CoverGroup' | Append: count -%}
+                    <CoverTypeCode>{{ vehicleGroup[Cover] }}</CoverTypeCode>
+                    {%- assign CountVehicles = 'IN_AOMS_CountVehiclesGroup' | Append: count -%}
+                    <NumberOfVehicles>{{ vehicleGroup[CountVehicles] }}</NumberOfVehicles>
+                    <Excess>
+                        {%- assign ExcessAD = 'IN_AOMS_ExcessADGroup' | Append: count -%}
+                        <AccidentalDamage>{{ vehicleGroup[ExcessAD] }}</AccidentalDamage>
+                        {%- assign ExcessFT = 'IN_AOMS_ExcessFTGroup' | Append: count -%}
+                        <FireAndTheft>{{ vehicleGroup[ExcessFT] }}</FireAndTheft>
+                        {%- assign ExcessWS = 'IN_AOMS_ExcessWSGroup' | Append: count -%}
+                        <Windscreen>{{ vehicleGroup[ExcessWS] }}</Windscreen>
+                    </Excess>
+                    {%- assign DriversAllowed = 'IN_AOMS_DriversAllowedGroup' | Append: count -%}
+                    <DrivingRestriction>{{ vehicleGroup[DriversAllowed] }}</DrivingRestriction>
+                    {%- if salestage == "salecomplete"  -%}
+                    {%- assign ActualPremium = 'IN_AOMS_ActualPremiumGroup' | Append: count -%}
+                    <RatePerVehicle>{{ vehicleGroup[ActualPremium] }}</RatePerVehicle>
+                    {%- endif -%}
+                </VehicleGroup>
+            {%- endfor -%}
+            </Exposure>
+        </StructuralComponent>
+        {%- endfor -%}
+      </Cover>
+{%- endcapture -%}
+
+{% comment %} Validate mandatory field company name by checking if null or empty for all other transaction except quote {% endcomment %}
+{%- if salestage != "quote" -%} 
+{%- assign Common_Fields = "CompanyName" -%}
+{%- assign field_value = docscommsfleet[Common_Fields] -%}
+{%- if field_value == null -%}
+  {%- assign errors = errors | Append: Common_Fields | Append: " is missing. " -%}
+{%- elsif field_value == "" -%}
+  {%- assign errors = errors | Append: Common_Fields | Append: " is empty. " -%}
+{%- endif -%}
+{%- endif -%}
+
+{% comment %} Validate mandatory fields for cancellation transaction by checking if null or empty {% endcomment %}
+{%- assign Cancellation_Fields = "BrokerName,BrokerAccountNumber,PolicyNumber,ProductDescription,IN_AOMS_CancellationDate" | Split: "," -%}
+{%- if createdfrom == "cancellation" -%} 
+ {%- for field in Cancellation_Fields -%}
+  {%- assign field_value = docscommsfleet[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | Append: field | Append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | Append: field | Append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{% comment %} Validate mandatory fields for MTA transaction by checking if null or empty {% endcomment %}
+{%- assign MTA_Fields = "ProductDescription,PolicyNumber,IN_AOMS_RenewalDate" | Split: "," -%}
+{%- if createdfrom == "mta" and salestage == "salecomplete" -%} 
+ {%- for field in MTA_Fields -%}
+  {%- assign field_value = docscommsfleet[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | Append: field | Append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | Append: field | Append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{% comment %} If errors exist, return an error response {% endcomment %}
+{%- if errors != "" -%} 
+<Response>
+	<Status>error</Status>
+	<Message>{{ errors | Strip |  Escape }}</Message>
+</Response> 
+
+{% comment %} Otherwise, returns a success XML response based on the transaction type {% endcomment %}
+{%- else -%}
+<Response>
+<Status>success</Status>
+
+{% comment %} Execute the Cancellation transaction type  {% endcomment %}
+{%- if createdfrom == "cancellation" -%}
+  <ScheduleDocumentModel>
+  <InsurancePolicy>
+  <PartyRoleInAgreement>
+  <Party>
+  <Organisation>
+  <DefaultOrganisationName>{{ CompanyName }}</DefaultOrganisationName>
+  </Organisation>
+  <PostalAddress>
+  <BuildingNumber>{{BuildingNumber}}</BuildingNumber>
+  <BuildingName>{{ docscommsfleet.BusinessAddressLine2}}</BuildingName>
+  <PostTown>{{ docscommsfleet.BusinessAddressCity }}</PostTown>
+  <Postcode>{{Postcode}}</Postcode>
+  <FullUnstructuredAddressLine>{{ FullUnstructuredAddressLine }}</FullUnstructuredAddressLine>
+  </PostalAddress>
+  </Party>
+  </PartyRoleInAgreement>
+  </InsurancePolicy>
+  <Broker>
+  <BrokerName>{{ BrokerName }}</BrokerName>
+  <BrokerAccountNumber>{{ BrokerAccountNumber }}</BrokerAccountNumber>
+  </Broker>
+  <InsuranceAgreementDetails>
+  <AgreementReference>{{ AgreementReference }}</AgreementReference>
+  <InsuranceProduct>
+  <ProductDescription>{{ ProductDescription }}</ProductDescription>
+  </InsuranceProduct>
+  <AgreementCancellationDate>{{docscommsfleet.IN_AOMS_CancellationDate | Date: "yyyy-MM-ddThh:mm:ss"  }}</AgreementCancellationDate>
+  </InsuranceAgreementDetails>
+  <ReturnPremium>{{ ReturnPremium }}</ReturnPremium>
+  <ReturnPremiumTax>{{docscommsfleet.IN_AOMS_ReturnPremiumTax}}</ReturnPremiumTax>
+  <TotalReturnPremium>{{ TotalReturnPremium }}</TotalReturnPremium>
+  </ScheduleDocumentModel>
+{%- endif -%}
+
+{% comment %} Execute the newbusiness transaction type which hase salecomplete as salestage {% endcomment %}
+{%- if createdfrom == "newbusiness" and salestage == "salecomplete" -%}
+  <PolicyDocumentModel>
+  <Header>
+  <EventTimeStamp>{{EventTimeStamp}}</EventTimeStamp>
+  </Header>
+  <InsurancePolicy>
+  <AgreementReferenceNumber>{{AgreementReference}}</AgreementReferenceNumber>
+  <EffectiveFromDate>{{EffectiveDate}}</EffectiveFromDate>
+  <EffectiveFromTime>{{ docscommsfleet.IN_AOMS_InceptionDateTime }}</EffectiveFromTime>
+  <RenewalDate>{{ RenewalDate }}</RenewalDate>
+  <PremiumAmount>{{FutureAnnualPremExcIPT}}</PremiumAmount>
+  <PremiumTax>{{IPTAmount}}</PremiumTax>
+  <TotalAmount>{{ FutureAnnualPremIncIPT }}</TotalAmount>
+  <FirstPremiumAmount>{{ FutureNonAnnualPremiumExcIPT }}</FirstPremiumAmount>
+  <FirstPremiumTax>{{ IPTAmountNonAnnual}}</FirstPremiumTax>
+  <TotalFirstPremium>{{ FutureNonAnnualPremIncIPT }}</TotalFirstPremium>
+  <InceptionDate>{{InceptionDate}}</InceptionDate>
+  <CoverTypeCode>{{MainCoverType}}</CoverTypeCode>
+  <Subjectivities>{{Subjectivities}}</Subjectivities>
+  {{RatingAdjustmentCondition}}
+  <InstalmentIndicator>{{ InstalmentIndicator }}</InstalmentIndicator>
+  <MarketableProduct>
+  <ProductCode>{{PolicyWording}}</ProductCode>
+  <ProductDescription>{{ ProductDescription }}</ProductDescription>
+  </MarketableProduct>
+  <PartyRoleInAgreement>
+  <Party>
+  <Organisation>
+  <DefaultOrganisationName>{{CompanyName}}</DefaultOrganisationName>
+  </Organisation>
+  <PostalAddress>
+  <BuildingNumber>{{BuildingNumber}}</BuildingNumber>
+  <Country>{{Country}}</Country>
+  <FullUnstructuredAddressLine>{{FullUnstructuredAddressLine}}</FullUnstructuredAddressLine>
+  <Postcode>{{Postcode}}</Postcode>
+  </PostalAddress>
+  <PartyBusinessActivity>
+  <BusinessDescription>{{InsuredBusinessDescription}}</BusinessDescription>
+  </PartyBusinessActivity>
+  </Party>
+  </PartyRoleInAgreement>
+  <Broker>
+  <BrokerName>{{BrokerName}}</BrokerName>
+  <BrokerAccountNumber>{{BrokerAccountNumber}}</BrokerAccountNumber>
+  </Broker>
+  <Excess>
+    <AccidentalDamage>{{ docscommsfleet.CoverageADPerilExcess }}</AccidentalDamage>
+    <FireAndTheft>{{ docscommsfleet.CoverageFTPerilExcess }}</FireAndTheft>
+    <Windscreen>{{ docscommsfleet.CoverageWSPerilExcess }}</Windscreen>
+    <ExcessReduction>{{ docscommsfleet.ApprovedRepairerExcessReductionValue }}</ExcessReduction> 
+  </Excess>
+  {% comment %} Loop through the Vehicle Group Data {% endcomment %}
+    {{VehicleGroup}}
+  {{ Clauses }}
+  </InsurancePolicy>
+  </PolicyDocumentModel>
+{%- endif -%}
+
+{% comment %} Execute the MTA transaction type which hase salecomplete as salestage {% endcomment %}
+{%- if createdfrom == "mta" and salestage == "salecomplete" -%}
+  <PolicyDocumentModel>
+  <Header>
+  <EventTimeStamp>{{ EventTimeStamp }}</EventTimeStamp>
+  </Header>
+  <InsurancePolicy>
+  <AgreementReferenceNumber>{{ AgreementReference }}</AgreementReferenceNumber>
+  <EffectiveFromDate>{{ EffectiveDate }}</EffectiveFromDate>
+  <EffectiveFromTime>{{ docscommsfleet.IN_AOMS_EffectiveChangeDateTime }}</EffectiveFromTime>
+  <RenewalDate>{{RenewalDate}}</RenewalDate>
+  <AdditionalPremium>{{AdditionalPremium }}</AdditionalPremium>
+  <TotalAdditionalPremium>{{ docscommsfleet.IN_AOMS_TotalAdditionalPremium }}</TotalAdditionalPremium>
+  <InsurancePremiumTax>{{IPTAmount}}</InsurancePremiumTax>
+  <ReturnPremium>{{ReturnPremium}}</ReturnPremium>
+  <TotalReturnPremium>{{TotalReturnPremium}}</TotalReturnPremium>
+  <PremiumAmount>{{FutureAnnualPremExcIPT}}</PremiumAmount>
+  <PremiumTax>{{IPTAmount}}</PremiumTax>
+  <TotalAmount>{{FutureAnnualPremIncIPT}}</TotalAmount>
+  <CoverTypeCode>{{MainCoverType}}</CoverTypeCode>
+  <Subjectivities>{{Subjectivities}}</Subjectivities>
+  {{RatingAdjustmentCondition}}
+  <InstalmentIndicator>{{InstalmentIndicator}}</InstalmentIndicator>
+  <MarketableProduct>
+  <ProductDescription>{{ProductDescription}}</ProductDescription>
+  </MarketableProduct>
+  <PartyRoleInAgreement>
+  <Party>
+  <Organisation>
+  <DefaultOrganisationName>{{CompanyName}}</DefaultOrganisationName>
+  </Organisation>
+  <PostalAddress>
+  <BuildingNumber>{{BuildingNumber}}</BuildingNumber>
+  <Country>{{Country}}</Country>
+  <FullUnstructuredAddressLine>{{FullUnstructuredAddressLine}}</FullUnstructuredAddressLine>
+  <Postcode>{{Postcode}}</Postcode>
+  </PostalAddress>
+  <PartyBusinessActivity>
+  <BusinessDescription>{{InsuredBusinessDescription}}</BusinessDescription>
+  </PartyBusinessActivity>
+  </Party>
+  </PartyRoleInAgreement>
+  <Broker>
+  <BrokerName>{{BrokerName}}</BrokerName>
+  <BrokerAccountNumber>{{BrokerAccountNumber}}</BrokerAccountNumber>
+  </Broker>
+  <Excess>
+    <AccidentalDamage>{{ docscommsfleet.CoverageADPerilExcess }}</AccidentalDamage>
+    <FireAndTheft>{{ docscommsfleet.CoverageFTPerilExcess }}</FireAndTheft>
+    <Windscreen>{{ docscommsfleet.CoverageWSPerilExcess }}</Windscreen>
+    <ExcessReduction>{{ docscommsfleet.ApprovedRepairerExcessReductionValue }}</ExcessReduction> 
+  </Excess>
+  {% comment %} Loop through the Vehicle Group Data {% endcomment %}
+    {{VehicleGroup}}
+  {{ Clauses }}
+  </InsurancePolicy>
+  </PolicyDocumentModel>
+{%- endif -%}
+
+{% comment %} Execute the newbusiness and mta transaction type which hase Quote as salestage {% endcomment %}
+{%- if salestage == "quote" -%}
+  <PolicyDocumentModel>
+  <Header>
+  <EventTimeStamp>{{EventTimeStamp}}</EventTimeStamp>
+  </Header>
+  <InsurancePolicy>
+  <AgreementReferenceNumber>{{ AgreementReference }}</AgreementReferenceNumber>
+  <QuoteValidToDate>{{ docscommsfleet.IN_AOMS_QuoteValidToDate | Date: "yyyy-MM-ddThh:mm:ss" }}</QuoteValidToDate>
+  <EffectiveFromDate>{{EffectiveDate}}</EffectiveFromDate>
+  <EffectiveFromTime>{{ docscommsfleet.IN_AOMS_InceptionDateTime }}</EffectiveFromTime>
+  <RenewalDate>{{RenewalDate}}</RenewalDate>
+  <FirstPremiumAmount>{{FutureNonAnnualPremiumExcIPT}}</FirstPremiumAmount>
+  <FirstPremiumTax>{{IPTAmountNonAnnual}}</FirstPremiumTax>
+  <TotalFirstPremium>{{FutureNonAnnualPremIncIPT}}</TotalFirstPremium>
+  <PremiumAmount>{{FutureAnnualPremExcIPT}}</PremiumAmount>
+  <PremiumTax>{{IPTAmount}}</PremiumTax>
+  <TotalAmount>{{FutureAnnualPremIncIPT}}</TotalAmount>
+  <InceptionDate>{{InceptionDate}}</InceptionDate>
+  <CoverTypeCode>{{MainCoverType}}</CoverTypeCode>
+  <Subjectivities>{{Subjectivities}}</Subjectivities>
+  {{RatingAdjustmentCondition}}
+  <InstalmentIndicator>{{InstalmentIndicator}}</InstalmentIndicator>
+  <MarketableProduct>
+  <ProductCode>{{PolicyWording}}</ProductCode>
+  <ProductDescription>{{ProductDescription}}</ProductDescription>
+  </MarketableProduct>
+  <PartyRoleInAgreement>
+  <Party>
+  <Organisation>
+  <DefaultOrganisationName>{{CompanyName}}</DefaultOrganisationName>
+  </Organisation>
+  <PostalAddress>
+  <BuildingNumber>{{BuildingNumber}}</BuildingNumber>
+  <Country>{{Country}}</Country>
+  <FullUnstructuredAddressLine>{{ FullUnstructuredAddressLine}}</FullUnstructuredAddressLine>
+  <Postcode>CO4 9TB</Postcode>
+  </PostalAddress>
+  <PartyBusinessActivity>
+  <BusinessDescription>{{InsuredBusinessDescription}}</BusinessDescription>
+  </PartyBusinessActivity>
+  </Party>
+  </PartyRoleInAgreement>
+  <Broker>
+  <BrokerName>{{BrokerName}}</BrokerName>
+  <BrokerAccountNumber>{{BrokerAccountNumber}}</BrokerAccountNumber>
+  </Broker>
+  <Excess>
+      <AccidentalDamage>{{ docscommsfleet.CoverageADPerilExcess }}</AccidentalDamage>
+      <FireAndTheft>{{ docscommsfleet.CoverageFTPerilExcess }}</FireAndTheft>
+      <Windscreen>{{ docscommsfleet.CoverageWSPerilExcess }}</Windscreen>
+      <ExcessReduction>{{ docscommsfleet.ApprovedRepairerExcessReductionValue }}</ExcessReduction> 
+  </Excess>
+
+  {% comment %} Loop through the Vehicle Group Data {% endcomment %}
+      {{VehicleGroup}}
+  {{ Clauses }}
+  </InsurancePolicy>
+  </PolicyDocumentModel>
+{%- endif -%}
+
+</Response>
+{%- endif -%}

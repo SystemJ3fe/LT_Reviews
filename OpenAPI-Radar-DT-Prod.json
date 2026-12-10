@@ -1,0 +1,948 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "gateway-allianz-completeComputers-radar",
+        "version": "v1",
+        "contact": {}
+    },
+    "host": "integrations-allianz.instanda-eu.com",
+    "basePath": "/gateway/allianz/completeComputers/radar/v1",
+    "schemes": [
+        "https"
+    ],
+    "securityDefinitions": {
+        "BasicAuth": {
+            "type": "basic"
+        }
+    },
+    "paths": {
+        "/production/live": {
+            "post": {
+                "description": "This operation triggers the Radar function app",
+                "operationId": "production-live",
+                "summary": "production-live",
+                "security": [
+                    {
+                        "BasicAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "Body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Request"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "schema": {
+                            "$ref": "#/definitions/RadarResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Successful response",
+                        "schema": {
+                            "$ref": "#/definitions/Radar-400-APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Radar API Response",
+                        "schema": {
+                            "$ref": "#/definitions/Radar-401-APIResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Radar API Response",
+                        "schema": {
+                            "$ref": "#/definitions/Radar-404-APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Radar API Response",
+                        "schema": {
+                            "$ref": "#/definitions/Radar-500-APIResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "Request": {
+            "title": "Request",
+            "type": "object",
+            "properties": {
+                "IN_Radar_SeekDestroyCover": {
+                    "type": "string"
+                },
+                "IN_Radar_VirusHackingCover": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyTheftExcessId": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyTheftExcessLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyTheftExcess": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyAllOtherExcessId": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyAllOtherExcessLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyAllOtherExcess": {
+                    "type": "string"
+                },
+                "PolicyNumberPrefix": {
+                    "type": "string"
+                },
+                "IN_Radar_KeyName": {
+                    "type": "string"
+                },
+                "IN_Radar_DayOneUplift": {
+                    "type": "number"
+                },
+                "IN_Radar_DistributionChannel": {
+                    "type": "string"
+                },
+                "AdditionalExpenditureRequired": {
+                    "type": "string"
+                },
+                "BusinessEstablishedDate": {
+                    "type": "string"
+                },
+                "BusinessInterruptionIndemnityPeriod": {
+                    "type": "number"
+                },
+                "BusinessInterruptionRequired": {
+                    "type": "string"
+                },
+                "BX_CoverFive": {
+                    "type": "string"
+                },
+                "BX_CoverFiveId": {
+                    "type": "string"
+                },
+                "BX_CoverFour": {
+                    "type": "string"
+                },
+                "BX_CoverFourId": {
+                    "type": "string"
+                },
+                "BX_CoverOneId": {
+                    "type": "string"
+                },
+                "IN_Radar_BX_CoverOne": {
+                    "type": "string"
+                },
+                "BX_CoverSix": {
+                    "type": "string"
+                },
+                "BX_CoverSixId": {
+                    "type": "string"
+                },
+                "BX_CoverThree": {
+                    "type": "string"
+                },
+                "BX_CoverThreeId": {
+                    "type": "string"
+                },
+                "BX_CoverTwo": {
+                    "type": "string"
+                },
+                "BX_CoverTwoId": {
+                    "type": "string"
+                },
+                "ClaimsHistory": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "OUT_ClaimsHist_ClaimId": {
+                                "type": "string"
+                            },
+                            "OUT_ClaimsHist_LossDateTime": {
+                                "type": "string"
+                            },
+                            "IN_Radar_ClaimsHistoryClaimSource": {
+                                "type": "string"
+                            },
+                            "OUT_ClaimsHist_ClaimAmount": {
+                                "type": "number"
+                            },
+                            "OUT_ClaimsHist_LossCause": {
+                                "type": "string"
+                            },
+                            "IN_Radar_InsuredInterestID": {
+                                "type": "string"
+                            },
+                            "OUT_ClaimsHist_ClassCode": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "ClaimsInThePast5Years": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "IN_Radar_ClaimId": {
+                                "type": "string"
+                            },
+                            "IN_Radar_ClaimOccurrenceDate": {
+                                "type": "string"
+                            },
+                            "IN_Radar_ClaimSource": {
+                                "type": "string"
+                            },
+                            "Instanda": {
+                                "type": "string"
+                            },
+                            "LossDetails": {
+                                "type": "string"
+                            },
+                            "ValueOfClaimsInLast5Years": {
+                                "type": "number"
+                            }
+                        }
+                    }
+                },
+                "Commission": {
+                    "type": "number"
+                },
+                "CommissionDefault": {
+                    "type": "number"
+                },
+                "ComputerMediaRequired": {
+                    "type": "string"
+                },
+                "CreatedFrom": {
+                    "type": "string"
+                },
+                "CustomerAddressCountry": {
+                    "type": "string"
+                },
+                "CustomerAddressPostcode": {
+                    "type": "string"
+                },
+                "CommercialPremiumAdjustmentYN": {
+                    "type": "string"
+                },
+                "DayOneUplift": {
+                    "type": "string"
+                },
+                "ERisksRequired": {
+                    "type": "string"
+                },
+                "IN_Radar_ActivitiesAtThisLocationLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_AdditionalExpenditureIndemnityPeriod": {
+                    "type": "number"
+                },
+                "IN_Radar_AdditionalExpenditureIndemnityPeriodLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_AdditionalExpenditureSILabel": {
+                    "type": "string"
+                },
+                "IN_Radar_AdditionalExpenditureSumInsured": {
+                    "type": "number"
+                },
+                "IN_Radar_BusinessInterruptionExcessPeriod": {
+                    "type": "number"
+                },
+                "IN_Radar_BusinessInterruptionExcessPeriodId": {
+                    "type": "string"
+                },
+                "IN_Radar_BusinessInterruptionExcessPeriodLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_BusinessInterruptionIndemnityPeriodLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_BusinessInterruptionSILabel": {
+                    "type": "string"
+                },
+                "IN_Radar_BusinessInterruptionSumInsured": {
+                    "type": "number"
+                },
+                "IN_Radar_BussinessEstablishedDateLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_CommercialAdjustmentType": {
+                    "type": "string"
+                },
+                "IN_Radar_CommercialAdjustmentValue": {
+                    "type": "number"
+                },
+                "IN_Radar_CommercialAdjustmentValueType": {
+                    "type": "string"
+                },
+                "IN_Radar_ComputerMediaSILabel": {
+                    "type": "string"
+                },
+                "IN_Radar_ComputerMediaSumInsured": {
+                    "type": "number"
+                },
+                "IN_Radar_CustomerAddressCountryLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_CustomerAddressPostcodeLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_DayOneUpliftLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_EffectiveChangeDate": {
+                    "type": "string"
+                },
+                "IN_Radar_EnrichmentSourceLexisNexis": {
+                    "type": "string"
+                },
+                "IN_Radar_EnrichmentSourcePE": {
+                    "type": "string"
+                },
+                "IN_Radar_EnrichmentTableLexisNexis": {
+                    "type": "string"
+                },
+                "IN_Radar_ERisksIndemnityPeriod": {
+                    "type": "number"
+                },
+                "IN_Radar_ERisksIndemnityPeriodLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_ERisksSeekAndDestroySumInsured": {
+                    "type": "number"
+                },
+                "IN_Radar_ERisksVirusAndHackingSumInsured": {
+                    "type": "number"
+                },
+                "IN_Radar_EstimatedAnnualTurnover": {
+                    "type": "string"
+                },
+                "IN_Radar_EstimatedAnnualTurnoverLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_FifthTradeLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_FirstQuoteDate": {
+                    "type": "string"
+                },
+                "IN_Radar_FloatingAnyEntityRef": {
+                    "type": "string"
+                },
+                "IN_Radar_FloatingAnyEntityType": {
+                    "type": "string"
+                },
+                "IN_Radar_FourthTradeLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_InstalledComputerEquipmentDVLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_InstalledComputerEquipmentSILabel": {
+                    "type": "string"
+                },
+                "IN_Radar_InsurableEntityMonthsType": {
+                    "type": "string"
+                },
+                "IN_Radar_InsurableEntityValueType": {
+                    "type": "string"
+                },
+                "IN_Radar_InsurableEntityValueTypeMonths": {
+                    "type": "string"
+                },
+                "IN_Radar_OriginalPolicyStartDate": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyExcessMonetaryType": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyExcessTimeType": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyInceptionDate": {
+                    "type": "string"
+                },
+                "IN_Radar_PolicyPeriodId": {
+                    "type": "string"
+                },
+                "IN_Radar_PortableAllOtherExcessId": {
+                    "type": "string"
+                },
+                "IN_Radar_PortableAllOtherExcessLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_PortableComputerEquipmentDeclaredValue": {
+                    "type": "number"
+                },
+                "IN_Radar_PortableComputerEquipmentDVLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_PortableComputerEquipmentSILabel": {
+                    "type": "string"
+                },
+                "IN_Radar_PortableComputerEquipmentSumInsured": {
+                    "type": "number"
+                },
+                "IN_Radar_PortableTheftExcessId": {
+                    "type": "string"
+                },
+                "IN_Radar_PortableTheftExcessLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_PrimaryTradeLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_QuoteDate": {
+                    "type": "string"
+                },
+                "IN_Radar_RenewalAdjustmentType": {
+                    "type": "string"
+                },
+                "IN_Radar_RenewalAdjustmentValueType": {
+                    "type": "string"
+                },
+                "IN_Radar_SecondTradeLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_ThirdTradeLabel": {
+                    "type": "string"
+                },
+                "IN_Radar_TechnicalAdjustmentType": {
+                    "type": "string"
+                },
+                "IN_Radar_TechnicalAdjustmentValue": {
+                    "type": "number"
+                },
+                "IN_Radar_TechnicalAdjustmentValueType": {
+                    "type": "string"
+                },
+                "OriginalQuoteRef": {
+                    "type": "string"
+                },
+                "OUT_LN_Capstone1": {
+                    "type": "string"
+                },
+                "OUT_LN_Capstone2": {
+                    "type": "string"
+                },
+                "OUT_LN_Capstone3": {
+                    "type": "string"
+                },
+                "OUT_LN_Capstone4": {
+                    "type": "string"
+                },
+                "OUT_LN_Capstone5": {
+                    "type": "string"
+                },
+                "PolicyNumber": {
+                    "type": "string"
+                },
+                "PortableAllOtherExcess": {
+                    "type": "string"
+                },
+                "PortableComputerRequired": {
+                    "type": "string"
+                },
+                "PortableTheftExcess": {
+                    "type": "string"
+                },
+                "Premises": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "anyEntityId": {
+                                "type": "string"
+                            },
+                            "ActivitiesAtThisLocation": {
+                                "type": "string"
+                            },
+                            "anyEntityRef": {
+                                "type": "string"
+                            },
+                            "IN_Radar_AnyEntityType": {
+                                "type": "string"
+                            },
+                            "PremisesAddressCountry_def": {
+                                "type": "string"
+                            },
+                            "PremisesAddressPostcode_def": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup15": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup15Id": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup3": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup3Id": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup4": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup4Id": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup5": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup5Id": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup7": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup7Id": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup9": {
+                                "type": "string"
+                            },
+                            "Cover1_PerilGroup9Id": {
+                                "type": "string"
+                            },
+                            "IN_Radar_BreakdownExcluded": {
+                                "type": "string"
+                            },
+                            "IN_Radar_EscapeOfWaterExcluded": {
+                                "type": "string"
+                            },
+                            "IN_Radar_FloodExcluded": {
+                                "type": "string"
+                            },
+                            "IN_Radar_StormExcluded": {
+                                "type": "string"
+                            },
+                            "IN_Radar_SubsidenceExcluded": {
+                                "type": "string"
+                            },
+                            "IN_Radar_TheftExcluded": {
+                                "type": "string"
+                            },
+                            "PremisesBreakdownExcessAmend": {
+                                "type": "string"
+                            },
+                            "PremisesEscapeOfWaterExcessAmend": {
+                                "type": "string"
+                            },
+                            "PremisesFloodExcessAmend": {
+                                "type": "string"
+                            },
+                            "PremisesStormExcessAmend": {
+                                "type": "string"
+                            },
+                            "PremisesSubsidenceExcessAmend": {
+                                "type": "string"
+                            },
+                            "PremisesTheftExcessAmend": {
+                                "type": "string"
+                            },
+                            "PremisesAllOtherExcess": {
+                                "type": "string"
+                            },
+                            "PremisesBreakdownExcess": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesBreakdownExcessId": {
+                                "type": "string"
+                            },
+                            "PremisesEscapeOfWaterExcess": {
+                                "type": "string"
+                            },
+                            "PremisesFloodExcess": {
+                                "type": "string"
+                            },
+                            "PremisesStormExcess": {
+                                "type": "string"
+                            },
+                            "PremisesSubsidenceExcess": {
+                                "type": "string"
+                            },
+                            "PremisesTheftExcess": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesAllOtherExcess": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesAllOtherExcessId": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesAllOtherExcessLabel": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesBreakdownExcessLabel": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesEscapeOfWaterExcessLabel": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesEscapeOfWaterExcessId": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesFloodExcessLabel": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesFloodExcessId": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesStormExcessLabel": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesStormExcessId": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesSubsidenceExcessLabel": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesSubsidenceExcessId": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesTheftExcessId": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesTheftExcessLabel": {
+                                "type": "string"
+                            },
+                            "IN_Radar_PremisesAddress": {
+                                "type": "string"
+                            },
+                            "IN_Radar_EnrichmentIdCombinedScore": {
+                                "type": "number"
+                            },
+                            "IN_Radar_EnrichmentIdUDPRN": {
+                                "type": "number"
+                            },
+                            "IN_Radar_EnrichmentIdUPRN": {
+                                "type": "number"
+                            },
+                            "IN_Radar_EnrichmentNameCombinedScore": {
+                                "type": "string"
+                            },
+                            "IN_Radar_EnrichmentNameUDPRN": {
+                                "type": "string"
+                            },
+                            "IN_Radar_EnrichmentNameUPRN": {
+                                "type": "string"
+                            },
+                            "OUT_LN_Combinedscore": {
+                                "type": "string"
+                            },
+                            "OUT_LN_UDPRN": {
+                                "type": "string"
+                            },
+                            "OUT_LN_UPRN": {
+                                "type": "string"
+                            },
+                            "OUT_PE_PerilDataString": {
+                                "type": "string"
+                            },
+                            "OUT_PE_TerrorismDataString": {
+                                "type": "string"
+                            },
+                            "IN_Radar_InstalledComputerEquipmentSIValue": {
+                                "type": "number"
+                            },
+                            "IN_Radar_InstalledComputerEquipmentDValue": {
+                                "type": "number"
+                            }
+                        }
+                    }
+                },
+                "PrimaryTrade": {
+                    "type": "string"
+                },
+                "QuoteRef": {
+                    "type": "string"
+                },
+                "RootQuoteRef": {
+                    "type": "string"
+                },
+                "TerrorismCommission": {
+                    "type": "number"
+                },
+                "TerrorismCommissionDefault": {
+                    "type": "number"
+                },
+                "TerrorismCoverRequired": {
+                    "type": "string"
+                },
+                "TradesUndertaken": {
+                    "type": "string"
+                },
+                "TradesUndertaken2": {
+                    "type": "string"
+                },
+                "TradesUndertaken3": {
+                    "type": "string"
+                },
+                "TradesUndertaken4": {
+                    "type": "string"
+                },
+                "TechnicalPremiumAdjustmentYN": {
+                    "type": "string"
+                },
+                "RenewalPremiumAdjustmentYN": {
+                    "type": "string"
+                }
+            }
+        },
+        "RadarResponse": {
+            "title": "Response",
+            "type": "object",
+            "properties": {
+                "Premises": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "AnyEntityID": {
+                                "type": "string"
+                            },
+                            "Coverage1_Commission": {
+                                "type": "number"
+                            },
+                            "Coverage1_CommissionRate": {
+                                "type": "number"
+                            },
+                            "Coverage1_CoverageID": {
+                                "type": "string"
+                            },
+                            "Coverage1_CoverageWorkAreas": {
+                                "type": "string"
+                            },
+                            "Coverage1_Premium": {
+                                "type": "number"
+                            },
+                            "Coverage6_Commission": {
+                                "type": "number"
+                            },
+                            "Coverage6_CommissionRate": {
+                                "type": "number"
+                            },
+                            "Coverage6_CoverageID": {
+                                "type": "string"
+                            },
+                            "Coverage6_CoverageWorkAreas": {
+                                "type": "string"
+                            },
+                            "Coverage6_Premium": {
+                                "type": "number"
+                            },
+                            "WorkAreas": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "OUT_Radar_SubmissionId": {
+                    "type": "string"
+                },
+                "OUT_Radar_ModelVersion": {
+                    "type": "string"
+                },
+                "OUT_Radar_RnlTargetAdjRatio": {
+                    "type": "number"
+                },
+                "OUT_Radar_RnlTargetAdjRatioType": {
+                    "type": "string"
+                },
+                "FloatingEntity_AnyEntityID": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage1_Commission": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage1_CommissionRate": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage1_CoverageID": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage1_CoverageWorkAreas": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage1_Premium": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage2_Commission": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage2_CommissionRate": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage2_CoverageID": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage2_CoverageWorkAreas": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage2_Premium": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage3_Commission": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage3_CommissionRate": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage3_CoverageID": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage3_CoverageWorkAreas": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage3_Premium": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage4_Commission": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage4_CommissionRate": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage4_CoverageID": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage4_CoverageWorkAreas": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage4_Premium": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage5_Commission": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage5_CommissionRate": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage5_CoverageID": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage5_CoverageWorkAreas": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage5_Premium": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage6_Commission": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage6_CommissionRate": {
+                    "type": "number"
+                },
+                "FloatingEntity_Coverage6_CoverageID": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage6_CoverageWorkAreas": {
+                    "type": "string"
+                },
+                "FloatingEntity_Coverage6_Premium": {
+                    "type": "number"
+                },
+                "FloatingEntity_WorkAreas": {
+                    "type": "string"
+                },
+                "metaData_configSetId": {
+                    "type": "string"
+                },
+                "metaData_keyName": {
+                    "type": "string"
+                },
+                "metaData_keyStartTime": {
+                    "type": "string"
+                },
+                "metaData_masterSetId": {
+                    "type": "string"
+                },
+                "metaData_masterSetRevision": {
+                    "type": "string"
+                },
+                "metaData_modelRevisionId": {
+                    "type": "string"
+                },
+                "metaData_scheduleId": {
+                    "type": "string"
+                },
+                "requestTime": {
+                    "type": "string"
+                },
+                "responseTime": {
+                    "type": "string"
+                },
+                "IN_Radar_QuoteSubId": {
+                    "type": "string"
+                },
+                "statusCode": {
+                    "type": "string"
+                },
+                "errorMessage": {
+                    "type": "string"
+                },
+                "errors": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "wasSuccessful": {
+                    "type": "boolean"
+                },
+                "correlationId": {
+                    "type": "string"
+                },
+                "errorSource": {
+                    "type": "string"
+                }
+            }
+        },
+        "Radar-400-APIResponse": {
+            "type": "object",
+            "properties": {
+                "statusCode": {
+                    "type": "number"
+                }
+            }
+        },
+        "Radar-401-APIResponse": {
+            "type": "object",
+            "properties": {
+                "statusCode": {
+                    "type": "number"
+                }
+            }
+        },
+        "Radar-404-APIResponse": {
+            "type": "object",
+            "properties": {
+                "statusCode": {
+                    "type": "number"
+                }
+            }
+        },
+        "Radar-500-APIResponse": {
+            "type": "object",
+            "properties": {
+                "statusCode": {
+                    "type": "number"
+                }
+            }
+        }
+    },
+    "tags": []
+}

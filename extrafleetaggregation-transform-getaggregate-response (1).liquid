@@ -1,0 +1,84 @@
+{
+  {% comment %} Loop over absAggregatedContent {% endcomment %}
+  {% for content in absAggregatedContent %}
+    "Has{{ content.ClusterName }}Cluster": {{ content.IsAvailable }},
+    "OUT_Radar_ActualPremium{{ content.ClusterName }}": {{ content.OUT_Radar_ActualPremium }},  
+  {% endfor %}
+  {% for content in absClassOfUseContent %}
+    "Has{{ content.ClassOfUseName }}ClassOfUse": {{ content.IsAvailable }},  
+  {% endfor %}
+  {% for content in potentialClusters %}  
+  "IN_AOMS_VehicleType{{ content.groupingVariable }}" : [
+      {%- assign arrayGroupings = docsCommsAggregatedContent |  where: "VehicleType", content.vehicleType %}
+      {%- if arrayGroupings.size > 0 %}       
+        {% for eachGrouping in arrayGroupings %}
+        {
+          "IN_AOMS_ActualPremium{{ content.groupingVariable }}": {{ eachGrouping.ActualPremium }},
+          "IN_AOMS_CountVehicles{{ content.groupingVariable }}": {{ eachGrouping.NumberOfVehicles }},
+          "IN_AOMS_Cover{{ content.groupingVariable }}": "{{ eachGrouping.Cover }}",
+          "IN_AOMS_DriversAllowed{{ content.groupingVariable }}": "{{ eachGrouping.DriverAllowed }}",
+          "IN_AOMS_ExcessAD{{ content.groupingVariable }}": {{ eachGrouping.ExcessAd }},
+          "IN_AOMS_ExcessFT{{ content.groupingVariable }}": {{ eachGrouping.ExcessFt }},
+          "IN_AOMS_ExcessWS{{ content.groupingVariable }}": {{ eachGrouping.ExcessWs }},
+          "IN_AOMS_GhostVehicle{{ content.groupingVariable }}": "{{ eachGrouping.GhostVehicle }}"
+        }
+        {%- if forloop.last == false %},
+        {%- endif %}
+        {%- endfor %}
+      {%- endif %}
+      ],  
+  {% endfor %}
+  "Declarations": [
+    {%- assign vehiclegrouping = true -%}
+    {%- for content in declarations -%}
+        {%- if content.AddedVehiclesCount > 0 -%}
+          {% if vehiclegrouping == false %},{% endif %}
+          {
+          {%- if content.GhostVehicle == true -%}
+             "IN_AOMS_PolicyDecsVehicleType": "Ghost Vehicle",
+          {%- else -%}
+              "IN_AOMS_PolicyDecsVehicleType": "{{ content.VehicleType }}",
+          {%- endif -%}
+            "IN_AOMS_PolicyDecsActualPremium": {{ content.ActualPremium }},
+            "IN_AOMS_PolicyDecsCountVehicles": {{ content.AddedVehiclesCount }},
+            "IN_AOMS_PolicyDecsChange": "Addition"
+          }
+          {%- assign vehiclegrouping = false -%}
+        {%- endif -%}
+        {%- if content.RemovedVehiclesCount > 0 -%}
+          {% if vehiclegrouping == false %},{% endif %}
+          {
+          {%- if content.GhostVehicle == true -%}
+             "IN_AOMS_PolicyDecsVehicleType": "Ghost Vehicle",
+          {%- else -%}
+              "IN_AOMS_PolicyDecsVehicleType": "{{ content.VehicleType }}",
+          {%- endif -%}
+            "IN_AOMS_PolicyDecsActualPremium": {{ content.ActualPremium }},
+            "IN_AOMS_PolicyDecsCountVehicles": {{ content.RemovedVehiclesCount }},
+            "IN_AOMS_PolicyDecsChange": "Deletion"
+          }
+          {%- assign vehiclegrouping = false -%}
+        {%- endif -%}
+        {%- if content.TemporaryAddedVehicles.size > 0 -%}
+          {%- for tav in content.TemporaryAddedVehicles -%}
+               {% if vehiclegrouping == false %},{% endif %}
+               {
+                  {%- if content.GhostVehicle == true -%}
+                    "IN_AOMS_PolicyDecsVehicleType": "Ghost Vehicle",
+                  {%- else -%}
+                    "IN_AOMS_PolicyDecsVehicleType": "{{ content.VehicleType }}",
+                  {%- endif -%}
+
+                    "IN_AOMS_PolicyDecsActualPremium": {{ content.ActualPremium }},
+                    "IN_AOMS_PolicyDecsCountVehicles": {{ tav.Count }},
+                    "IN_AOMS_CoverOnDate": "{{ tav.CoverStartDate }}",
+                    "IN_AOMS_CoverOffDate": "{{ tav.CoverEndDate }}",
+                    "IN_AOMS_CoverDays": {{ tav.NoOfDays }},
+                    "IN_AOMS_PolicyDecsChange": "TAV"
+                  }
+                {%- assign vehiclegrouping = false -%}
+            {%- endfor -%}
+         {%- endif -%}
+    {%- endfor -%}
+  ]
+}

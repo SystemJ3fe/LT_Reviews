@@ -1,0 +1,263 @@
+{% comment %} 
+--------------------------------------------------------------------------------
+Purpose:        DocsandComms Document Policy Request Transform 
+Author:         Chandana
+Version:        1.0.0.1 //(Minor) //
+Last Modified:  2026-05-31
+Description:    CREATED – Blob Name to complete DocsandComms Document Policy Request transformation in the .liquid mapping
+-------------------------------------------------------------------------------- 
+{% endcomment %}
+{%- assign createdFrom = CreatedFrom | downcase -%}
+{%- assign SaleStage = SaleStage | downcase -%}
+{%- assign UpdateQuoteRequired = "false" -%}
+{%- assign UpdatePolicyRequired = "false" -%}
+{%- assign filename = FileName | downcase -%}
+{%- assign doctypeFilenames = "certificateofinsurance600,certificateofinsurance600s,certificateofinsurance601,certificateofinsurance601s,certificateofinsurance602,certificateofinsurance602s,certificateofinsurance603s,certificateofinsurance604s,certificateofinsurance605s,certificateofinsurance680,certificateofinsurance695,certificateofinsurance696" | split: "," -%}
+{%- assign ProductName = ProductName | downcase -%}
+{%- assign CompanyName = CompanyName |  escape | replace "\","\\"-%}
+
+{%- if SaleStage == "quote" -%}
+  {%- assign UpdateQuoteRequired = "true" -%}
+{%- endif -%}
+
+{%- if createdFrom == "newbusiness" or createdFrom == "mta" or createdFrom == "cancellation" -%}
+  {%- assign UpdatePolicyRequired = "true" -%}
+{%- endif -%}
+
+{
+  "type": "allianz.events.cisl.documentrequests.CreateDocumentRequest",
+  "source": "motor-fleet",
+  "time":  "{{ "now" | date: "yyyy-MM-ddThh:mm:ssZ" }}",
+  "correlationId": "{{ CorrelationId }}",
+  "data": {
+    "type": "allianz.events.cisl.documentrequests.create.documentrequest",
+    "documentRequest": {
+      "configurationParameters": [
+        {
+          "label": "fileName",
+          "value": "{{ filename }}"
+        },
+        {
+          "label": "UpdateQuoteRequired",
+          "value": "{{ UpdateQuoteRequired }}"
+        },
+        {
+          "label": "UpdatePolicyRequired",
+          "value": "{{ UpdatePolicyRequired }}"
+        },
+        {
+          "label": "businessDomain",
+          "value": "Contract"
+        },
+        {
+          "label": "EmailRequired",
+          "value": "True"
+        },
+        {
+          "label": "documentType",
+           {% comment %} Document type derived from filename {% endcomment %}
+          {%- if filename == "fleetnewbusinessschedule" -%} 
+            "value": "POSCP"
+          {%- elsif filename == "fleetmidtermadjustmentschedule" -%} 
+            "value": "POASP"
+          {%- elsif SaleStage == "quote" and filename == "fleetquoteschedule" and createdFrom == "newbusiness" -%} 
+            "value": "QUSCP"
+          {%- elsif filename == "policycancellationschedule" -%} 
+            "value": "CASCP"
+          {%- elsif filename == "policyconfirmation" -%}
+            "value": "POCOE"
+          {%- elsif SaleStage == "quote" and filename == "fleetquoteconfirmation" and createdFrom == "newbusiness" -%} 
+            "value": "QUCOE"
+          {%- elsif filename == "midtermadjustmentconfirmation" -%} 
+            "value": "POACE"
+          {%- elsif filename == "fleetdeclarationstatement" -%} 
+            "value": "DESTM"
+          {%- elsif filename == "policycancellationconfirmation" -%} 
+            "value": "CNCLE"
+          {%- elsif filename == "emailcoverletter" -%} 
+            "value": "CECOE"
+          {%- elsif SaleStage == "quote" and filename == "fleetquoteschedule" and createdFrom == "mta" -%} 
+            "value": "QUASP"
+          {%- elsif SaleStage == "quote" and filename == "fleetquoteconfirmation" and createdFrom == "mta" -%} 
+            "value": "QUACE"
+          {%- elsif doctypeFilenames contains filename -%}
+            "value": "CRTFP"
+          {%- endif -%}
+        },
+        {
+          "label": "direction",
+          "value": "A"
+        },
+        {
+          "label": "deliveryMethod",
+          "value": "E"
+        },
+        {
+          "label": "businessObjectId",
+          "value": 
+          {%- if SaleStage == "quote" -%}
+              "{{ QuoteRef }}"
+          {%- else -%}
+              "{{ PolicyNumber }}"
+          {%- endif -%}
+        },
+         {
+          "label": "DocumentCorrelationId",
+          "value": "{{ DocumentCorrelationId }}"
+        },
+        {
+          "label": "InsuredName",
+          "value": "{{ CompanyName }}"
+        },
+        {
+          "label": "QuoteRef",
+          "value": "{{ QuoteRef }}"
+        },
+        {
+          "label": "SaleStage",
+          "value": "{{ SaleStage }}"
+        },
+        {
+          "label": "createdFrom",
+          "value": "{{ createdFrom }}"
+        },
+        {
+          "label": "SalespersonEmail",
+          "value": "{{ SalespersonEmail }}"
+        },
+        {
+          "label": "SalespersonName",
+          "value": "{{ SalespersonName }}"
+        },
+        {
+          "label": "PackageId",
+          "value": "{{ PackageId }}"
+        },
+        {
+          "label": "DocumentReferenceID",
+          "value": "{{ DocumentReferenceID }}"
+        },
+        {
+            "label": "ProductName",
+            "value": "{{ ProductName }}"
+		},
+        {
+            "label": "EmailDocumentReferenceId",
+            "value": "{{ EmailDocumentReferenceId }}"
+		},
+    {
+          "label": "BlobName",
+          "value": "{{ BlobName }}"
+      }
+      ],
+      "documentInfo": {
+        "classId": "com.allianz.cisl.core.document.DocumentInfo",
+        "self": {
+          "classId": "com.allianz.cisl.core.document.Document",
+          "byteSize": 0,
+          "data": "{{ OpaqueDataXMLBase64 }}"
+        },
+        {% comment %} Classification and DocumentName based on filename {% endcomment %}
+        {%- if filename == "fleetnewbusinessschedule" -%}
+          "documentClassificationDetail": "180",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "fleetmidtermadjustmentschedule" -%}
+          "documentClassificationDetail": "181",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "fleetquoteschedule" -%}
+          "documentClassificationDetail": "179",
+          "documentName": "{{ DocumentName }}-{{ QuoteRef }}",
+          "mimeType": "1",
+        {%- elsif filename == "policycancellationschedule" -%}
+          "documentClassificationDetail": "163",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "policyconfirmation" -%}
+          "documentClassificationDetail": "52",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "2",
+        {%- elsif filename == "fleetquoteconfirmation" -%}
+          "documentClassificationDetail": "160",
+          "documentName": "{{ DocumentName }}-{{ QuoteRef }}",
+          "mimeType": "2",
+        {%- elsif filename == "midtermadjustmentconfirmation" -%}
+          "documentClassificationDetail": "162",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "2",
+         {%- elsif filename == "fleetdeclarationstatement" -%}
+          "documentClassificationDetail": "193",
+          "documentName": "{{ DocumentName }}{{ PolicyNumber }}{{ ClientName}}",
+          "mimeType": "1",
+        {%- elsif filename == "policycancellationconfirmation" -%}
+          "documentClassificationDetail": "164",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "2",
+        {%- elsif filename == "certificateofinsurance600" -%}
+          "documentClassificationDetail": "166",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance600s" -%}
+          "documentClassificationDetail": "167",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance601" -%}
+          "documentClassificationDetail": "168",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance601s" -%}
+          "documentClassificationDetail": "169",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance602" -%}
+          "documentClassificationDetail": "170",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance602s" -%}
+          "documentClassificationDetail": "171",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance603s" -%}
+          "documentClassificationDetail": "172",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance604s" -%}
+          "documentClassificationDetail": "173",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance605s" -%}
+          "documentClassificationDetail": "174",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance680" -%}
+          "documentClassificationDetail": "175",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance695" -%}
+          "documentClassificationDetail": "176",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "certificateofinsurance696" -%}
+          "documentClassificationDetail": "177",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "1",
+        {%- elsif filename == "emailcoverletter" -%}
+          "documentClassificationDetail": "185",
+          "documentName": "{{ DocumentName }}-{{ PolicyNumber }}",
+          "mimeType": "2",
+        {%- endif -%}
+        "documentChannel": "1",
+        "extEntity": {
+          "classId": "com.allianz.cisl.ext.extdocument.ExtDocumentInfo",
+          "insuranceBrandInfo": {
+            "classId": "com.allianz.cisl.ext.extcontract.ExtInsuranceBrand",
+            "insuranceBrandName": "1",
+            "insuranceBrandOwner": "16",
+            "lineOfBusiness": "2"
+          }
+        }
+      }
+    }
+  }
+}

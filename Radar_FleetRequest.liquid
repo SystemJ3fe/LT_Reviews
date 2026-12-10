@@ -1,0 +1,694 @@
+{
+    "RequestedTimestamp": "{{ requestTimestamp }}",
+    {%- if policyPeriods[0].IsMTA -%}
+    "MasterSetId":"{{policyPeriods[1].OUT_Radar_MasterSetId}}",
+    "MasterSetRevision":"{{policyPeriods[1].OUT_Radar_MasterSetRevision}}",
+    {%- else -%}
+    "MasterSetId": "{{ policyPeriods[0].OUT_Radar_MasterSetId }}",
+    "MasterSetRevision": "{{ policyPeriods[0].OUT_Radar_MasterSetRevision }}",
+    {%- endif -%}
+    "KeyName": "bv_fleet",
+
+	{%- if policyPeriods[0].CreatedFrom == "MTA" -%}
+	"KeyRequestTime": "{{  policyPeriods[1].Radar_KeyRequestTime_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}",
+	{%- else-%}
+	"KeyRequestTime": "{{  policyPeriods[0].Radar_KeyRequestTime_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}",					
+	{%- endif -%}
+    "ProductCode": "BV",
+    "QuoteSubID": "{{ policyPeriods[0].IN_Radar_QuoteSubId }}",
+    {%- if policyPeriods[0].PolicyNumber -%}
+    "PolicyNumber": "{{ policyPeriods[0].PolicyNumber }}",
+    {%- endif -%}
+    {%- if policyPeriods[0].RadarCallStepOne == 1 -%}
+    "TransactionSequence":1,
+    {%- elsif policyPeriods[0].RadarCallStepTwo == 1 -%}
+    "TransactionSequence":2,
+    {%- elsif policyPeriods[0].RadarCallStepThree == 1 -%}
+    "TransactionSequence":3,
+    {%- elsif policyPeriods[0].RadarCallStepFour == 1 -%}
+    "TransactionSequence":4,
+    {%- elsif policyPeriods[0].RadarCallStepMTA == 1 -%}
+    "TransactionSequence":3,
+    {%- elsif policyPeriods[0].RadarCallStepMTA == 2 -%}
+    "TransactionSequence":4,
+    {%- endif -%}    
+    "RatingRequest": {
+        "Quote": [
+            {
+                "QuoteSubID": "{{ policyPeriods[0].IN_Radar_QuoteSubId }}",
+                "ProductCode": "BV",
+                "ProductName": "{{ policyPeriods[0].ProductName }}",
+                "PolicyPeriod": 
+                [
+                    {%- assign currentTransaction = false -%}
+                    {%- for policyPeriod in policyPeriods -%}
+                     {%- if forloop.index0 == 0 -%}   
+                     {%- assign Clusters = policyPeriod.Clusters -%}
+                     {%- assign currentTransaction = true %}
+                     {%- else -%}
+                     {%- assign Clusters = policyPeriod.PreviousTransactionClusters-%}
+                     {%- assign currentTransaction = false %}
+                     {%- endif -%}
+            
+                    {%- if policyPeriod.IsMTA -%}
+                        {%- assign callId = 0 -%}
+                        {%- assign MTAcallId = policyPeriod.RadarCallStepMTA -%}
+                        {%- if MTAcallId == 1 -%}
+                            {%- assign radarcallrefId = policyPeriod.RadarCallStepMTAOneConst -%}                                                    
+                        {%- elsif MTAcallId == 2 -%}
+                            {%- assign radarcallrefId = policyPeriod.RadarCallStepMTATwoConst -%}
+                        {%- endif -%}
+                    {%- else -%}            
+                        {%- if policyPeriod.RadarCallStepOne == 1 -%}
+                        {%- assign radarcallrefId = policyPeriod.RadarCallStepOneConst -%}
+                        {%- assign callId = 1 -%}
+                        {%- elsif policyPeriod.RadarCallStepTwo == 1 -%}
+                        {%- assign radarcallrefId = policyPeriod.RadarCallStepTwoConst -%}
+                        {%- assign callId = 2 -%}
+                        {%- elsif policyPeriod.RadarCallStepThree == 1 -%}
+                        {%- assign radarcallrefId = policyPeriod.RadarCallStepThreeConst -%}
+                        {%- assign callId = 3 -%}
+                        {%- elsif policyPeriod.RadarCallStepFour == 1 -%}
+                        {%- assign radarcallrefId = policyPeriod.RadarCallStepFourConst -%}
+                        {%- assign callId = 4 -%}
+                        {%- endif -%}
+                    {%- endif -%}
+                    {
+                        "PolicyNumber": "{{ policyPeriod.PolicyNumber }}",
+                        "PolicyPeriodID":{%-if currentTransaction == true -%}"{{ policyPeriod.IN_Radar_PolicyPeriodIDCurrent }}"{%- else-%}"{{ policyPeriod.IN_Radar_PolicyPeriodIDPrevious }}"{%- endif -%},
+                        "CreatedFrom": "{{ policyPeriod.CreatedFrom }}",
+                        "InceptionDate": "{{ policyPeriod.InceptionDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                        "OriginalPolicyStartDate": "{{ policyPeriod.OriginalPolicyStartDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                        "OriginalQuoteRef": "{{ policyPeriod.OriginalQuoteRef }}", 
+                        "QuoteDate": "{{ policyPeriod.QuoteDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                        "QuoteRef": "{{ policyPeriod.QuoteRef }}",
+                        "RadarCallReferenceID": "{{ radarcallrefId }}",
+                        {%- if policyPeriod.IsMTA -%}
+                        "RadarModelVersion": {%- if policyPeriod.OUT_Radar_RadarModelVersion -%}"{{ policyPeriod.OUT_Radar_RadarModelVersion }}" {%- else -%} "{{ policyPeriods[1].OUT_Radar_RadarModelVersion }}"{%- endif -%},
+                        {%- else -%}
+                        "RadarModelVersion": "{{ policyPeriod.OUT_Radar_RadarModelVersion }}",
+                        {%- endif -%}
+                        "RootQuoteRef": "{{ policyPeriod.RootQuoteRef }}",
+                        "TermEffectiveDate": "{{ policyPeriod.Radar_TermEffectiveDate_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                        "TermExpiryDate": "{{ policyPeriod.Radar_TermExpiryDate_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}", 
+                        "TransactionEffectiveFromDate": {%- if policyPeriod.CreatedFrom == "NewBusiness" -%}"{{ policyPeriod.Radar_TransactionEffectiveFromDate_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}"{%- else -%}"{{ policyPeriod.EffectiveChangeDate | date: "yyyy-MM-ddTHH:mm:ss" }}"{%- endif -%},
+                        "Policy": [
+                            {
+                                {%- if callId == 0 or callId > 2 -%}
+                                "BrokerAccountNumber": "{{ policyPeriod.BrokerAccountNumber }}",
+                                "BrokerAgentNumber": "{{ policyPeriod.AgentNumber }}",
+                                "BusinessActivityCode": "{{ policyPeriod.Radar_TradeDescription_Cal }}",
+                                "BusinessAddressPostCode": "{{ policyPeriod.BusinessAddressPostcode }}",
+                                "BrokerPriorPeriodCommission": {{ policyPeriod.IN_Radar_BrokerPriorPeriodCommission | default: 0 }},
+                                "BrokerSelectedCommission": {{ policyPeriod.BrokerSelectedCommission | divided_by: 100 }},
+                                "BrokerStandardCommission": {{ policyPeriod.IN_Radar_BrokerStandardCommission | default: 0 }},
+                                "LargeClaimCutOff": {{ policyPeriod.LLM_WeightedThreshold | default: 0 }},
+                                "PolicyholderID": "{{ policyPeriod.PolicyholderId }}",
+                                "RawLargeClaimCutOff": {{ policyPeriod.LLM_RawActualCappingLevel_Def | default: 0 }},
+                                {%- elsif  callId == 1 -%}
+                                "LargeClaimCutOff": {{ policyPeriod.LLM_WeightedThreshold | default: 0 }},
+                                "RawLargeClaimCutOff": {{ policyPeriod.LLM_RawActualCappingLevel_Def | default: 0 }},
+                                {%- elsif  callId == 2 -%}
+                                "BusinessActivityCode": "{{ policyPeriod.Radar_TradeDescription_Cal }}",
+                                "BrokerPriorPeriodCommission": {{ policyPeriod.IN_Radar_BrokerPriorPeriodCommission | default: 0 }},
+                                "BrokerSelectedCommission": {{ policyPeriod.BrokerSelectedCommission | divided_by: 100 }},
+                                "BrokerStandardCommission": {{ policyPeriod.IN_Radar_BrokerStandardCommission | default: 0 }},
+                                "LargeClaimCutOff": {{ policyPeriod.LLM_WeightedThreshold | default: 0 }},
+                                "RawLargeClaimCutOff": {{ policyPeriod.LLM_RawActualCappingLevel_Def | default: 0 }},
+                                {%- endif -%}
+                                "ClaimsHistory": [
+                                {
+                                    "ClaimsExperience":                                    
+                                    [
+                                    {%- if callId == 0 or callId > 2 -%}
+                                        {%- for claim in policyPeriod.ClaimsExperienceTriangulation -%}
+                                        {
+                                            {%- capture cetEntities -%}
+                                            "ClaimExperienceType": "{{ policyPeriod.IN_Radar_ClaimExperienceTypeCET }}",
+                                            {%- assign claimPosition = claim.Position %}
+                                            {%- if claimPosition == 1 -%}                                          
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr4 }}",
+                                            {%- elsif claimPosition == 2 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr3 }}",
+                                            {%- elsif claimPosition == 3 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr2 }}",
+                                            {%- elsif claimPosition == 4 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr1 }}",
+                                            {%- elsif claimPosition == 5 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr }}",
+                                            {%- endif -%}
+                                            "ADOutstandingClaimAmount": {{ claim.CETADOutstandingClaimAmount }},
+                                            "ADPaidClaimAmount": {{ claim.CETADPaidClaimAmount }},
+                                            {%- for windscreen in policyPeriod.WindscreenClaims %}
+                                                {%- if claim.CETPeriodFromDate == windscreen.CETWSPeriodFromDate %}
+                                                    {%- assign adWSSplitIndicator = windscreen.ADWSSplitIndicator | downcase %}
+                                                    {%- if adWSSplitIndicator == "confirmed" %}
+                                                    "ADWSSplitIndicator": "Yes",
+                                                    {%- elsif adWSSplitIndicator == "unconfirmed" %}
+                                                    "ADWSSplitIndicator": "No",
+                                                    {%- else %}
+                                                    "ADWSSplitIndicator": "{{ windscreen.ADWSSplitIndicator }}",
+                                                    {%- endif %}
+                                                {%- endif %}                          
+                                            {%- endfor -%}
+                                            "FTOutstandingClaimAmount": {{ claim.CETFTOutstandingClaimAmount }},
+                                            "FTPaidClaimAmount": {{ claim.CETFTPaidClaimAmount }},                                            
+                                            {%- for claimLY in policyPeriod.ClaimsPositionAtLastYear %}
+                                                {% if claim.CETPeriodFromDate == claimLY.CETLYPeriodFrom %}                                        
+                                                    "LYPClaimCount": {{ claimLY.CETLYPClaimCount }},
+                                                {% endif %}
+                                            {%- endfor %}
+                                            {%- assign cetCutOffMonths = policyPeriod.PositionAtLastYear |  where: "Position", claim.Position | first %}
+                                            {%- if cetCutOffMonths %}
+                                            "LYPCutoffMonths": {{ cetCutOffMonths.LYPCutOffMonths | default: 0 }},
+                                            {% endif %}
+                                            {%- for claimLY in policyPeriod.ClaimsPositionAtLastYear %}
+                                                {% if claim.CETPeriodFromDate == claimLY.CETLYPeriodFrom %}                                                  
+                                                    "LYPPeriodIncurredCost": {{ claimLY.CETLYPPeriodIncurredCost }},
+                                                    "LYPVehicleYears": {{ claimLY.CETLYPVehicleYears }},
+                                                {% endif %}
+                                            {%- endfor %}
+                                            "OutstandingClaimsCount": {{ claim.CETOutstandingClaimsCount }},
+                                            "PeriodClaimCount": {{ claim.CETPeriodClaimCount }},
+                                            "PeriodFromDate": "{{ claim.CETPeriodFromDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                            "PeriodToDate": "{{ claim.CETPeriodToDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                            {%- assign cetThirdPartySplitIndicator = claim.CETThirdPartySplitIndicator | downcase %}
+                                            {%- if cetThirdPartySplitIndicator == "confirmed" %}
+                                            "ThirdPartySplitIndicator": "Yes",
+                                            {%- elsif cetThirdPartySplitIndicator == "unconfirmed" %}
+                                            "ThirdPartySplitIndicator": "No",
+                                            {%- else %}
+                                            "ThirdPartySplitIndicator": "{{ claim.CETThirdPartySplitIndicator }}",
+                                            {%- endif %}
+                                            "TPBIOutstandingClaimAmount": {{ claim.CETTPBIOutstandingClaimAmount }},
+                                            "TPBIPaidClaimAmount": {{ claim.CETTPBIPaidClaimAmount }},
+                                            "TPOutstandingClaimAmount": {{ claim.CETTPOutstandingClaimAmount }},
+                                            "TPPaidClaimAmount": {{ claim.CETTPPaidClaimAmount }},
+                                            "TPPDOutstandingClaimAmount": {{ claim.CETTPPDOutstandingClaimAmount }},
+                                            "TPPDPaidClaimAmount": {{ claim.CETTPPDPaidClaimAmount }},
+                                            "VehicleYears": {{ claim.CETVehicleYears }},
+                                            {%- for windscreen in policyPeriod.WindscreenClaims %}
+                                                {%- if claim.CETPeriodFromDate == windscreen.CETWSPeriodFromDate %}
+                                                    {%- assign adWSSplitIndicator = windscreen.ADWSSplitIndicator | downcase %}
+                                                    "WSOutstandingClaimAmount": {{ windscreen.CETWSOutstandingClaimAmount }},
+                                                    "WSPaidClaimAmount": {{ windscreen.CETWSPaidClaimAmount }},
+                                                    "WSPerilLevelOutstandingClaimsCount": {{ windscreen.CETWSPerilLevelOutstandingClaimsCount }},
+                                                    "WSPerilLevelTotalClaimsCount": {{ windscreen.CETWSPerilLevelTotalClaimsCount }},
+                                                {%- endif %}                          
+                                            {%- endfor -%}
+                                            ##REMOVETRAILINGCOMMA##
+                                            {%- endcapture -%}
+                                            {{ cetEntities | remove: ",##REMOVETRAILINGCOMMA##" }}                                   
+                                        }{%- if forloop.last == false %},
+                                        {%- endif -%}                               
+                                        {%- endfor %}
+                                        {%- if policyPeriod.ClaimsExperienceTriangulation.size > 0 %},
+                                        {%- endif -%}
+                                    {%- endif -%}
+                                        {%- if policyPeriod.ClaimsExperienceForRating.size > 0 %}
+                                        {%- for claim in policyPeriod.ClaimsExperienceForRating %}
+                                        {
+                                            {%- capture cerEntities -%}                             
+                                            "ClaimExperienceType": "{{ policyPeriod.IN_Radar_ClaimExperienceTypeCER }}",
+                                            {%- assign claimPosition = claim.Position %}
+                                            {%- if claimPosition == 1 -%}                                          
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr4 }}",
+                                            {%- elsif claimPosition == 2 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr3 }}",
+                                            {%- elsif claimPosition == 3 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr2 }}",
+                                            {%- elsif claim.Position == 4 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr1 }}",
+                                            {%- elsif claimPosition == 5 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr }}",
+                                            {%- endif -%}
+                                            "ADOutstandingClaimAmount": {{ claim.CERADOutstandingClaimAmount }},
+                                            "ADPaidClaimAmount": {{ claim.CERADPaidClaimAmount }},
+                                            {%- for windscreen in policyPeriod.WindscreenClaims -%}
+                                                {%- if claim.CERPeriodFromDate == windscreen.CETWSPeriodFromDate -%}
+                                                    {%- assign adWSSplitIndicator = windscreen.ADWSSplitIndicator | downcase %}
+                                                    {%- if adWSSplitIndicator == "confirmed" %}
+                                                    "ADWSSplitIndicator": "Yes",
+                                                    {%- elsif adWSSplitIndicator == "unconfirmed" %}
+                                                    "ADWSSplitIndicator": "No",
+                                                    {%- else %}
+                                                    "ADWSSplitIndicator": "{{ windscreen.ADWSSplitIndicator }}",
+                                                    {%- endif %}
+                                                {%- endif %}                          
+                                            {%- endfor -%}
+                                            "FTOutstandingClaimAmount": {{ claim.CERFTOutstandingClaimAmount }},
+                                            "FTPaidClaimAmount": {{ claim.CERFTPaidClaimAmount }},                                            
+                                            {%- if callId == 0 or callId > 2-%}
+                                            "OutstandingClaimsCount": {{ claim.CEROutstandingClaimsCount }},
+                                            {%- endif -%}
+                                            "PeriodClaimCount": {{ claim.CERPeriodClaimCount }},
+                                            "PeriodFromDate": "{{ claim.CERPeriodFromDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                            "PeriodToDate": "{{ claim.CERPeriodToDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                            {%- assign cerThirdPartySplitIndicator = claim.CERThirdPartySplitIndicator | downcase %}
+                                            {%- if cerThirdPartySplitIndicator == "confirmed" %}
+                                            "ThirdPartySplitIndicator": "Yes",
+                                            {%- elsif cerThirdPartySplitIndicator == "unconfirmed" %}
+                                            "ThirdPartySplitIndicator": "No",
+                                            {%- else %}
+                                            "ThirdPartySplitIndicator": "{{ claim.CERThirdPartySplitIndicator }}",
+                                            {%- endif %}
+                                            "TPBIOutstandingClaimAmount": {{ claim.CERTPBIOutstandingClaimAmount }},
+                                            "TPBIPaidClaimAmount": {{ claim.CERTPBIPaidClaimAmount }},
+                                            "TPOutstandingClaimAmount": {{ claim.CERTPOutstandingClaimAmount }},
+                                            "TPPaidClaimAmount": {{ claim.CERTPPaidClaimAmount }},
+                                            "TPPDOutstandingClaimAmount": {{ claim.CERTPPDOutstandingClaimAmount }},
+                                            "TPPDPaidClaimAmount": {{ claim.CERTPPDPaidClaimAmount }},
+                                            "VehicleYears": {{ claim.CERVehicleYears }},
+                                            {%- for windscreen in policyPeriod.WindscreenClaims -%}
+                                                {%- if claim.CERPeriodFromDate == windscreen.CETWSPeriodFromDate -%}
+                                                    {%- assign adWSSplitIndicator = windscreen.ADWSSplitIndicator | downcase %}                                       
+                                                    "WSOutstandingClaimAmount": {{ windscreen.CETWSOutstandingClaimAmount }},
+                                                    "WSPaidClaimAmount": {{ windscreen.CETWSPaidClaimAmount }},
+                                                    {%- if callId == 0 or callId > 2 -%}
+                                                    "WSPerilLevelOutstandingClaimsCount": {{ windscreen.CETWSPerilLevelOutstandingClaimsCount }},
+                                                    {%- endif -%}
+                                                    "WSPerilLevelTotalClaimsCount": {{ windscreen.CETWSPerilLevelTotalClaimsCount }},
+                                                {%- endif %}                          
+                                            {%- endfor -%}
+                                            ##REMOVETRAILINGCOMMA##
+                                            {%- endcapture -%}
+                                            {{ cerEntities | remove: ",##REMOVETRAILINGCOMMA##" }}  
+                                        }{%- if forloop.last == false %},
+                                        {%- endif %}                           
+                                        {%- endfor %}
+                                        {%- endif -%}
+                                        {%- if policyPeriod.ClaimsExperienceForRating.size > 0 and policyPeriod.LargeClaims.size > 0 %},
+                                        {%- endif -%}
+                                        {%- for claim in policyPeriod.LargeClaims %}
+                                        {
+                                            "ClaimExperienceType": "{{ policyPeriod.IN_Radar_ClaimExperienceTypeLC }}",
+                                            {%- assign claimPosition = claim.Position %}
+                                            {%- if claimPosition == 1 -%}                                          
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr4 }}",
+                                            {%- elsif claimPosition == 2 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr3 }}",
+                                            {%- elsif claimPosition == 3 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr2 }}",
+                                            {%- elsif claimPosition == 4 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr1 }}",
+                                            {%- elsif claimPosition == 5 -%}
+                                            "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr }}",
+                                            {%- endif -%}
+                                            "ADOutstandingClaimAmount": {{ claim.LCADOutstandingClaimAmount }},
+                                            "ADPaidClaimAmount": {{ claim.LCADPaidClaimAmount }},
+                                            "FTOutstandingClaimAmount": {{ claim.LCFTOutstandingClaimAmount }},
+                                            "FTPaidClaimAmount": {{ claim.LCFTPaidClaimAmount }},
+                                            "PeriodClaimCount": {{ claim.LCPeriodClaimCount }},
+                                            "PeriodFromDate": "{{ claim.LCPeriodFromDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                            "PeriodToDate": "{{ claim.LCPeriodToDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                            "TPBIOutstandingClaimAmount": {{ claim.LCTPBIOutstandingClaimAmount }},
+                                            "TPBIPaidClaimAmount": {{ claim.LCTPBIPaidClaimAmount }},
+                                            "TPOutstandingClaimAmount": {{ claim.LCTPOutstandingClaimAmount }},
+                                            "TPPaidClaimAmount": {{ claim.LCTPPaidClaimAmount }},
+                                            "TPPDOutstandingClaimAmount": {{ claim.LCTPPDOutstandingClaimAmount }},
+                                            "TPPDPaidClaimAmount": {{ claim.LCTPPDPaidClaimAmount }}
+                                        }{%- if forloop.last == false -%},
+                                        {%- endif -%}
+                                        {%- endfor %}                                                
+                                    ]
+                                }],
+                                "Coverage": [
+                                {
+                                    {%- if callId == 0 or callId > 2-%}
+                                    "AttritionalAverageCostRatingMethodology": "{{ policyPeriod.AttritionalAverageCostRatingMethodology }}",
+                                    "CoverageADPerilExcess": {{ policyPeriod.CoverageADPerilExcess }},
+                                    "CoverageFTPerilExcess": {{ policyPeriod.CoverageFTPerilExcess }},
+                                    "CoverageWSPerilExcess": {{ policyPeriod.CoverageWSPerilExcess }},
+                                    "DeclarationFrequency": "{{ policyPeriod.DeclarationFrequency }}",
+                                    "EffectiveFromDate": "{{ policyPeriod.Radar_EffectiveFromDate_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                    "ExpectedAttritionalClaimsProvisionPerVehicleYear": {{ policyPeriod.ExpectedAttritionalClaimsProvisionPerVehicleYear }},
+                                    "ExpectedAttritionalCostPerVehicleYearAD": {{ policyPeriod.ExpectedAttritionalCostPerVehicleYearAD }},
+                                    "ExpectedAttritionalCostPerVehicleYearFT": {{ policyPeriod.ExpectedAttritionalCostPerVehicleYearFT }},
+                                    "ExpectedAttritionalCostPerVehicleYearTP": {{ policyPeriod.ExpectedAttritionalCostPerVehicleYearTP }},
+                                    "ExpectedAverageCostPerClaim": {{ policyPeriod.ExpectedAverageCostPerClaim }},
+                                    "ExpectedClaimsFrequency": {{ policyPeriod.ExpectedClaimsFrequency | divided_by: 100 }},
+                                    "MainCoverType": "{{ policyPeriod.MainCoverType }}",
+                                    "MainDrivingRestriction": "{{ policyPeriod.MainDrivingRestriction }}",
+                                    "PremiumRebatePercentage": {{ policyPeriod.Radar_PremiumRebatePercentage_Cal | default: 0 }},  
+                                    {%- if policyPeriod.IsMTA  -%}
+                                    "RatingEffectiveDate": "{{ policyPeriods[1].Radar_KeyRequestTime_Cal | date: "yyyy-MM-ddTHH:mm:ss"  }}",  
+                                    {%- else -%}
+                                    "RatingEffectiveDate": "{{ policyPeriods[0].Radar_KeyRequestTime_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}",        
+                                    {%- endif -%}                       
+                                    "RiskManagementFund": {{ policyPeriod.Radar_RiskManagementFund_Cal | default: 0 }},
+                                    "TotalCombinedRatedActualRate": {{ policyPeriod.TotalCombinedRatedActualRateTotalRate }},                      
+                                    "TotalExposureCount": {{ policyPeriod.LLM_TotalVehicles_Number | default: 0 }},
+                                    {%- elsif callId == 1 -%}
+                                    "EffectiveFromDate": "{{ policyPeriod.Radar_EffectiveFromDate_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                    "MainCoverType": "{{ policyPeriod.MainCoverType }}",
+                                    {%- if policyPeriod.IsMTA  -%}
+                                    "RatingEffectiveDate": "{{ policyPeriods[1].Radar_KeyRequestTime_Cal | date: "yyyy-MM-ddTHH:mm:ss"  }}", 
+                                    {%- else -%}
+                                    "RatingEffectiveDate": "{{ policyPeriods[0].Radar_KeyRequestTime_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}",        
+                                    {%- endif -%} 
+                                    "TotalExposureCount": {{ policyPeriod.LLM_TotalVehicles_Number | default: 0 }},
+                                    {%- elsif callId == 2 -%}
+                                    "AttritionalAverageCostRatingMethodology": "{{ policyPeriod.AttritionalAverageCostRatingMethodology }}",
+                                    "CoverageADPerilExcess": {{ policyPeriod.CoverageADPerilExcess }},
+                                    "CoverageFTPerilExcess": {{ policyPeriod.CoverageFTPerilExcess }},
+                                    "CoverageWSPerilExcess": {{ policyPeriod.CoverageWSPerilExcess }},
+                                    "EffectiveFromDate": "{{ policyPeriod.Radar_EffectiveFromDate_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                    "ExpectedAttritionalClaimsProvisionPerVehicleYear": {{ policyPeriod.ExpectedAttritionalClaimsProvisionPerVehicleYear }},
+                                    "ExpectedAttritionalCostPerVehicleYearAD": {{ policyPeriod.ExpectedAttritionalCostPerVehicleYearAD }},
+                                    "ExpectedAttritionalCostPerVehicleYearFT": {{ policyPeriod.ExpectedAttritionalCostPerVehicleYearFT }},
+                                    "ExpectedAttritionalCostPerVehicleYearTP": {{ policyPeriod.ExpectedAttritionalCostPerVehicleYearTP }},
+                                    "ExpectedAverageCostPerClaim": {{ policyPeriod.ExpectedAverageCostPerClaim }},
+                                    "ExpectedClaimsFrequency": {{ policyPeriod.ExpectedClaimsFrequency | divided_by: 100 }},
+                                    "MainDrivingRestriction": "{{ policyPeriod.MainDrivingRestriction }}",
+                                    "MainCoverType": "{{ policyPeriod.MainCoverType }}",
+                                    {%- if policyPeriod.IsMTA  -%}
+                                    "RatingEffectiveDate": "{{ policyPeriods[1].Radar_KeyRequestTime_Cal | date: "yyyy-MM-ddTHH:mm:ss"  }}", 
+                                    {%- else -%}
+                                    "RatingEffectiveDate": "{{ policyPeriods[0].Radar_KeyRequestTime_Cal | date: "yyyy-MM-ddTHH:mm:ss" }}",        
+                                    {%- endif -%}                    
+                                    "TotalExposureCount": {{ policyPeriod.LLM_TotalVehicles_Number | default: 0 }},
+                                    {%- endif -%}
+                                    "AnyEntity": [
+                                        {%- assign firstItem = true %}
+                                        {% for cluster in Clusters %}
+										
+											{%- if currentTransaction == true -%}
+												{%- assign arrayNoOfVehicles = policyPeriod.Items |  where: "clusterId", cluster.Id %}
+												{%- assign clusterproperties = cluster.Properties -%}
+                                                {%- assign clusterName = cluster.Name | downcase -%}
+											{%- else-%}                                    
+												{%- assign arrayNoOfVehicles = policyPeriod.PreviousTransactionClusterCpAssociation |  where: "associationLeftSideId", cluster.itemId %}
+												{%- assign clusterproperties = cluster.content-%}
+                                                {%- assign clusterName = cluster.name | downcase -%}
+											{%- endif-%}
+
+                                        {%- if clusterName != "unassigned" -%}
+										{%- if firstItem == false -%},
+                                        {%- endif -%}
+										{
+											
+                                            {%- if currentTransaction == true -%}
+                                            "VehicleGroupReferenceNumber": "{{ cluster.Name }}",
+                                            {%- else -%}
+                                            "VehicleGroupReferenceNumber": "{{ cluster.name }}",
+                                            {%- endif -%}
+                                            {%- assign bri = clusterproperties.bookRatedIndicator | downcase %}
+                                            {%- if bri == "true" %}
+                                            "BookRatedIndicator": "Yes",
+                                            {%- elsif bri == "false" -%}
+                                            "BookRatedIndicator": "No",
+                                            {%- endif -%}
+                                            "Category": "{{ clusterproperties.category }}",
+                                            "ClassOfUse": "{{ clusterproperties.classOfUse }}",
+                                            "CoverType": "{{ clusterproperties.coverType }}",
+                                            "DrivingRestriction": "{{ clusterproperties.restrictions }}",
+                                            {%- if currentTransaction == true -%}
+                                            "EffectiveFromDate": "{{ cluster.CreatedOn | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                            {%- else -%}
+                                            "EffectiveFromDate": "{{ cluster.coverStartDate | date: "yyyy-MM-ddTHH:mm:ss"}}",
+                                            {%- endif -%}
+                                            "NumberOfVehicles": {{ arrayNoOfVehicles.size | default: 0 }},
+                                            "SubCategory": "{{ clusterproperties.subCategory }}",
+                                            "UWAdjustmentPercentage": {{ clusterproperties.uwAdjustment | default: 0 | divided_by: 100 }},
+                                            "VehicleClassification": "{{ clusterproperties.defaultCategory }}",
+                                            "VehicleClusterPostcode": "{{ clusterproperties.postCode }}",
+                                            "VehicleGroupADPerilExcess": "{{ clusterproperties.excessAd }}",
+                                            "VehicleGroupFTPerilExcess": "{{ clusterproperties.excessFt }}",
+                                            "VehicleGroupSelectedActualRate": "{{ clusterproperties.actualRpv }}",
+                                            "VehicleGroupWSPerilExcess": "{{ clusterproperties.excessWs }}",
+                                            "VehicleType": "{{ clusterproperties.vehicleType }}"
+                                            {%- if callId != 1  -%}
+                                                        ,
+                                                        "EnrichmentSource": [
+                                                            {
+                                                                "EnrichmentSourceName": "PTE",
+                                                                "EnrichmentTable": [
+                                                                    {
+                                                                        "EnrichmentID": "1",
+                                                                        {%- if clusterproperties._PE_PostcodeEnrichmentValue != "" -%}
+                                                                        {%- assign array_PE_PostcodeEnrichmentValue = clusterproperties._PE_PostcodeEnrichmentValue | split: "~~"-%}
+                                                                        "EnrichmentDetail":"{{ array_PE_PostcodeEnrichmentValue[0] | split: ":" | first | append : 'Score'}}", 
+                                                                        {%- else -%}  
+                                                                        "EnrichmentDetail":"",
+                                                                        {%- endif -%}
+                                                                        "EnrichmentValue":"{{ clusterproperties._PE_PostcodeEnrichmentValue }}"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                            {%- endif -%}
+                                            {%- if currentTransaction == true -%}
+                                            {%- assign arrayItems = policyPeriod.Items |  where: "clusterId", cluster.Id %}
+                                            {%- else -%}
+                                            {%- assign arrayItems = policyPeriod.PreviousTransactionClusterCpAssociation |  where: "associationLeftSideId", cluster.itemId %}
+                                            {%- endif -%}
+                                            {%- if arrayItems.size > 0 %}
+                                            {%- assign workAreaItems = arrayItems |  where: "vehicleWorkAreaCount" %}
+                                            {%- if callId != 1 or workAreaItems.size > 0 -%}
+                                            ,
+                                            {%- capture insurableEntities -%}
+                                            {%- if currentTransaction == true -%}
+                                            "InsurableEntity" : [
+                                                {%- for item in arrayItems -%}
+                                                {%- assign itemproperties = item -%}
+                                                {%- if callId != 1 or item.vehicleWorkAreaCount > 0 -%}
+                                                {
+                                                    {%- if callId != 1 -%}
+                                                        "VehicleReferenceNumber": "{{ itemproperties.categoryIndex }}",
+                                                        "ABICode": "{{ itemproperties.abiCode }}",
+                                                        {%- if currentTransaction == true -%}
+                                                        "EffectiveFromDate": "{{ item.CoverOn | date: "yyyy-MM-ddTHH:mm:ss" }}",
+														"EffectiveToDate": "{{ item.CoverOff | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                                        {%- else -%}
+                                                        "EffectiveFromDate": "{{ item.coverStartDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+														"EffectiveToDate": "{{ item.coverEndDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                                        {%- endif -%}
+                                                        "ReferenceFileIDAtAddition": "{{ itemproperties._PE_EnrichmentDetail }}",
+                                                        "VehicleGroupAtAddition": "{{ itemproperties._PE_VehicleGroupPricingValue  }}",
+                                                        "VehicleGroupPricingSource": "{{ itemproperties._PE_VehicleGroupPricingSource }}",
+                                                        "VehicleGroupPricingValue": "{{ itemproperties._PE_VehicleGroupPricingValue }}",
+                                                        "VehicleRegistration": "{{ itemproperties.registration }}",
+                                                        "EnrichmentSource": 
+                                                        [                     
+                                                            {
+                                                                "EnrichmentSourceName": "INS",
+                                                                "EnrichmentTable": [
+                                                                    {
+                                                                        "EnrichmentID": "1",
+                                                                        "EnrichmentDetail": "INSVehicleData",
+                                                                        "EnrichmentValue": "VehicleMake:{{ itemproperties.make }}~~VehicleModel:{{ itemproperties.model }}~~Description:{{ itemproperties.description }}~~ABIGroup:{{ itemproperties.abiCode }}~~VehicleType:{{ itemproperties.vehicleType }}~~VehicleValue:{{ itemproperties.value }}~~FuelType:{{ itemproperties.fuelType }}~~BodyStyle:{{ itemproperties.bodyStyle }}~~CubicCapacity:{{ itemproperties.engine }}~~GrossVehicleWeight:{{ itemproperties.weight }}~~NumberOfSeats:{{ itemproperties.seats }}~~YearOfRegistration:{{ itemproperties.regYear }}~~PricingVehicleGroup:{{ itemproperties.pricingGroup }}~~DateOfManufacture:{{ itemproperties.dateOfManufacture }}~~DateFirstRegistered:{{ itemproperties.dateFirstRegistered }}"
+                                                                        
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "EnrichmentSourceName": "PTE",
+                                                                "EnrichmentTable": [
+                                                                    {
+                                                                        "EnrichmentID": "2",
+                                                                        "EnrichmentDetail": "ILFVehicleData",
+                                                                        "EnrichmentValue": "{{ itemproperties._PE_ILFEnrichmentValue }}"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "EnrichmentSourceName": "VLS",
+                                                                "EnrichmentTable": [
+                                                                    {
+                                                                        "EnrichmentID": "3",
+                                                                        "EnrichmentDetail": "VLSVehicleData",
+                                                                        "EnrichmentValue": "ABIGroup:{{ itemproperties._CVLS_VLSABIGroup }}~~ABICode:{{ itemproperties._CVLS_VLSABICode }}~~BodyType:{{ itemproperties._CVLS_VLSBodyType }}~~CubicCapacity:{{ itemproperties._CVLS_VLSCubicCapacity }}~~DateFirstRegistered:{{ itemproperties._CVLS_VLSDateFirstRegistered }}~~DateOfManufacture:{{ itemproperties._CVLS_VLSDateOfManufacture }}~~Description:{{ itemproperties._CVLS_VLSDescription }}~~FuelType:{{ itemproperties._CVLS_VLSFuelType }}~~ModelDetail:{{ itemproperties._CVLS_VLSModelDetail }}~~NumberOfSeats:{{ itemproperties._CVLS_VLSNumberOfSeats }}~~RegistrationNumber:{{ itemproperties._CVLS_VLSRegistrationNumber }}~~Tare:{{ itemproperties._CVLS_VLSTare }}~~VehicleBrand:{{ itemproperties._CVLS_VLSVehicleBrand }}"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    {%- endif-%}
+                                                    {%- if callId != 1 or policyPeriod.OUT_Radar_RadarModelVersion -%}
+                                                    {%- if MTAcallId != 1 -%}
+                                                    {%- if itemproperties.vehicleWorkAreaCount > 0 -%}
+                                                        {%- if callId != 1 or policyPeriod.OUT_Radar_RadarModelVersion -%},{%- endif-%}
+                                                        "WorkAreas": [
+                                                            {%- for  i in (1..itemproperties.vehicleWorkAreaCount) -%}
+                                                            {%- assign Vehiclecode = 'vehicleWorkArea' | append : i | append : 'Code' -%}
+                                                            {%- assign VehicleDescription = 'vehicleWorkArea' | append : i | append : 'Description' -%}
+                                                            {%- assign VehicleValue = 'vehicleWorkArea' | append : i | append : 'Value' -%}
+                                                            {
+                                                                "VehicleWorkAreaCode": "{{ itemproperties[Vehiclecode] }}",
+                                                                "VehicleWorkAreaDescription": "{{ itemproperties[VehicleDescription] }}",
+                                                                "VehicleWorkAreaValue": "{{ itemproperties[VehicleValue] }}"
+                                                            }{%- if forloop.last == false -%},{%- endif -%}
+                                                            {%- endfor -%}
+                                                        ]
+                                                    {%- endif -%}
+                                                    {%- endif -%}
+                                                    {%- endif -%}
+                                                },
+                                                {%- endif-%}                                              
+                                                {%- endfor -%}
+                                                ##REMOVETRAILINGCOMMA##                                                
+                                            ]
+                                                {%- else -%}
+                                                "InsurableEntity" : [
+                                                {%- for ClusterCoverPeriodAssociation in arrayItems -%}
+                                                {%- assign arrayCoverPeriod = policyPeriod.PreviousTransactionCoverPeriod |  where: "itemId", ClusterCoverPeriodAssociation.associationRightSideId %}
+                                                {%- for coverPeriod in arrayCoverPeriod -%}
+                                                 {%- if callId != 1 or item.vehicleWorkAreaCount > 0 -%}
+                                                 {
+                                                    {%- if callId != 1 -%}
+                                                        "VehicleReferenceNumber": "{{ coverPeriod.content.Vehicle_categoryIndex }}",
+                                                        "ABICode": "{{ coverPeriod.content.Vehicle_abiCode }}",
+                                                        "EffectiveFromDate": "{{ item.coverStartDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+														"EffectiveToDate": "{{ item.coverEndDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                                        "ReferenceFileIDAtAddition": "{{ coverPeriod.content.Vehicle__PE_EnrichmentDetail }}",
+                                                        "VehicleGroupAtAddition": "{{ coverPeriod.content.Vehicle__PE_VehicleGroupPricingValue }}",
+                                                        "VehicleGroupPricingSource": "{{ coverPeriod.content.Vehicle__PE_VehicleGroupPricingSource }}",
+                                                        "VehicleGroupPricingValue": "{{ coverPeriod.content.Vehicle__PE_VehicleGroupPricingValue }}",
+                                                        "VehicleRegistration": "{{ coverPeriod.content.Vehicle_registration }}",
+                                                        "EnrichmentSource": 
+                                                        [                     
+                                                            {
+                                                                "EnrichmentSourceName": "INS",
+                                                                "EnrichmentTable": [
+                                                                    {
+                                                                        "EnrichmentID": "1",
+                                                                        "EnrichmentDetail": "INSVehicleData",
+                                                                        "EnrichmentValue": "VehicleMake:{{ coverPeriod.content.Vehicle_make }}~~VehicleModel:{{ coverPeriod.content.Vehicle_model }}~~Description:{{ coverPeriod.content.Vehicle_description }}~~ABIGroup:{{ coverPeriod.content.Vehicle_abiCode }}~~VehicleType:{{ coverPeriod.content.Vehicle_vehicleType }}~~VehicleValue:{{ coverPeriod.content.Vehicle_value }}~~FuelType:{{ coverPeriod.content.Vehicle_fuelType }}~~BodyStyle:{{ coverPeriod.content.Vehicle_bodyStyle }}~~CubicCapacity:{{ coverPeriod.content.Vehicle_engine }}~~GrossVehicleWeight:{{ coverPeriod.content.Vehicle_weight }}~~NumberOfSeats:{{ coverPeriod.content.Vehicle_seats }}~~YearOfRegistration:{{ coverPeriod.content.Vehicle_regYear }}~~PricingVehicleGroup:{{ coverPeriod.content.Vehicle_pricingGroup }}~~DateOfManufacture:{{ coverPeriod.content.Vehicle_dateOfManufacture }}~~DateFirstRegistered:{{ coverPeriod.content.Vehicle_dateFirstRegistered }}"
+                                                                        
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "EnrichmentSourceName": "PTE",
+                                                                "EnrichmentTable": [
+                                                                    {
+                                                                        "EnrichmentID": "2",
+                                                                        "EnrichmentDetail": "ILFVehicleData",
+                                                                        "EnrichmentValue": "{{ coverPeriod.content.Vehicle__PE_ILFEnrichmentValue }}"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "EnrichmentSourceName": "VLS",
+                                                                "EnrichmentTable": [
+                                                                    {
+                                                                        "EnrichmentID": "3",
+                                                                        "EnrichmentDetail": "VLSVehicleData",
+                                                                        "EnrichmentValue": "ABIGroup:{{ coverPeriod.content.Vehicle__CVLS_VLSABIGroup }}~~ABICode:{{ coverPeriod.content.Vehicle__CVLS_VLSABICode }}~~BodyType:{{ coverPeriod.content.Vehicle__CVLS_VLSBodyType }}~~CubicCapacity:{{ coverPeriod.content.Vehicle__CVLS_VLSCubicCapacity }}~~DateFirstRegistered:{{ coverPeriod.content.Vehicle__CVLS_VLSDateFirstRegistered }}~~DateOfManufacture:{{ coverPeriod.content.Vehicle__CVLS_VLSDateOfManufacture }}~~Description:{{ coverPeriod.content.Vehicle__CVLS_VLSDescription }}~~FuelType:{{ coverPeriod.content.Vehicle__CVLS_VLSFuelType }}~~ModelDetail:{{ coverPeriod.content.Vehicle__CVLS_VLSModelDetail }}~~NumberOfSeats:{{ coverPeriod.content.Vehicle__CVLS_VLSNumberOfSeats }}~~RegistrationNumber:{{ coverPeriod.content.Vehicle__CVLS_VLSRegistrationNumber }}~~Tare:{{ coverPeriod.content.Vehicle__CVLS_VLSTare }}~~VehicleBrand:{{ coverPeriod.content.Vehicle__CVLS_VLSVehicleBrand }}"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    {%- endif-%}
+                                                    {%- if callId != 1 or policyPeriod.OUT_Radar_RadarModelVersion -%}
+                                                    {%- if MTAcallId != 1 or currentTransaction == false -%}
+                                                    {%- if coverPeriod.content.vehicleWorkAreaCount > 0 -%}
+                                                        {%- if callId != 1 or policyPeriod.OUT_Radar_RadarModelVersion -%},{%- endif-%}
+                                                        "WorkAreas": [
+                                                            {%- for  i in (1..coverPeriod.content.vehicleWorkAreaCount) -%}
+                                                            {%- assign Vehiclecode = 'vehicleWorkArea' | append : i | append : 'Code' -%}
+                                                            {%- assign VehicleDescription = 'vehicleWorkArea' | append : i | append : 'Description' -%}
+                                                            {%- assign VehicleValue = 'vehicleWorkArea' | append : i | append : 'Value' -%}
+                                                            {
+                                                                "VehicleWorkAreaCode": "{{ coverPeriod[Vehiclecode] }}",
+                                                                "VehicleWorkAreaDescription": "{{ coverPeriod[VehicleDescription] }}",
+                                                                "VehicleWorkAreaValue": "{{ coverPeriod[VehicleValue] }}"
+                                                            }{%- if forloop.last == false -%},{%- endif -%}
+                                                            {%- endfor -%}
+                                                        ]
+                                                    {%- endif -%}
+                                                    {%- endif -%}
+                                                    {%- endif -%}
+                                                },
+                                                {%- endif-%}                                              
+                                                {%- endfor -%}
+                                                {%- endfor -%}
+                                                ##REMOVETRAILINGCOMMA##                                                
+                                            ]
+                                            {%- endif -%}
+                                            {%- endcapture -%}
+                                            {{ insurableEntities | remove: ",##REMOVETRAILINGCOMMA##" }}
+                                            {%- endif -%}
+                                            {%- endif -%}
+                                            {%- if callId != 1 or policyPeriod.OUT_Radar_RadarModelVersion -%}
+                                            {%- if MTAcallId != 1 or currentTransaction == false -%}
+                                            {%- if clusterproperties.clusterWorkAreaCount > 0 -%}
+                                            ,
+                                            "WorkAreas": [
+                                                {%- for i in (1..clusterproperties.clusterWorkAreaCount) -%}
+                                                {%- assign clustercode = 'clusterWorkArea' | append : i | append : 'Code' -%}
+                                                {%- assign clusterDescription = 'clusterWorkArea' | append : i | append : 'Description' -%}
+                                                {%- assign clusterValue = 'clusterWorkArea' | append : i | append : 'Value' -%}
+                                                {
+                                                "ClusterWorkAreaCode": "{{ clusterproperties[clustercode] }}",
+                                                "ClusterWorkAreaDescription": "{{ clusterproperties[clusterDescription] }}",
+                                                "ClusterWorkAreaValue": "{{ clusterproperties[clusterValue] }}"
+                                            }{%- if forloop.last == false -%},{%- endif -%}
+                                            {%- endfor -%}
+                                            ]
+                                            {%- endif -%}
+                                            {%- endif -%}
+											{%- endif -%}
+                                        }   
+                                        {%- assign firstItem = false %}
+										{%- endif -%}
+                                        {%- endfor %}
+                                    ]
+                                    {%- if callId != 1 or policyPeriod.OUT_Radar_RadarModelVersion -%}
+                                    {%- if MTAcallId != 1 or currentTransaction == false -%}
+                                    {%- if policyPeriod.OUT_Radar_CoverageWorkAreas.size > 0 -%} 
+                                    ,
+                                      "WorkAreas": [
+                                        {%- for coverageworkarea in policyPeriod.OUT_Radar_CoverageWorkAreas -%}
+                                        {
+                                            "CoverageWorkAreaCode": "{{ coverageworkarea.CoverageWorkAreaCode }}",
+                                            "CoverageWorkAreaDescription": "{{ coverageworkarea.CoverageWorkAreaDescription }}",
+                                            "CoverageWorkAreaValue": "{{ coverageworkarea.CoverageWorkAreaValue }}"
+                                        }{%- if forloop.last == false -%},{%- endif -%}
+                                        {%- endfor -%}
+                                    ]
+                                    {%- endif -%}
+                                    {%- endif -%}
+                                    {%- endif -%}
+                                }],
+                                "PriorInsurance": [
+                                    {% for previousInsurers in policyPeriod.PreviousInsurersInformation %}
+                                    {
+                                        {%- assign previousInsurersPosition = previousInsurers.Position %}
+                                        {%- if previousInsurersPosition == 1 -%}                                          
+                                        "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr4 }}",
+                                        {%- elsif previousInsurersPosition == 2 -%}
+                                        "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr3 }}",
+                                        {%- elsif previousInsurersPosition == 3 -%}
+                                        "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr2 }}",
+                                        {%- elsif previousInsurersPosition == 4 -%}
+                                        "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr1 }}",
+                                        {%- elsif previousInsurersPosition == 5 -%}
+                                        "PeriodLabel": "{{ policyPeriods[0].IN_Radar_PeriodLabel_CurrYr }}",
+                                        {%- endif -%}
+                                        "InsurerName": "{{ previousInsurers.PIInsurerName }}",
+                                        "MainCoverType": "{{ previousInsurers.PIMainCoverType }}",
+                                        {%- if callId == 0 or callId > 2 -%}
+                                        "PeriodCommissionAmount": {{ previousInsurers.PIPeriodCommissionAmount | round: 2 }},
+                                        {%- endif -%}
+                                        "PeriodFromDate": "{{ previousInsurers.PIPeriodFromDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                        {%- if callId == 0 or callId > 2 -%}
+                                        "PeriodPremiumAmount": {{ previousInsurers.PIPeriodPremiumAmount | round: 2 }},
+                                        {%- endif -%}
+                                        "PeriodToDate": "{{ previousInsurers.PIPeriodToDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+                                        "PriorADPerilExcess": {{ previousInsurers.PIPriorADPerilExcess | round: 2 }},
+                                        "PriorFTPerilExcess": {{ previousInsurers.PIPriorFTPerilExcess | round: 2 }},
+                                        "PriorWSPerilExcess": {{ previousInsurers.PIPriorWSPerilExcess | round: 2 }}
+                                    }{%- if forloop.last == false -%},
+                                    {%- endif -%}
+                                    {%- endfor %}
+                                ] 
+                            }
+                        ]                            
+                    }{%- if forloop.last == false %},
+                    {%- endif -%}
+                    {%- endfor -%}
+                ]
+                }
+        ]
+    }
+}

@@ -1,0 +1,189 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "sparta-completedirectorsandofficers-uat-v1",
+    "version": "v1"
+  },
+  "host": "integrations-preprod-allianz.instanda-eu.com",
+  "basePath": "/gateway/allianz/completedirectorsandofficers/sparta/v1",
+  "schemes": ["https"],
+  "securityDefinitions": {
+    "basicAuth": {  
+      "type": "basic"
+    }
+  },
+  "security": [
+    {
+      "basicAuth": []
+    }
+  ],
+  "paths": {
+    "/production/uat/Integration": {
+      "post": {
+        "operationId": "production-uat",
+        "summary": "production-uat",
+        "parameters": [
+          {
+            "name": "request-manual",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/request-manual"
+            }
+          }
+        ],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/ManualPathsInvokePost200ApplicationJsonResponse"
+            }
+          },
+          "400": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/ManualPathsInvokePost400ApplicationJsonResponse"
+            }
+          },
+          "401": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/ManualPathsInvokePost401ApplicationJsonResponse"
+            }
+          },
+          "404": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/ManualPathsInvokePost404ApplicationJsonResponse"
+            }
+          },
+          "500": {
+            "description": "",
+            "schema": {
+              "$ref": "#/definitions/ManualPathsInvokePost500ApplicationJsonResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "request-manual": {
+      "type": "object",
+      "required": ["AccountNumber", "CommissionPrefixes"],
+      "properties": {
+        "AccountNumber": {
+          "type": "string"
+        },
+        "CommissionPrefixes": {
+          "type": "string"
+        },
+        "Product": {
+          "type": "string"
+        }
+      }
+    },
+    "ManualPathsInvokePost200ApplicationJsonResponse": {
+      "type": "object",
+      "properties": {
+        "SpartaPartnerID": {
+          "type": "integer"
+        },
+        "BrokerAccountNumber": {
+          "type": "integer"
+        },
+        "BrokerName": {
+          "type": "string"
+        },
+        "BrokerGroupNumber": {
+          "type": "integer"
+        },
+        "AgentNumber": {
+          "type": "integer"
+        },
+        "Out_Sparta_BranchCode": {
+          "type": "integer"
+        },
+        "BrokerAddressLine1": {
+          "type": "string"
+        },
+        "BrokerAddressLine2": {
+          "type": "string"
+        },
+        "BrokerCity": {
+          "type": "string"
+        },
+        "BrokerPostcode": {
+          "type": "string"
+        },
+        "AccountValidFrom": {
+          "type": "string"
+        },
+        "AccountValidUntil": {
+          "type": "string"
+        },
+        "Out_Sparta_AccountName": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "LB_NEW_BUSINESS_RATE_assignedValue": {
+          "type": "integer"
+        },
+        "LB_NEW_BUSINESS_RATE_high": {
+          "type": "integer"
+        },
+        "LB_NEW_BUSINESS_RATE_unit": {
+          "type": "string"
+        }
+      }
+    },
+    "ManualPathsInvokePost400ApplicationJsonResponse": {
+      "type": "object",
+      "properties": {
+        "ErrorCode": {
+          "type": "number"
+        },
+        "ErrorMessage": {
+          "type": "string"
+        }
+      }
+    },
+    "ManualPathsInvokePost401ApplicationJsonResponse": {
+      "type": "object",
+      "properties": {
+        "StatusCode": {
+          "type": "string"
+        },
+        "StatusMessage": {
+          "type": "string"
+        }
+      }
+    },
+    "ManualPathsInvokePost404ApplicationJsonResponse": {
+      "type": "object",
+      "properties": {
+        "statusCode": {
+          "type": "number"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "ManualPathsInvokePost500ApplicationJsonResponse": {
+      "type": "object",
+      "properties": {
+        "ErrorCode": {
+          "type": "number"
+        },
+        "ErrorMessage": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "tags": []
+}

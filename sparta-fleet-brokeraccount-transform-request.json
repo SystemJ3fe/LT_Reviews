@@ -1,0 +1,49 @@
+{% assign errors = "" %}
+
+{% assign fields = "AccountNumber,CommissionPrefixes" | Split: "," %}
+
+{% assign commissionPrefixes = content.CommissionPrefixes %}
+{% if content.CommissionPrefixes contains ',' %}
+    {% assign errors = errors | Append: " Multiple Commission prefixes are not allowed in Fleet product. " %}
+{% endif %}
+
+{%- for field in fields -%}
+    {% assign field_value = content[field] %}
+    {% if field_value == null %}
+        {% assign errors = errors | Append: field | Append: " is missing. " %}
+    {% elsif field_value == "" %}
+        {% assign errors = errors | Append: field | Append: " is empty. " %}
+    {% endif %}
+{%- endfor -%}
+
+{% if errors != "" %}
+{
+    "status": "error",
+    "message": "{{ errors | Strip }}"
+}
+{% else %}
+    {
+        "status": "success",
+        "hasPartnerValue": true,
+        "data": {
+                    "domainIdentifiers": [
+                        {
+                            "identifierType": "ACCOUNT_NO",
+                            "identifier": "{{ content.AccountNumber }}"
+                        }
+                    ],
+                    "attributeIdentifiers": [
+                        {
+                            "identifierType": "PREFIX",
+                            "identifier": "{{ content.CommissionPrefixes }}"
+                        }
+                    ]
+                },
+            "errorMsg": {
+                "Out_Sparta_AccountName": "",
+                "AccountValidFrom": "",
+                "AccountValidUntil": "",
+                "warning_message": "Incorrect account number was sent"
+            }
+    }
+{% endif %}

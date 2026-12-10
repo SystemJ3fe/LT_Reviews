@@ -1,0 +1,65 @@
+{%- assign errors = "" -%}
+{% assign content = content.docsandcomms %}
+{%- assign Fields = "PolicyCorrespondanceName,CompanyName,PolicyNumber,IN_AOMS_PolicyEffectiveDate,ProductDescription,PolicyCoveringNotes,SalespersonEmail,SalespersonName" | Split: "," -%}
+{%-  for field in Fields -%}
+  {%- assign field_value = field -%}
+  {%- assign field_value = content[field] -%}
+    {%-  if field_value == null or field_value == ""  -%}
+    {%- assign errors = errors | Append: field | Append: " is missing or empty. " -%}	
+    {%-  endif  -%}
+{%-  endfor  -%}
+{%- if errors != "" -%}
+<Response>
+	<Status>error</Status>
+	<Message>{{ errors | Strip }}</Message>
+</Response>
+{%- else -%}
+<Response>
+	<Status>success</Status>
+	<PolicyConfirmationModel>
+		<Broker>
+			<BrokerContactName>
+				<FirstName>{{content.PolicyCorrespondanceName}}</FirstName>
+			</BrokerContactName>
+		</Broker>
+		<InsurancePolicy>
+			<PartyRoleInAgreement>
+				<Party>
+					<Organisation>
+						<DefaultOrganisationName>{{content.CompanyName }}</DefaultOrganisationName>
+					</Organisation>
+				</Party>
+			</PartyRoleInAgreement>
+		</InsurancePolicy>
+		<InsuranceAgreementDetails>
+			<AgreementReference>{{content.PolicyNumber}}</AgreementReference>
+			<EffectiveDate>{{content.IN_AOMS_PolicyEffectiveDate | Date: "yyyy-MM-ddThh:mm:ss" }}</EffectiveDate>
+			<InsuranceProduct>
+				<ProductDescription>{{content.ProductDescription}}</ProductDescription>
+			</InsuranceProduct>
+		</InsuranceAgreementDetails>
+		<FreeFormatText>{{content.PolicyCoveringNotes}}</FreeFormatText>
+	{%- if content.IN_AOMS_TotalAdditionalPremium != null and content.IN_AOMS_TotalAdditionalPremium != "" -%}
+      <TotalAdditionalPremium>{{content.IN_AOMS_TotalAdditionalPremium}}</TotalAdditionalPremium>
+    {%- endif -%}
+    {%- if content.IN_AOMS_ReturnPremium != null and content.IN_AOMS_ReturnPremium != "" -%}
+      <ReturnPremium>{{content.IN_AOMS_ReturnPremium}}</ReturnPremium>
+    {%- endif -%}
+    {%- if content.IN_AOMS_TotalAdditionalPremium != null and content.IN_AOMS_TotalAdditionalPremium != "" -%}
+      <AdditionalPremium>{{content.IN_AOMS_TotalAdditionalPremium}}</AdditionalPremium>
+    {%- endif -%}
+    {%- if content.IN_AOMS_TotalReturnPremium != null and content.IN_AOMS_TotalReturnPremium != "" -%}
+      <TotalReturnPremium>{{content.IN_AOMS_TotalReturnPremium}}</TotalReturnPremium>
+    {%- endif -%}
+		{%- if content.IPTAmount != null and content.IPTAmount != "" -%}
+      <InsurancePremiumTax>{{content.IPTAmount}}</InsurancePremiumTax>
+    {%- endif -%}
+		<UnderWriter>
+			<Email>{{content.SalespersonEmail}}</Email>
+			<IndividualNameBasic>
+				<FirstName>{{content.SalespersonName}}</FirstName>
+			</IndividualNameBasic>
+		</UnderWriter>
+	</PolicyConfirmationModel>
+</Response>
+{%- endif -%}

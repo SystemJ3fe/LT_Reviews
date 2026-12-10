@@ -1,0 +1,655 @@
+{% comment %}
+--------------------------------------------------------------------------------
+Purpose:        ABS Fleet Policy Booking Transform
+Author:         Dharanesh
+Version:        1.0.0.3 //(Patch) //
+Last Modified:  2026-09-21
+Description:    Updated policy transformation template with corrected field validation and JSON-safe output formatting
+--------------------------------------------------------------------------------
+{% endcomment %}
+
+
+{%- assign errors = "" -%}
+{%- assign fields = "PolicyNumber,AllianzOEIdentifier,IN_ABS_SpartaAccountNumber,IN_ABS_TransactionType,ProductCode,PolicyCurrency,PolicyId,BusinessAddressLine1,BusinessAddressPostcode,BusinessAddressCity,Country,IN_BC_ReportingSectionPrivateCars,IN_ABS_MprDsrNetPremiumBookingCode,IN_ABS_DsrUwAdjustmentBookingCode,IN_ABS_UnderwritingAdjustment,IN_ABS_PrivateCarsPremiumAdjustedValue,IN_BC_ReportingSectionCommercialVehiclesOG,IN_ABS_CommercialVehiclesOGPremiumAdjustedValue,IN_BC_ReportingSectionCommercialVehiclesHR,IN_ABS_CommercialVehiclesHRPremiumAdjustedValue,IN_BC_ReportingSectionMinibusesCoaches,IN_ABS_MinibusesCoachesPremiumAdjustedValue,IN_BC_ReportingSectionSpecialTypes,IN_ABS_SpecialTypesPremiumAdjustedValue,IN_BC_ReportingSectionAgriculturalVehicles,IN_ABS_AgriculturalVehiclesPremiumAdjustedValue,IN_BC_ReportingSectionTradePlate,IN_ABS_TradePlatePremiumAdjustedValue,IN_BC_ReportingSectionTrailers,IN_ABS_TrailersPremiumAdjustedValue,IN_BC_ReportingSectionMotorcycles,IN_ABS_MotorcyclesPremiumAdjustedValue,IN_ABS_CarJockeyingPremiumAdjustedValue,IN_ABS_AgriculturalVehiclesAnnualizedValue,IN_BC_ReportingSectionCarJockeying,IN_ABS_CarJockeyingAnnualizedValue,IN_ABS_CommercialVehiclesHRAnnualizedValue,IN_ABS_MotorcyclesAnnualizedValue,IN_ABS_PrivateCarsAnnualizedValue,IN_BC_ReportingSectionPublicPrivateHire,IN_ABS_PrivatePublicHireAnnualizedValue,IN_ABS_TradePlateAnnualizedValue,IN_ABS_TrailersAnnualizedValue,IN_ABS_CommercialVehiclesOGAnnualizedValue,IN_ABS_MinibusesCoachesAnnualizedValue,IN_ABS_PrivatePublicHirePremiumAdjustedValue,IN_ABS_SpecialTypesAnnualizedValue,PolicyholderId,ProductLongName,IN_ABS_PolicyInceptionDate,CompanyName,IN_ABS_PolicyLapseDate" | split: "," -%}
+{%- assign correlationId = Correlation-ID -%}
+{%- assign content = Payload -%} 
+
+{%- assign CreatedFrom = content.CreatedFrom  | downcase -%}
+{%- if CreatedFrom == "cancellation" and content.IsReinstatement == false -%}
+  {%- if content.IN_BC_MtcEffectiveDate == null -%}
+    {%- assign errors = errors |  append: "IN_BC_MtcEffectiveDate is missing. " -%}
+  {%- elsif content.IN_BC_MtcEffectiveDate == "" -%}
+    {%- assign errors = errors | append: "IN_BC_MtcEffectiveDate is empty. " -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- if CreatedFrom == "mta" and content.IsReinstatement == false -%}
+    {%- if content.IN_BC_MtcEffectiveDate == null -%}
+        {%- assign errors = errors |  append: "IN_BC_MtcEffectiveDate is missing. " -%}
+      {%- elsif content.IN_BC_MtcEffectiveDate == "" -%}
+        {%- assign errors = errors | append: "IN_BC_MtcEffectiveDate is empty. " -%}
+      {%- endif -%}
+    {%- endif -%}
+
+{%- for field in fields -%}
+  {%- assign field_value = content[field] -%}
+ 
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- assign AgriculturalVehicles_fields = "IN_ABS_DefinedByLabelAgriculturalVehicles,BV_AnyEntityTypeOne,BV_AnyEntityTypeOneId" | split: "," -%}
+{%- assign AgriculturalVehiclesSectionYesNo = content.IN_ABS_HasAgriculturalVehiclesSectionYesNo | downcase -%}
+{%- if AgriculturalVehiclesSectionYesNo == "yes" -%}
+ {%- for field in AgriculturalVehicles_fields -%}
+  {%- assign field_value = content[field] -%}
+ 
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+    
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- assign CarJockeying_fields = "IN_ABS_DefinedByLabelCarJockeying,BV_AnyEntityTypeTwo,BV_AnyEntityTypeTwoId" | split: "," -%}
+{%- assign CarJockeyingSectionYesNo = content.IN_ABS_HasCarJockeyingSectionYesNo  | downcase -%}
+{%- if CarJockeyingSectionYesNo == "yes" -%}
+ {%- for field in CarJockeying_fields -%}
+  {%- assign field_value = content[field] -%}
+ 
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%} 
+
+{%- assign CommercialVehiclesHR_fields = "IN_ABS_DefinedByLabelCommercialVehiclesHR,BV_AnyEntityTypeThree,BV_AnyEntityTypeThreeId" | split: "," -%}
+{%- assign CommercialVehiclesHRSection = content.IN_ABS_HasCommercialVehiclesHRSectionYesNo  | downcase -%}
+{%- if CommercialVehiclesHRSection == "yes" -%}
+ {%- for field in CommercialVehiclesHR_fields -%}
+  {%- assign field_value = content[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- assign CommercialVehiclesOG_fields = "IN_ABS_DefinedByLabelCommercialVehiclesOG,BV_AnyEntityTypeFour,BV_AnyEntityTypeFourId" | split: "," -%}
+{%- assign CommercialVehiclesOGSectionYesNo = content.IN_ABS_HasCommercialVehiclesOGSectionYesNo  | downcase -%}
+{%- if CommercialVehiclesOGSectionYesNo == "yes" -%}  
+ {%- for field in CommercialVehiclesOG_fields  -%}
+  {%- assign field_value = content[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- assign MinibusesAndCoaches_fields = "IN_ABS_DefinedByLabelMinibusesCoaches,BV_AnyEntityTypeFive,BV_AnyEntityTypeFiveId" | split: "," -%}
+{%- assign MinibusesAndCoachesSectionYesNo = content.IN_ABS_HasMinibusesAndCoachesSectionYesNo  | downcase -%}
+{%- if MinibusesAndCoachesSectionYesNo == "yes" -%}  
+ {%- for field in MinibusesAndCoaches_fields -%}
+  {%- assign field_value = content[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- assign Motorcycles_fields = "IN_ABS_DefinedByLabelMotorcycles,BV_AnyEntityTypeSix,BV_AnyEntityTypeSixId" | split: "," -%}
+{%- assign MotorcyclesSectionYesNo = content.IN_ABS_HasMotorcyclesSectionYesNo  | downcase -%}
+{%- if MotorcyclesSectionYesNo == "yes" -%}  
+ {%- for field in Motorcycles_fields -%}
+  {%- assign field_value = content[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- assign PrivateCars_fields = "IN_ABS_DefinedByLabelPrivateCars,BV_AnyEntityTypeSeven,BV_AnyEntityTypeSevenId" | split: "," -%}
+{%- assign PrivateCarsSectionYesNo = content.IN_ABS_HasPrivateCarsSectionYesNo  | downcase -%}
+{%- if PrivateCarsSectionYesNo == "yes" -%} 
+ {%- for field in PrivateCars_fields -%}
+  {%- assign field_value = content[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- assign PrivatePublicHire_fields = "IN_ABS_DefinedByLabelPrivatePublicHire,BV_AnyEntityTypeEight,BV_AnyEntityTypeEightId" | split: "," -%}
+{%- assign PrivatePublicHireSectionYesNo = content.IN_ABS_HasPrivatePublicHireSectionYesNo  | downcase -%}
+{%- if PrivatePublicHireSectionYesNo == "yes" -%}  
+ {%- for field in PrivatePublicHire_fields -%}
+  {%- assign field_value = content[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- assign SpecialTypes_fields = "IN_ABS_DefinedByLabelSpecialTypes,BV_AnyEntityTypeNine,BV_AnyEntityTypeNineId" | split: "," -%}
+{%- assign SpecialTypesSectionYesNo = content.IN_ABS_HasSpecialTypesSectionYesNo  | downcase -%}
+{%- if SpecialTypesSectionYesNo == "yes" -%}  
+ {%- for field in SpecialTypes_fields -%}
+  {%- assign field_value = content[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- assign TradePlate_fields = "IN_ABS_DefinedByLabelTradePlate,BV_AnyEntityTypeTen,BV_AnyEntityTypeTenId" | split: "," -%}
+{%- assign TradePlateSectionYesNo = content.IN_ABS_HasTradePlateSectionYesNo  | downcase -%}
+{%- if TradePlateSectionYesNo == "yes" -%}  
+ {%- for field in TradePlate_fields -%}
+  {%- assign field_value = content[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- assign Trailers_fields = "IN_ABS_DefinedByLabelTrailers,BV_AnyEntityTypeEleven,BV_AnyEntityTypeElevenId" | split: "," -%}
+{%- assign TrailersSectionYesNo = content.IN_ABS_HasTrailersSectionYesNo  | downcase -%}
+{%- if TrailersSectionYesNo == "yes" -%}  
+ {%- for field in Trailers_fields -%}
+  {%- assign field_value = content[field] -%}
+  {%- if field_value == null -%}
+    {%- assign errors = errors | append: field | append: " is missing. " -%}
+  {%- elsif field_value == "" -%}
+    {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+ {%- endfor -%}
+{%- endif -%}
+
+{%- if errors != "" -%}
+{
+  "status": "error",
+  "message": "{{ errors | strip }}"
+}
+{%- else -%}
+{
+    "status": "success",
+    "specversion": "{{ content.IN_ABS_ShortSpecversion }}",            
+    "causationId": null,                
+    "correlationId": "{{ correlationId }}",              
+    "data": {              
+        "specversion": "{{ content.IN_ABS_LongSpecversion }}",              
+        "type": "{{ content.IN_ABS_Type }}",
+        "program": {                         
+            "structuredIntoLayer": [],              
+            "identifiedBy": {
+                "baseNr": "{{ content.PolicyNumber }}"
+            }
+        },                  
+        "submission": {
+            "belongsToOrganization": {
+                            "agcsOe": "{{ content.AllianzOEIdentifier }}"
+                            },               
+        "forCustomer": {            
+                "policyHolder": {
+                    "party": {
+                        "name": "{{ content.CompanyName }}",
+                        "partyId": "{{ content.PolicyholderId }}"
+                    }       
+                }              
+            },                          
+            "identifiedBy": {
+                "baseNr": "{{ content.PolicyNumber }}"              
+            },                
+        "intermediaries": [
+            {
+                "identifiedByUniqueData":{
+                    "spartaId": "{{ content.IN_ABS_SpartaAccountNumber }}"  
+                }     
+            }
+            ],
+            "inWorkflowProcessing": {
+                "transactionType": "{{ content.IN_ABS_TransactionType }}"
+            },
+            "submissionGeneralInfo": {
+                "product": "{{ content.ProductCode }}"
+                {%- if CreatedFrom == "cancellation" and content.IsReinstatement == false -%} 
+                ,"mtcEffectiveDate": "{{ content.IN_BC_MtcEffectiveDate | date: "yyyy-MM-ddTHH:mm:ss.fff"}}"
+                {%- elsif content.IsReinstatement == true -%} 
+                ,"mtcEffectiveDate": "{{ content.CreatedOn | date: 'yyyy-MM-dd' }}"
+                {%- endif -%}
+            }
+        },              
+        "directPolicyList":[
+            {              
+                "policyCurrency": "{{ content.PolicyCurrency }}",              
+                {%- if content.IsReinstatement == true -%}
+                {%- assign policyIdParts = content.PolicyId | remove_first: '.' | split: '.' -%}
+                {%- assign first = policyIdParts[0] -%}
+                {%- assign middle = content.MTACancellationReinstatement_COUNT | abs | plus: 2 -%}
+                {%- assign last = policyIdParts[2] -%}
+                {%- assign newPolicyId = content.PolicyNumber | append: '.' | append: first | append: '.' | append: middle | append: '.' | append: last -%}
+                "policyId": "{{ newPolicyId }}",
+                {%- else -%}
+                "policyId": "{{ content.PolicyNumber | append: content.PolicyId }}",
+                {%- endif -%}
+
+                "allCorrespondenceViaAddress": {                
+                    "street": "{{ content.BusinessAddressLine1 }}",            
+                    "addressLine2" : "{{ content.BusinessAddressLine2 }}",          
+                    "zipCode": "{{ content.BusinessAddressPostcode}}",            
+                    "city": "{{ content.BusinessAddressCity }}",                
+                    "country": "{{ content.Country }}"  
+                },
+
+        "financialsProcessedThrough":
+                [
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionAgriculturalVehicles }}",
+                "bookingCode": "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue" :{{ content.IN_ABS_AgriculturalVehiclesAnnualizedValue }} 
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionAgriculturalVehicles}}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode }}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" : {{ content.IN_ABS_AgriculturalVehiclesPremiumAdjustedValue }}     
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionCarJockeying }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue": {{ content.IN_ABS_CarJockeyingAnnualizedValue}}   
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionCarJockeying }}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode }}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" :{{ content.IN_ABS_CarJockeyingPremiumAdjustedValue}}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesHR }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue" : {{ content.IN_ABS_CommercialVehiclesHRAnnualizedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesHR }}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode }}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment}}",
+                "annualizedValue" : {{ content.IN_ABS_CommercialVehiclesHRPremiumAdjustedValue}}
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesOG }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue":{{ content.IN_ABS_CommercialVehiclesOGAnnualizedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesOG }}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode }}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" :{{ content.IN_ABS_CommercialVehiclesOGPremiumAdjustedValue }}      
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionMinibusesCoaches }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue" : {{ content.IN_ABS_MinibusesCoachesAnnualizedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionMinibusesCoaches }}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode }}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" :{{ content.IN_ABS_MinibusesCoachesPremiumAdjustedValue }}      
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionMotorcycles }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue" :{{ content.IN_ABS_MotorcyclesAnnualizedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionMotorcycles }}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode}}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" :{{ content.IN_ABS_MotorcyclesPremiumAdjustedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionPrivateCars }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue" : {{ content.IN_ABS_PrivateCarsAnnualizedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionPrivateCars }}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode}}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" : {{ content.IN_ABS_PrivateCarsPremiumAdjustedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionPublicPrivateHire }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue" : {{ content.IN_ABS_PrivatePublicHireAnnualizedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionPublicPrivateHire }}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode}}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" :{{ content.IN_ABS_PrivatePublicHirePremiumAdjustedValue}}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionSpecialTypes }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue" : {{ content.IN_ABS_SpecialTypesAnnualizedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionSpecialTypes }}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode}}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" : {{ content.IN_ABS_SpecialTypesPremiumAdjustedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionTradePlate }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue" : {{ content.IN_ABS_TradePlateAnnualizedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionTradePlate }}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode}}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" : {{ content.IN_ABS_TradePlatePremiumAdjustedValue }}    
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionTrailers }}",
+                "bookingCode" : "{{ content.IN_ABS_MprDsrNetPremiumBookingCode }}",
+                "annualizedValue" : {{ content.IN_ABS_TrailersAnnualizedValue }}   
+                },
+                {
+                "reportingSection": "{{ content.IN_BC_ReportingSectionTrailers}}",
+                "bookingCode" : "{{ content.IN_ABS_DsrUwAdjustmentBookingCode}}",
+                "deductionCode": "{{ content.IN_ABS_UnderwritingAdjustment }}",
+                "annualizedValue" : {{ content.IN_ABS_TrailersPremiumAdjustedValue }}    
+                }
+                ],
+
+                "promisesInsurance": [
+                    {
+                        "providesCoverage": [
+                        {%- assign coverageCount = 0 -%}
+                        {%- assign AgriculturalVehiclesSectionYesNo = content.IN_ABS_HasAgriculturalVehiclesSectionYesNo  | downcase -%}
+                        {%- if AgriculturalVehiclesSectionYesNo == "yes" -%}                
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelAgriculturalVehicles }}",
+                                                "name": "{{ content.BV_AnyEntityTypeOne }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeOneId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                        {%- endif -%}
+
+                        {%- assign CarJockeyingSectionYesNo = content.IN_ABS_HasCarJockeyingSectionYesNo | downcase -%}
+                        {%- if CarJockeyingSectionYesNo == "yes" -%}
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelCarJockeying }}",
+                                                "name": "{{ content.BV_AnyEntityTypeTwo }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeTwoId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                            
+                        {%- endif -%}
+
+                        {%- assign CommercialVehiclesHRSection = content.IN_ABS_HasCommercialVehiclesHRSectionYesNo | downcase -%}
+                        {%- if CommercialVehiclesHRSection == "yes" -%}
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelCommercialVehiclesHR }}",
+                                                "name": "{{ content.BV_AnyEntityTypeThree }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeThreeId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                        {%- endif -%}
+
+                        {%- assign CommercialVehiclesOGSection = content.IN_ABS_HasCommercialVehiclesOGSectionYesNo | downcase -%}
+                        {%- if CommercialVehiclesOGSection == "yes" -%}  
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelCommercialVehiclesOG }}",
+                                                "name": "{{ content.BV_AnyEntityTypeFour }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeFourId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                        {%- endif -%}
+
+                        {%- assign MinibusesCoachesSection = content.IN_ABS_HasMinibusesAndCoachesSectionYesNo | downcase -%}
+                        {%- if MinibusesCoachesSection == "yes" -%}
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelMinibusesCoaches }}",
+                                                "name": "{{ content.BV_AnyEntityTypeFive }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeFiveId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                        {%- endif -%}
+
+                        {%- assign MotorcyclesSection = content.IN_ABS_HasMotorcyclesSectionYesNo | downcase -%}
+                        {%- if MotorcyclesSection == "yes" -%}
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelMotorcycles }}",
+                                                "name": "{{ content.BV_AnyEntityTypeSix }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeSixId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                        {%- endif -%}
+                        {%- assign PrivateCarsSection = content.IN_ABS_HasPrivateCarsSectionYesNo | downcase -%}
+                        {%- if PrivateCarsSection == "yes" -%}
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelPrivateCars}}",
+                                                "name": "{{ content.BV_AnyEntityTypeSeven }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeSevenId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                        {%- endif -%}
+
+                        {%- assign PrivatePublicHireSection = content.IN_ABS_HasPrivatePublicHireSectionYesNo | downcase -%}
+                        {%- if PrivatePublicHireSection == "yes" -%}
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelPrivatePublicHire}}",
+                                                "name": "{{ content.BV_AnyEntityTypeEight }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeEightId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                        {%- endif -%}
+
+                        {%- assign SpecialTypesSection = content.IN_ABS_HasSpecialTypesSectionYesNo | downcase -%}
+                        {%- if SpecialTypesSection == "yes" -%}
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                        {
+                                            "label": "{{ content.IN_ABS_DefinedByLabelSpecialTypes}}",
+                                            "name": "{{ content.BV_AnyEntityTypeNine }}",
+                                            "productComponentRef": "{{ content.BV_AnyEntityTypeNineId }}"
+                                        }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                        {%- endif -%}
+
+                        {%- assign TradePlateSection = content.IN_ABS_HasTradePlateSectionYesNo | downcase -%}
+                        {%- if TradePlateSection == "yes" -%}
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                            {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelTradePlate}}",
+                                                "name": "{{ content.BV_AnyEntityTypeTen }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeTenId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                        {%- endif -%}
+
+                        {%- assign TrailersSection = content.IN_ABS_HasTrailersSectionYesNo | downcase -%}
+                        {%- if TrailersSection == "yes" -%}
+                        {%- if coverageCount > 0 -%},{%- endif -%}
+                        {
+                            "coversCase": [
+                                {
+                                    "causesDamage": {
+                                        "definedBy": [
+                                            {
+                                                "label": "{{ content.IN_ABS_DefinedByLabelTrailers }}",
+                                                "name": "{{ content.BV_AnyEntityTypeEleven }}",
+                                                "productComponentRef": "{{ content.BV_AnyEntityTypeElevenId }}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                        {%- assign coverageCount = coverageCount | plus: 1 -%}
+                    {%- endif -%}
+             ],
+
+                       "product": "{{ content.ProductLongName }}"
+                    }
+                ],
+                "validInPeriod": {
+                    "inceptionDate": "{{ content.IN_ABS_PolicyInceptionDate | date: "yyyy-MM-ddTHH:mm:ss.fff"}}",
+                    "expiryDate": "{{ content.IN_ABS_PolicyLapseDate | date: "yyyy-MM-ddTHH:mm:ss.fff" }}"
+                    {%- if CreatedFrom == "mta" and content.IsReinstatement == false -%}
+                        ,"mtcEffectiveDate": "{{ content.IN_BC_MtcEffectiveDate | date: "yyyy-MM-ddTHH:mm:ss.fff" }}"
+                    {%- endif -%}
+                },
+                "extendsUnderlyingDirectPolicy": []
+            }
+        ],
+            "anyEntityList": []
+    },
+    "datacontenttype": "application/json",
+    "dataschema": null,
+    "extensions": null,
+    "id": "9b024a4b-51ee-4b4b-85a4-162e7561f41c",
+    "source": "/Instanda",
+    "subject": null,
+    "tenants": [],
+    "time":  "{{"now" | date: "yyyy-MM-ddThh:mm:ss"}}",
+    "transactionId": null,
+    "type": null,
+    "requestCorrelationId": null,
+    "ppCorrelationId": null
+}         
+{%- endif -%}

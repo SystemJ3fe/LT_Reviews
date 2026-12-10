@@ -1,0 +1,23 @@
+{
+  "IN_AOMS_VehicleTypeIN_AOMS_VehicleTypeGroup1": [
+    {
+      "IN_AOMS_ActualPremiumIN_AOMS_VehicleTypeGroup1": 0,
+      "IN_AOMS_CountVehiclesIN_AOMS_VehicleTypeGroup1": 0,
+      "IN_AOMS_CoverIN_AOMS_VehicleTypeGroup1": "Comprehensive",
+      "IN_AOMS_DriversAllowedIN_AOMS_VehicleTypeGroup1": "Any Driver",
+      "IN_AOMS_ExcessADIN_AOMS_VehicleTypeGroup1": 500,
+      "IN_AOMS_ExcessFTIN_AOMS_VehicleTypeGroup1": 500,
+      "IN_AOMS_ExcessWSIN_AOMS_VehicleTypeGroup1": 150,
+      "IN_AOMS_GhostVehicleIN_AOMS_VehicleTypeGroup1": "N"
+    }
+  ],
+  "IN_AOMS_VehicleTypeIN_AOMS_VehicleTypeGroup2": [],
+  "IN_AOMS_VehicleTypeIN_AOMS_VehicleTypeGroup3": [],
+  "IN_AOMS_VehicleTypeIN_AOMS_VehicleTypeGroup4": [],
+  "IN_AOMS_VehicleTypeIN_AOMS_VehicleTypeGroup5": [],
+  "IN_AOMS_VehicleTypeIN_AOMS_VehicleTypeGroup6": [],
+  "IN_AOMS_VehicleTypeIN_AOMS_VehicleTypeGroup8": [],
+  "IN_AOMS_VehicleTypeIN_AOMS_VehicleTypeGroup9": [],
+  "IN_AOMS_VehicleTypeIN_AOMS_VehicleTypeGroup10": [],
+  "Declarations": []
+}

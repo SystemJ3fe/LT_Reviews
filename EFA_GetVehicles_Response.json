@@ -1,0 +1,50 @@
+{
+    "LLM_AgriculturalAndForestry_Count": {
+        "type": "integer"
+    },
+    "LLM_BusAndCoach_Count": {
+        "type": "integer"
+    },
+    "LLM_CommercialVehicle_Count": {
+        "type": "integer"
+    },
+    "LLM_EmptyCluster": {
+        "type": "integer"
+    },
+    "LLM_LargeClaimsCutoffThreshold": {
+        "type": "integer"
+    },
+    "LLM_Motorcycles_Count": {
+        "type": "integer"
+    },
+    "LLM_PrivateCars_Count": {
+        "type": "integer"
+    },
+    "LLM_RawActualCappingLevel": {
+        "type": "integer"
+    },
+    "LLM_SpecialTypesAndPlant_Count": {
+        "type": "integer"
+    },
+    "LLM_TaxiCars_Count": {
+        "type": "integer"
+    },
+    "LLM_TotalActualRPV_Number": {
+        "type": "integer"
+    },
+    "LLM_TotalVehicles_Count": {
+        "type": "string"
+    },
+    "LLM_TotalVehicles_Number": {
+        "type": "integer"
+    },
+    "LLM_TradePlates_Count": {
+        "type": "integer"
+    },
+    "LLM_Trailers_Count": {
+        "type": "integer"
+    },
+    "LLM_WeightedThreshold": {
+        "type": "integer"
+    }
+}

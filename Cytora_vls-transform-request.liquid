@@ -1,0 +1,56 @@
+{% assign validvrns = "" %}
+{% assign itemIds = "" %}
+{% assign errors = "" %}
+
+{% comment %}Iterate through the 'content' collection for collecting non-empty VLSRegistrationNumber and ItemId values.{% endcomment %}
+{%- for vrn in content -%}
+
+  {% comment %}If the VLSRegistrationNumber is not empty,append it to the 'validvrns' string,separated by commas.{% endcomment %}
+  {% if vrn.VLSRegistrationNumber | Strip != '' %}
+    {% assign validvrns = validvrns | Append: vrn.VLSRegistrationNumber | Strip | Append: "," %}
+  {% endif %}
+
+ {% comment %}If the ItemId is not empty,append it to the 'itemIds' string,separated by commas.{%endcomment%}
+  {% if vrn.ItemId | Strip != '' %}
+    {% assign itemIds = itemIds | Append: vrn.ItemId | Strip | Append: "," %}
+  {% endif %}
+{%- endfor -%}
+
+{% comment %}Split the comma-separated strings into arrays{% endcomment %}
+{% assign validvrnsarray = validvrns | Split: "," %}
+{% assign itemIdsarray = itemIds | Split: "," %}
+
+{% comment %}Validate number of vehicle registration numbers based on size of validvrnsarray {% endcomment%}
+{% if validvrnsarray.size < 1 or validvrns == "" %}
+  {% assign errors = errors | Append: "Vehicle registration number is mandatory." %}
+{% elsif validvrnsarray.size > 1 %}
+  {% assign errors = errors | Append: "Currently not supporting more than one Vehicle Registration Number." %}
+{% endif %}
+
+{% comment %}If there are any error messages, return an error response.{% endcomment %}
+{% if errors != "" %}
+  {
+    "status": "error",
+    "message": "{{ errors | Strip }}"
+  }
+ {% comment %}If exactly one valid VRN is present, return a success response with the VRN and corresponding ItemId.{% endcomment %}
+ {% elsif validvrnsarray.size == 1 %}
+  {
+    "status": "success",
+    "data": { 
+	      "VehicleRegistrationMark": "{{ validvrnsarray[0] }}",
+
+          {% assign ItemId = "" %}
+            {% comment %}Loop through the content to find the ItemId corresponding to the valid VRN.{% endcomment %}
+          {%- for vrn in content -%}
+            {% assign strippedVLSRegNum = vrn.VLSRegistrationNumber | Strip %}
+            {% assign strippedValidVLSRegNum = validvrnsarray[0] | Strip %}
+            {% comment %}If the current item's VRN matches the valid one,assign its ItemId{% endcomment %}
+            {% if strippedVLSRegNum == strippedValidVLSRegNum %}
+              {% assign ItemId = vrn.ItemId %}
+              "ItemId": "{{ ItemId }}"
+            {% endif %}
+          {%- endfor -%}
+    }
+}
+{% endif %}

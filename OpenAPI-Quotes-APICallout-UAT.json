@@ -1,0 +1,116 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "gateway-allianz-completecomputers-quotes",
+        "version": "v1"
+    },
+    "host": "integrations-preprod-allianz.instanda-eu.com",
+    "basePath": "gateway/allianz/completecomputers/v1",
+    "schemes": [
+        "https"
+    ],
+    "securityDefinitions": {
+        "basicAuth": {
+            "type": "basic"
+        }
+    },
+    "security": [
+        {
+            "basicAuth": []
+        }
+    ],
+    "paths": {
+        "/instanda/production/uat/Quotes": {
+            "post": {
+                "operationId": "Instanda-production-uat",
+                "summary": "Instanda-production-uat",
+                "parameters": [
+                    {
+                        "name": "Content-type",
+                        "in": "header",
+                        "type": "string",
+                        "default": "application/json",
+                        "enum": [
+                            "application/json"
+                        ]
+                    },
+                    {
+                        "name": "requestPayload",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/RequestPayload"
+                        }
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/200_OK_Response"
+                        }
+                    },
+                    "400": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/400_Bad_Request"
+                        }
+                    },
+                    "401": {
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "RequestPayload": {
+            "type": "object",
+            "properties": {
+                "SaleStage": {
+                    "type": "string"
+                },
+                "CreatedFrom": {
+                    "type": "string"
+                },
+                "QuoteRef": {
+                    "type": "string"
+                },
+                "CustomerNumber": {
+                    "type": "string"
+                },
+                "IN_ALLINT_ProductName": {
+                    "type": "string"
+                }
+            }
+        },
+        "200_OK_Response": {
+            "type": "object",
+            "properties": {
+                "StatusCode": {
+                    "type": "string"
+                },
+                "StatusMessage": {
+                    "type": "string"
+                }
+            }
+        },
+        "400_Bad_Request": {
+            "type": "object",
+            "properties": {
+                "StatusCode": {
+                    "type": "string"
+                },
+                "Message": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "tags": []
+}

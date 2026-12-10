@@ -1,0 +1,251 @@
+{
+	{%- assign arrayPolicyPeriod = RatingResponse.Quote[0].PolicyPeriod[0] -%}
+	{%- assign arrayBooking = RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].Coverage[0].Booking[0] -%}
+	{%- assign arrayWorkAreas = RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].Coverage[0].WorkAreas -%}
+
+	{%-assign radarcallrefId = arrayPolicyPeriod.RadarCallReferenceID | downcase -%}
+    {%- assign callId = 0 -%}
+    {%- if arrayPolicyPeriod.CreatedFrom == "MTA" and radarcallrefId == "mta1:calculatepremium"-%}
+	{%- assign callId = 0 -%}
+	"RadarCallStepMTA": 2,
+	{%- elsif arrayPolicyPeriod.CreatedFrom == "MTA" and radarcallrefId == "mta2:finalpremium"-%}
+	{%- assign callId = 0 -%}
+	{%- else -%}  
+    {%- if radarcallrefId == "quote1:claimsexperience" -%}
+    {%- assign callId = 1 -%}
+	{%- elsif radarcallrefId == "quote2:combinedrating" -%}
+	{%- assign callId = 2 -%}        
+	{%- elsif radarcallrefId == "quote3:calculatepremium" -%}
+	{%- assign callId = 3 -%}
+	{%- elsif radarcallrefId == "quote4:finalpremium" -%}
+	{%- assign callId = 4 -%}
+    {%- endif -%}
+    {%- endif -%}
+
+	"IN_Radar_ProductCode": "{{ProductCode}}",
+	"IN_Radar_QuoteSubId": "{{QuoteSubID}}",
+	"ProductName": "{{RatingResponse.Quote[0].ProductName}}",
+	"QuoteRef": "{{arrayPolicyPeriod.QuoteRef}}",
+	"PackageId": "{{ PackageId }}",
+	"IN_Radar_PolicyPeriodIDCurrent": "{{arrayPolicyPeriod.PolicyPeriodID}}",
+	"Radar_TermEffectiveDate_Def":"{{arrayPolicyPeriod.TermEffectiveDate | date:"yyyy-MM-dd"}}",
+	"Radar_TermExpiryDate_Cal": "{{arrayPolicyPeriod.TermExpiryDate | date:"yyyy-MM-dd"}}",
+	"Radar_TransactionEffectiveFromDate_Def": "{{arrayPolicyPeriod.TransactionEffectiveFromDate | date:"yyyy-MM-dd"}}",
+	"OUT_Radar_MasterSetId":"{{metaData.masterSetId}}",
+	"OUT_Radar_MasterSetRevision":"{{metaData.masterSetRevision}}",
+    "IN_Radar_RadarCallReferenceID": "{{arrayPolicyPeriod.RadarCallReferenceID }}",
+	{%- if callId == 0 or callId > 2 -%}
+  	"CustomerRef": "{{ RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].CustomerRef }}",
+	{%- endif -%}
+	"OUT_Radar_RiskType": "{{RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].Coverage[0].RiskType}}",
+	"Radar_EffectiveFromDate_Def": "{{RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].Coverage[0].EffectiveFromDate}}",
+	"OUT_Radar_KeyRequestTime":"{{RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].Coverage[0].RatingEffectiveDate | date: "yyyy-MM-ddTHH:mm:ss" }}",
+	"OriginalPolicyStartDate": "{{arrayPolicyPeriod.OriginalPolicyStartDate | date:"yyyy-MM-dd" }}",
+	{%- if callId != 1 -%}
+	"BookRate": "{{arrayBooking.BookRate}}",
+	{%- endif -%}
+	{%- if callId != 1 -%}
+	{%- assign arrayProvisionForAttritionalClaims = arrayBooking.ProvisionForAttritionalClaims | split: "~~"-%}
+	{%- for provisionForAttritionalClaims in arrayProvisionForAttritionalClaims -%}
+	"ProvisionForAttritionalClaims{{ provisionForAttritionalClaims | split: ":" | first }}": {{ provisionForAttritionalClaims | split: ":" | last }},
+	{%- endfor -%}
+	{%- endif -%}
+	{%- if callId != 1 -%}
+	{%- assign arrayProvisionForLargeClaims = arrayBooking.ProvisionForLargeClaims | split: "~~"-%}
+	{%- for provisionForLargeClaims in arrayProvisionForLargeClaims -%}
+	"ProvisionForLargeClaims{{ provisionForLargeClaims | split: ":" | first }}": {{ provisionForLargeClaims | split: ":" | last }},
+	{%- endfor -%}
+	{%- endif -%}
+	{%- if callId != 1 -%}
+	{%- assign arrayProvisionTotal = arrayBooking.ProvisionTotal | split: "~~"-%}
+	{%- for provisionTotal in arrayProvisionTotal -%}
+	"ProvisionTotal{{ provisionTotal | split: ":" | first }}": {{ provisionTotal | split: ":" | last }},
+	{%- endfor -%}		
+	{%- endif -%}
+	{%- if callId != 1 -%}																		    
+	"TargetLossRatioAuto": {{ arrayBooking.TargetLossRatio | times : 100 }},
+	"TargetLossRatioSelected": {{ arrayBooking.TargetLossRatio | times : 100  }},
+	"TargetLossRatioSelectedTotal": {{ arrayBooking.TargetLossRatio | times : 100  }},
+	{%- endif -%}
+	{%- if callId != 1 -%}																		    
+	{%- assign arrayTechnicalPremium = arrayBooking.TechnicalPremium | split: "~~"-%}
+	{%- for technicalPremium in arrayTechnicalPremium -%}
+	"TechnicalPremium{{ technicalPremium | split: ":" | first }}": {{ technicalPremium | split: ":" | last }},
+	{%- endfor -%}
+	{%- endif -%}
+	{%- if callId == 0 or callId > 2 -%}
+	"TotalCombinedRatedActualRateTotalPremium": {{ arrayBooking.TotalCombinedRatedActualPremium }},
+	"TotalCombinedRatedAPTPSelectedProvisional": {{ arrayBooking.TotalCombinedRatedAPTP }},
+	"TotalCombinedRatedAPCPSelectedProvisional": {{ arrayBooking.TotalCombinedRatedAPCP }},
+	"TotalCombinedRatedECoRSelectedTotal": {{ arrayBooking.TotalCombinedRatedECoR | times : 100 }},
+	"TotalCombinedRatedSELRSelectedTotal": {{ arrayBooking.TotalCombinedRatedSELR | times : 100 }},
+	"TotalCombinedRatedSELRSelectedProvisional": {{ arrayBooking.TotalCombinedRatedSELR | times : 100 }},
+	"TotalCombinedRatedAPCPSelectedTotal":{{ arrayBooking.TotalCombinedRatedAPCP }},
+	"TotalCombinedRatedAPTPSelectedTotal":{{ arrayBooking.TotalCombinedRatedAPTP }},
+	"TotalCombinedRatedECoRSelectedProvisional":{{ arrayBooking.TotalCombinedRatedECoR | times : 100 }},
+	{%- endif -%}
+	{%- if callId != 1 -%}
+	{%- assign arrayWeightedRiskPremium = arrayBooking.WeightedRiskPremium | split: "~~"-%}
+	{%- for weightedRiskPremium in arrayWeightedRiskPremium -%}
+	"WeightedRiskPremium{{ weightedRiskPremium | split: ":" | first }}": {{ weightedRiskPremium | split: ":" | last }},
+	{%- endfor -%}
+	{%- endif -%}
+	{%- if callId != 1 -%}
+	{%- assign arrayCommercialPremium = arrayBooking.CommercialPremium | split: "~~"-%}
+	{%- for commercialPremium in arrayCommercialPremium -%}
+	"CommercialPremium{{ commercialPremium | split: ":" | first }}": {{ commercialPremium | split: ":" | last }},
+	{%- endfor -%}
+	{%- endif -%}
+	{%- if callId != 1 -%}
+	{%- for commercialPremium in arrayCommercialPremium -%}
+	"OUT_Radar_CommercialPremium{{ commercialPremium | split: ":" | first }}": "{{ commercialPremium | split: ":" | last }}",
+	{%- endfor -%}
+	{%- endif -%}
+	"OUT_Radar_CorrelationId": "{{ CorrelationId }}",
+	{%- if callId == 0 or callId > 2 -%}
+	"OUT_Radar_CoveragePricingOutputs": "{{ arrayBooking.CoveragePricingOutputs }}",
+	"OUT_Radar_CoverageMinimumPremiumFlag":"{{arrayBooking.CoverageMinimumPremiumFlag}}",
+	{%- endif -%}
+	{%- if arrayWorkAreas.size > 0 %}
+	"OUT_Radar_CoverageWorkAreas": [
+        {%- for workArea in arrayWorkAreas %}
+        {
+            "CoverageWorkAreaCode": "{{ workArea.CoverageWorkAreaCode }}",
+            "CoverageWorkAreaDescription": "{{ workArea.CoverageWorkAreaDescription }}",
+            "CoverageWorkAreaValue": "{{ workArea.CoverageWorkAreaValue }}"
+        }{%- if forloop.last == false -%},{%- endif -%}
+        {%- endfor %}
+    ],
+	{%- endif -%}
+	"OUT_Radar_MetaData_configSetId": "{{ metaData.configSetId }}",
+	"OUT_Radar_MetaData_keyStartTime": "{{ metaData.keyStartTime }}",
+	"OUT_Radar_MetaData_modelRevisionId": "{{ metaData.modelRevisionId }}",
+	"OUT_Radar_MetaData_scheduleId": "{{ metaData.scheduleId }}",
+	"OUT_Radar_RadarModelVersion": "{{ arrayPolicyPeriod.RadarModelVersion }}",
+	"OUT_Radar_TotalCombinedRatedAPCPSelProvisional": "{{ arrayBooking.TotalCombinedRatedAPCP }}",
+	"OUT_Radar_WasSuccessful": "{{ WasSuccessful }}",
+	"AverageCostsInflated": [
+	  {%- for claimAnalysisAdjustment in RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].ClaimAnalysis[0].ClaimAnalysisAdjustment reversed -%}
+	  {
+		  {%- assign arrayInflatedAndDeveloped = claimAnalysisAdjustment.InflatedAndDeveloped | split: "~~"-%}
+		  {%- for item in arrayInflatedAndDeveloped -%}
+		  {% assign First = item | split: ":" | first | strip %}
+		  {% assign Last = item | split: ":" | last  %}
+		   {%- if First == "ClaimFrequency" or First == "WSClaimFrequency"  -%}
+		 "{{First}}": {{Last | times : 100 }},
+		  {% else %}
+		 "{{First}}": {{Last}},
+		   {%- endif -%}     
+		  {%- endfor -%}
+		  "InflatedPeriodFromDate":"{{claimAnalysisAdjustment.PeriodFromDate}}",
+		  "InflatedPeriodToDate":"{{claimAnalysisAdjustment.PeriodToDate}}"
+	  }{%- if forloop.last == false -%},{%- endif -%}
+	  {%- endfor -%}        
+  ],
+	"MultipleYearAverageCostsInflated":[
+	  {%- for claimAnalysisAggregate in RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].ClaimAnalysis[0].ClaimAnalysisAggregate -%}
+	  {
+		"AggregatedPeriodLabel": "{{claimAnalysisAggregate.ClaimsAggregateLabel}}",
+		"AggregatedADCostPerClaim": {{claimAnalysisAggregate.ADCostPerClaim}},
+		"AggregatedADCostPerVehicle": {{claimAnalysisAggregate.ADCostPerVehicle}},
+		"AggregatedFTCostPerClaim": {{claimAnalysisAggregate.FTCostPerClaim}},
+		"AggregatedFTCostPerVehicle": {{claimAnalysisAggregate.FTCostPerVehicle}},
+		"AggregatedClaimFrequency": {{claimAnalysisAggregate.TotalClaimFrequency | times : 100 }},
+		"AggregatedTotalCostPerClaim": {{claimAnalysisAggregate.TotalCostPerClaim}},
+		"AggregatedTotalCostPerVehicle": {{claimAnalysisAggregate.TotalCostPerVehicle | default: 0  }},
+		"AggregatedTPBICostPerClaim": {{claimAnalysisAggregate.TPBICostPerClaim}},
+		"AggregatedTPBICostPerVehicle": {{claimAnalysisAggregate.TPBICostPerVehicle}},
+		"AggregatedTPCostPerClaim": {{claimAnalysisAggregate.TPCostPerClaim}},
+		"AggregatedTPCostPerVehicle": {{claimAnalysisAggregate.TPCostPerVehicle}},
+		"AggregatedTPPDCostPerClaim": {{claimAnalysisAggregate.TPPDCostPerClaim}},
+		"AggregatedTPPDCostPerVehicle": {{claimAnalysisAggregate.TPPDCostPerVehicle}},
+		"AggregatedWSClaimFrequency": {{claimAnalysisAggregate.WSClaimFrequency | times : 100 }}
+	}
+	{%- if forloop.last == false-%},{%- endif -%}
+	{%-endfor-%}
+  ],  	
+	{%- capture clusterEntities -%}
+	"Clusters":[
+		{%- assign clusterEntity = RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].Coverage[0].AnyEntity -%}
+		{%- if clusterEntity.size > 0 -%}	
+		{%- for cluster in Clusters -%}
+			{%- for anyEntity in clusterEntity -%}
+			{%- if cluster.Name == anyEntity.VehicleGroupReferenceNumber-%}
+			{
+				"Id": "{{ cluster.Id }}",
+				"Properties":{
+				{%- if callId == 0 or callId > 2 -%}
+					"actualPremium": "{{ anyEntity.Booking[0].ActualPremium }}",
+					"bookRPV": "{{ anyEntity.Booking[0].BookRPV }}",
+					"suggestedRpv": "{{ anyEntity.Booking[0].SuggestedRPV }}",
+					"suggestedPremium": "{{ anyEntity.Booking[0].SuggestedPremium }}",
+					"anyEntityPricingOutputs": "{{ anyEntity.Booking[0].AnyEntityPricingOutputs }}",
+                    "anyEntityMinimumPremiumFlag": "{{ anyEntity.Booking[0].AnyEntityMinimumPremiumFlag }}"
+					{%- endif -%}
+					{%- if anyEntity.WorkAreas.size > 0 -%}{%- if callId == 0 or callId > 2 -%},{%- endif -%}
+					"ClusterWorkAreaCount":{{anyEntity.WorkAreas.size}},
+                        {%- for workArea in anyEntity.WorkAreas %}
+						{%- assign count = forloop.index -%}
+                            "ClusterWorkArea{{count}}Code": "{{ workArea.ClusterWorkAreaCode }}",
+                            "ClusterWorkArea{{count}}Description": "{{ workArea.ClusterWorkAreaDescription }}",
+                            "ClusterWorkArea{{count}}Value": "{{ workArea.ClusterWorkAreaValue }}"{%- if forloop.last == false -%}, {%- endif -%}
+                        {%- endfor %}
+					{%- endif -%}
+				}
+				{%-  assign insWorkarea = anyEntity.InsurableEntity | where : "WorkAreas" -%}
+				{%- if insWorkarea.size > 0 -%}
+				{%- assign hasInsurableEntityWorkareas = true -%}
+				{%- endif -%}
+			},
+			{%- endif-%}
+			{%- endfor -%}
+		{%- endfor -%}
+		##REMOVETRAILINGCOMMA##
+		{%- endif-%}
+	]
+	{%- endcapture -%}
+	{{ clusterEntities | remove: ",##REMOVETRAILINGCOMMA##" }}
+	,
+	{%- capture itemEntities -%}
+	"Items":[
+        {%- assign hasVehicles = false -%}
+		{%- for anyEntity in RatingResponse.Quote[0].PolicyPeriod[0].Policy[0].Coverage[0].AnyEntity -%}
+			{%- assign inputCluster = Clusters |  where: "Name", anyEntity.VehicleGroupReferenceNumber | first-%}
+			{%- assign inputItems = Items |  where: "clusterId", inputCluster.Id-%}
+			{%- for itemEntity in anyEntity.InsurableEntity -%}
+				{%- assign inputItem = inputItems |  where: "categoryIndex", itemEntity.VehicleReferenceNumber | first-%}
+				{%- if inputItem -%}
+				{
+                    {%- assign hasVehicles = true -%}
+					"Id": "{{ inputItem.Id }}",
+					"VersionId":"{{inputItem.VersionId}}",
+					"ClusterId": "{{ inputItem.clusterId }}"
+					{%- if callId == 0 or callId > 2 -%}
+					,
+					"insurableEntityPricingOutputs": "{{ itemEntity.Booking[0].InsurableEntityPricingOutputs }}",
+                    "insurableEntityMinimumPremiumFlag": "{{ itemEntity.Booking[0].InsurableEntityMinimumPremiumFlag }}",
+					"actualPremium": {{ itemEntity.Booking[0].ActualPremium }},
+					"bookRPV": {{ itemEntity.Booking[0].BookRPV }},
+					"suggestedPremium": {{ itemEntity.Booking[0].SuggestedPremium }}
+					{%- endif -%}
+					{%- if itemEntity.WorkAreas.size > 0 -%}
+					,
+					"VehicleWorkAreaCount":{{itemEntity.WorkAreas.size}},
+                        {%- for workArea in itemEntity.WorkAreas -%}
+						{%- assign count = forloop.index -%}
+                            "VehicleWorkArea{{count}}Code": "{{ workArea.VehicleWorkAreaCode }}",
+                            "VehicleWorkArea{{count}}Description": "{{ workArea.VehicleWorkAreaDescription }}",
+                            "VehicleWorkArea{{count}}Value": "{{ workArea.VehicleWorkAreaValue }}"{%- if forloop.last == false -%}, {%- endif -%}
+                        {%- endfor %}
+					{%- endif -%}
+				},
+				{%- endif -%}
+			{%- endfor -%}
+		{%- endfor -%}
+        {%- if hasVehicles -%}
+		##REMOVETRAILINGCOMMA##
+        {%- endif -%}
+	]
+	{%- endcapture -%}
+	{{ itemEntities | remove: ",##REMOVETRAILINGCOMMA##" }}
+  }

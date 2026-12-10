@@ -1,0 +1,17 @@
+{
+  "QuoteRef": "{{ QuoteRef }}",
+  "Product": "Fleet",
+  "CreatedFrom": "{{ CreatedFrom }}",
+  "InstandaPackageId": "{{ InstandaPackageId }}",
+  "MTACount": "{{ MTACount }}",
+  "RenewalCount": "{{ RenewalCount }}",
+  "Vehicles": [
+    {% for vehicle in Vehicle %}
+        {
+          "VehicleRegistrationNumber": "{{ vehicle.registration }}",
+          "ABICode": "{{ vehicle.abiCode }}" 
+        }
+        {% unless forloop.last %}, {% endunless %}
+    {% endfor %}
+  ]
+}

@@ -1,0 +1,13 @@
+
+{
+  {% for content in vehiclesCountByVehicleType %}
+    "LLM_{{content.VehicleTypeName}}_Count" : {{ content.VehicleTypeCount}},
+  {% endfor %}
+    "LLM_TotalVehicles_Count" : "{{ totalVehicleCount }}",
+    "LLM_TotalVehicles_Number": {{ totalVehicleCount }},
+    "LLM_EmptyCluster"        : {{ anyEmptyCluster }},
+    "LLM_TotalActualRPV_Number":{{ totalActualPremium }},
+    "LLM_RawActualCappingLevel": {{ rawActualCappingLevel }},
+    "LLM_LargeClaimsCutoffThreshold": {{ largeClaimCutOffThreshold }},
+    "LLM_WeightedThreshold": {{ largeClaimCutOffThreshold }}
+}

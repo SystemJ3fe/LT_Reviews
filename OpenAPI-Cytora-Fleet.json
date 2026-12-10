@@ -1,0 +1,561 @@
+{
+    "swagger": "2.0",
+    "info": {
+      "title": "cytora-uat-v1",
+      "version": "v1"
+    },
+    "host": "allianz-stack-common-preprod-apim.azure-api.net",
+    "basePath": "gateway/allianz/fleet/cytora/v1/production/uat",
+    "schemes": [
+      "https"
+    ],
+    "securityDefinitions": {
+      "bearerAuth": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "Authorization",
+          "description": "Value = `Bearer <accesstoken>`"
+      }
+      },
+      "security": [
+      {
+          "bearerAuth": []
+      }
+      ],
+    "paths": {
+      "/eventsubmission": {
+        "post": {
+        "description": "This operation triggers the function app with with cytora submission data",
+        "operationId": "eventsubmission",
+        "summary": "eventsubmission",
+        "parameters": [
+            {
+            "name": "requestbody",
+            "in": "body",
+            "required": true,
+            "schema": {
+                "$ref": "#/definitions/CytoraRequestPayload"
+            }
+            }
+        ],
+        "responses": {
+            "200": {
+            "description": "Response of the Cytora Function App, Using 'StatusQueryGetUri' you can check the status of the you request.",
+            "schema": {
+                "$ref": "#/definitions/CytoraResponsePayload"
+            }
+            },
+            "400": {
+            "description": "Cytora API Response",
+            "schema": {
+                "$ref": "#/definitions/Cytora-400-APIResponse"
+            }
+            },
+            "401": {
+            "description": "Cytora API Response",
+            "schema": {
+                "$ref": "#/definitions/Cytora-401-APIResponse"
+            }
+            },
+            "404": {
+            "description": "Cytora API Response",
+            "schema": {
+                "$ref": "#/definitions/Cytora-404-APIResponse"
+            }
+            },
+            "500": {
+            "description": "Cytora API Response",
+            "schema": {
+                "$ref": "#/definitions/Cytora-500-APIResponse"
+            }
+            }
+        }
+        }
+    }
+    },
+    "definitions" : {
+      "CytoraRequestPayload" : {
+        "type": "object",
+        "properties": {
+            "correlationId": {
+                "type": "string"
+            },
+            "data": {
+                "type": "object",
+                "properties": {
+                    "submission": {
+                        "type": "object",
+                        "properties": {
+                            "priorityScoreOverall": {
+                                "type": "string"
+                            },
+                            "client": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "resolvedName": {
+                                        "type": "string"
+                                    },
+                                    "address": {
+                                        "type": "object",
+                                        "properties": {
+                                            "classId": {
+                                                "type": "string"
+                                            },
+                                            "city": {
+                                                "type": "string"
+                                            },
+                                            "description": {
+                                                "type": "string"
+                                            },
+                                            "googleMapsLink": {
+                                                "type": "string"
+                                            },
+                                            "lines": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "postCode": {
+                                                "type": "string"
+                                            },
+                                            "regionName": {
+                                                "type": "string"
+                                            },
+                                            "uniquePropertyReferenceNumber": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "businessActivity": {
+                                        "type": "object",
+                                        "properties": {
+                                            "businessDescription": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "claimsHistorySummary": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "classId": {
+                                                    "type": "string"
+                                                },
+                                                "self": {
+                                                    "type": "string"
+                                                },
+                                                "claimSummaryPeriod": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "startDateTime": {
+                                                            "type": "string"
+                                                        },
+                                                        "endDateTime": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                },
+                                                "insurer": {
+                                                    "type": "string"
+                                                },
+                                                "coverInPeriod": {
+                                                    "type": "string"
+                                                },
+                                                "numberOfOpenClaims": {
+                                                    "type": "integer"
+                                                },
+                                                "vehicleYears": {
+                                                    "type": "number"
+                                                },
+                                                "paymentDetails": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "classId": {
+                                                                "type": "string"
+                                                            },
+                                                            "amount": {
+                                                                "type": "integer"
+                                                            },
+                                                            "coverageType": {
+                                                                "type": "string"
+                                                            },
+                                                            "payoutType": {
+                                                                "type": "string"
+                                                            }
+                                                        }                      
+                                                    }
+                                                },
+                                                "totalNumberOfClaims": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "legalInformation": {
+                                        "type": "object",
+                                        "properties": {
+                                            "registrationDate": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "submissionInformation": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string"
+                                    },
+                                    "noQuoteReason": {
+                                        "type": "string"
+                                    },
+                                    "noQuoteDescription": {
+                                        "type": "string"
+                                    },
+                                    "statusDescription": {
+                                        "type": "string"
+                                    },
+                                    "premiumTarget": {
+                                        "type": "string"
+                                    },
+                                    "timeOnRisk": {
+                                        "type": "string"
+                                    },
+                                    "renewalDateTime": {
+                                        "type": "string"
+                                    },
+                                    "riskManagementFund": {
+                                        "type": "string"
+                                    },
+                                    "coverType": {
+                                        "type": "string"
+                                    },
+                                    "vehicles": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "self": {
+                                                    "type": "string"
+                                                },
+                                                "currentPrice": {
+                                                    "type": "integer"
+                                                },
+                                                "yearOfManufacture": {
+                                                    "type": "string"
+                                                },
+                                                "coverType": {
+                                                    "type": "string"
+                                                },
+                                                "insuranceVehicleCode": {
+                                                    "type": "string"
+                                                },
+                                                "insuranceGroupRating": {
+                                                    "type": "string"
+                                                },
+                                                "manualPricing": {
+                                                    "type": "string"
+                                                },
+                                                "pricingGroup": {
+                                                    "type": "string"
+                                                },
+                                                "registrationInformation": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "classId": {
+                                                            "type": "string"
+                                                        },
+                                                        "registrationNumber": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                },
+                                                "characteristics": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "classId": {
+                                                            "type": "string"
+                                                        },
+                                                        "description": {
+                                                            "type": "string"
+                                                        },
+                                                        "cylinderCapacity": {
+                                                            "type": "string"
+                                                        },
+                                                        "numberOfSeats": {
+                                                            "type": "string"
+                                                        },
+                                                        "fuelType": {
+                                                            "type": "string"
+                                                        },
+                                                        "propertyType": {
+                                                            "type": "string"
+                                                        },
+                                                        "tare": {
+                                                            "type": "string"
+                                                        },
+                                                        "vehicleBrand": {
+                                                            "type": "string"
+                                                        },
+                                                        "vehicleModel": {
+                                                            "type": "string"
+                                                        },
+                                                        "bodyType": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                },
+                                                "driversAllowed": {
+                                                    "type": "string"
+                                                },
+                                                "subCategory": {
+                                                    "type": "string"
+                                                },
+                                                "usage": {
+                                                    "type": "string"
+                                                },
+                                                "useClass": {
+                                                    "type": "string"
+                                                },
+                                                "vehicleCategory": {
+                                                    "type": "string"
+                                                },
+                                                "vehicleRiskGroup": {
+                                                    "type": "string"
+                                                },
+                                                "paymentDetails": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "classId": {
+                                                                "type": "string"
+                                                            },
+                                                            "amount": {
+                                                                "type": "integer"
+                                                            },
+                                                            "coverageType": {
+                                                                "type": "string"
+                                                            },
+                                                            "payoutType": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "required": [
+                                  "vehicles"
+                                ]
+                            },
+                            "submissionMetadata": {
+                                "type": "object",
+                                "properties": {
+                                    "classId": {
+                                        "type": "string"
+                                    },
+                                    "emailSubject": {
+                                        "type": "string"
+                                    },
+                                    "handlingTeam": {
+                                        "type": "string"
+                                    },
+                                    "quoteStage": {
+                                        "type": "string"
+                                    },
+                                    "receivedDateTime": {
+                                        "type": "string"
+                                    },
+                                    "receivers": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "accountManager": {
+                                "type": "object",
+                                "properties": {
+                                    "agentNumber": {
+                                        "type": "string"
+                                    },
+                                    "allocatedUnderwriterFirstName": {
+                                        "type": "string"
+                                    },
+                                    "allocatedUnderwriterName": {
+                                        "type": "string"
+                                    },
+                                    "allocatedUnderwriterEmail": {
+                                        "type": "string"
+                                    },
+                                    "assignedBranch": {
+                                        "type": "string"
+                                    },
+                                    "valueBasedScore": {
+                                        "type": "integer"
+                                    },
+                                    "valueBasedScoreBand": {
+                                        "type": "string"
+                                    },
+                                    "companyName": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string"
+                                    },
+                                    "brokerOffice": {
+                                        "type": "string"
+                                    },
+                                    "address": {
+                                        "type": "object",
+                                        "properties": {
+                                            "classId": {
+                                                "type": "string"
+                                            },
+                                            "city": {
+                                                "type": "string"
+                                            },
+                                            "description": {
+                                                "type": "string"
+                                            },
+                                            "googleMapsLink": {
+                                                "type": "string"
+                                            },
+                                            "lines": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "postCode": {
+                                                "type": "string"
+                                            },
+                                            "regionName": {
+                                                "type": "string"
+                                            },
+                                            "uniquePropertyReferenceNumber": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "commissions": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "commissionAmount": {
+                                                    "type": "number"
+                                                },
+                                                "commissionType": {
+                                                    "type": "string"
+                                                },
+                                                "percentage": {
+                                                    "type": "boolean"
+                                                },
+                                                "currency": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "required" : [
+                          "priorityScoreOverall"
+                        ]
+                    }
+                }
+            }
+        },
+        "required": [
+          "correlationId"
+        ]
+    },
+    "CytoraResponsePayload": {
+      "type": "object",
+      "properties": {
+      "Id": {
+          "type": "string"
+      },
+      "StatusQueryGetUri": {
+          "type": "string"
+      },
+      "SendEventPostUri": {
+          "type": "string"
+      },
+      "TerminatePostUri": {
+          "type": "string"
+      },
+      "RewindPostUri": {},
+      "PurgeHistoryDeleteUri": {
+          "type": "string"
+      },
+      "RestartPostUri": {},
+      "SuspendPostUri": {
+          "type": "string"
+      },
+      "ResumePostUri": {
+          "type": "string"
+      }
+      }
+  },
+      "Cytora-400-APIResponse": {
+        "type": "object",
+        "properties": {
+        "errorCode": {
+            "type": "number"
+        },
+        "errorMessage": {
+            "type": "string"
+        }
+        }
+    },
+    "Cytora-401-APIResponse": {
+        "type": "object",
+        "properties": {
+        "errorCode": {
+            "type": "number"
+        },
+        "errorMessage": {
+            "type": "string"
+        }
+        }
+    },
+    "Cytora-404-APIResponse": {
+        "type": "object",
+        "properties": {
+        "errorCode": {
+            "type": "number"
+        },
+        "errorMessage": {
+            "type": "string"
+        }
+        }
+    },
+    "Cytora-500-APIResponse": {
+        "type": "object",
+        "properties": {
+        "errorCode": {
+            "type": "number"
+        },
+        "errorMessage": {
+            "type": "string"
+        }
+        }
+    }
+    },
+   "tags": []
+  }  

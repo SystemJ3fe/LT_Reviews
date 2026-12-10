@@ -1,0 +1,1050 @@
+{% comment %}
+--------------------------------------------------------------------------------
+Purpose:        ABS Fleet Policy New Booking Transform
+Author:         Dharanesh
+Version:        1.0.0.3 //(Patch) //
+Last Modified:  2026-09-21
+Description:    Updated booking transformation template with corrected field validation and JSON-safe output formatting
+--------------------------------------------------------------------------------
+{% endcomment %}
+
+{%- assign errors = "" -%}
+{%- assign fields = "IN_BC_Specversion,IN_BC_DataSpecversion,IN_BC_DataType,IN_BC_PaymentFrequency,IN_BC_InstallmentRef,IN_BC_InstallmentType,IN_BC_InstallmentIntervalStartDate,IN_BC_InstallmentIntervalEndDate,IN_BC_ParentBookingIDPremiumTax,IN_BC_BookingDirection,IN_BC_AggregationLevel2,PolicyId,IN_BC_BookingCodePremium,IN_BC_BookingGroupId,IN_BC_AppliedPercentagePr,IN_BC_DueDate,PolicyCurrency,IN_BC_BookingCodeTax,IPTRate,IN_BC_ParentBookingIDCommission,IN_BC_Commission,IN_BC_BookingCodeCommission,IN_BC_BookingCodePremiumCommissionTax,IN_BC_GrossPremium,IN_BC_CommissionAmount,IN_BC_DeductionCodeTax,IN_BC_AggregationLevel1" | split: "," -%}
+
+{%- assign correlationId = Correlation-ID -%}
+{%- assign content = Payload -%} 
+{%- for field in fields -%}
+    {%- assign field_value = content[field] -%}
+    {%- if field_value == null -%}
+      {%- assign errors = errors | append: field | append: " is missing. " -%}
+        {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- assign PrivateCarsRequired_fields = "IN_BC_BookingIDPrivateCars,IN_BC_BookingDirectionPremiumPrivateCars,IN_BC_NetPremiumIncCommPrivateCars,IN_BC_BookingDirectionTaxPrivateCars,IN_BC_BookingIDPrivateCarsTax,IN_BC_CausationIDPrivateCars,IN_BC_ReportingSectionPrivateCars,IN_BC_PrivateCarsIPT,IN_BC_BookingIDPrivateCarsCommission,IN_BC_BookingDirectionCommPrivateCars,IN_BC_PrivateCarsCommissionAmount" | split: "," -%}
+{%- assign PrivateCarsRequired= content.IN_BC_HasPrivateCarsSectionYesNo  | downcase -%}
+{%- if PrivateCarsRequired == "yes" -%}
+    {%- for field in PrivateCarsRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+        {%- assign errors = errors | append: field | append: " is missing. " -%}
+            {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign CommercialVehiclesOGRequired_fields = "IN_BC_BookingIDCommercialVehiclesOG,IN_BC_BookingDirectionPremiumCommercialVehiclesOG,IN_BC_NetPremiumIncCommCommercialVehiclesOG,IN_BC_BookingDirectionTaxCommercialVehiclesOG,IN_BC_BookingIDCommercialVehiclesOGTax,IN_BC_CausationIDCommercialVehiclesOG,IN_BC_ReportingSectionCommercialVehiclesOG,IN_BC_CommercialVehiclesOGIPT,IN_BC_BookingIDCommercialVehiclesOGCommission,IN_BC_BookingDirectionCommCommercialVehiclesOG,IN_BC_CommercialVehiclesOGCommissionAmount" | split: "," -%}
+{%- assign CommercialVehiclesOGRequired = content.IN_BC_HasCommercialVehiclesOGSectionYesNo  | downcase -%}
+{%- if CommercialVehiclesOGRequired == "yes" -%}
+    {%- for field in CommercialVehiclesOGRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+            {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign CommercialVehiclesHRRequired_fields = "IN_BC_BookingIDCommercialVehiclesHR,IN_BC_BookingDirectionPremiumCommercialVehiclesHR,IN_BC_NetPremiumIncCommCommercialVehiclesHR,IN_BC_BookingDirectionTaxCommercialVehiclesHR,IN_BC_BookingIDCommercialVehiclesHRTax,IN_BC_CausationIDCommercialVehiclesHR,IN_BC_ReportingSectionCommercialVehiclesHR,IN_BC_CommercialVehiclesHRIPT,IN_BC_BookingIDCommercialVehiclesHRCommission,IN_BC_BookingDirectionCommCommercialVehiclesHR,IN_BC_CommercialVehiclesHRCommissionAmount" | split: "," -%}
+{%- assign CommercialVehiclesHRRequired= content.IN_BC_HasCommercialVehiclesHRSectionYesNo  | downcase -%}
+{%- if CommercialVehiclesHRRequired == "yes" -%}
+    {%- for field in CommercialVehiclesHRRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+            {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign MinibusesCoachesRequired_fields = "IN_BC_BookingIDMinibusesCoaches,IN_BC_BookingDirectionPremiumMinibusesCoaches,IN_BC_NetPremiumIncCommMinibusesCoaches,IN_BC_BookingDirectionTaxMinibusesCoaches,IN_BC_BookingIDMinibusesCoachesTax,IN_BC_CausationIDMinibusesCoaches,IN_BC_ReportingSectionMinibusesCoaches,IN_BC_MinibusesCoachesIPT,IN_BC_BookingIDMinibusesCoachesCommission,IN_BC_BookingDirectionCommMinibusesCoaches,IN_BC_MinibusesCoachesCommissionAmount" | split: "," -%}
+{%- assign MinibusesCoachesRequired= content.IN_BC_HasMinibusesAndCoachesSectionYesNo  | downcase -%}
+{%- if MinibusesCoachesRequired == "yes" -%}
+    {%- for field in MinibusesCoachesRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+               {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign PrivatePublicHireRequired_fields = "IN_BC_BookingIDPrivatePublicHire,IN_BC_BookingDirectionPremiumPrivatePublicHire,IN_BC_NetPremiumIncCommPrivatePublicHire,IN_BC_BookingDirectionTaxPrivatePublicHire,IN_BC_BookingIDPrivatePublicHireTax,IN_BC_CausationIDPrivatePublicHire,IN_BC_ReportingSectionPublicPrivateHire,IN_BC_PrivatePublicHireIPT,IN_BC_BookingIDPrivatePublicHireCommission,IN_BC_BookingDirectionCommPrivatePublicHire,IN_BC_PrivatePublicHireCommissionAmount" | split: "," -%}
+{%- assign PrivatePublicHireRequired= content.IN_BC_HasPrivatePublicHireSectionYesNo  | downcase -%}
+{%- if PrivatePublicHireRequired == "yes" -%}
+    {%- for field in PrivatePublicHireRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+               {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+ {%- assign SpecialTypesRequired_fields = "IN_BC_BookingIDSpecialTypes,IN_BC_BookingDirectionPremiumSpecialTypes,IN_BC_NetPremiumIncCommSpecialTypes,IN_BC_BookingDirectionTaxSpecialTypes,IN_BC_BookingIDSpecialTypesTax,IN_BC_CausationIDSpecialTypes,IN_BC_ReportingSectionSpecialTypes,IN_BC_SpecialTypesIPT,IN_BC_BookingIDSpecialTypesCommission,IN_BC_BookingDirectionCommSpecialTypes,IN_BC_SpecialTypesCommissionAmount" | split: "," -%}
+{%- assign SpecialTypesRequired= content.IN_BC_HasSpecialTypesSectionYesNo  | downcase -%}
+{%- if SpecialTypesRequired == "yes" -%}
+    {%- for field in SpecialTypesRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+               {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign AgriculturalVehiclesRequired_fields = "IN_BC_BookingIDAgriculturalVehicles,IN_BC_BookingDirectionPremiumAgriculturalVehicles,IN_BC_NetPremiumIncCommAgriculturalVehicles,IN_BC_BookingDirectionTaxAgriculturalVehicles,IN_BC_BookingIDAgriculturalVehiclesTax,IN_BC_CausationIDAgriculturalVehicles,IN_BC_ReportingSectionAgriculturalVehicles,IN_BC_AgriculturalVehiclesIPT,IN_BC_BookingIDAgriculturalVehiclesCommission,IN_BC_BookingDirectionCommAgriculturalVehicles,IN_BC_AgriculturalVehiclesCommissionAmount" | split: "," -%}
+{%- assign AgriculturalVehiclesRequired= content.IN_BC_HasAgriculturalVehiclesSectionYesNo  | downcase -%}
+{%- if AgriculturalVehiclesRequired == "yes" -%}
+    {%- for field in AgriculturalVehiclesRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+               {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign TradePlateRequired_fields = "IN_BC_BookingIDTradePlate,IN_BC_BookingDirectionPremiumTradePlate,IN_BC_NetPremiumIncCommTradePlate,IN_BC_BookingDirectionTaxTradePlate,IN_BC_BookingIDTradePlateTax,IN_BC_CausationIDTradePlate,IN_BC_ReportingSectionTradePlate,IN_BC_TradePlateIPT,IN_BC_BookingIDTradePlateCommission,IN_BC_BookingDirectionCommTradePlate,IN_BC_TradePlateCommissionAmount" | split: "," -%}
+{%- assign TradePlateRequired= content.IN_BC_HasTradePlateSectionYesNo  | downcase -%}
+{%- if TradePlateRequired == "yes" -%}
+    {%- for field in TradePlateRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+               {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign TrailersRequired_fields = "IN_BC_BookingIDTrailers,IN_BC_BookingDirectionPremiumTrailers,IN_BC_NetPremiumIncCommTrailers,IN_BC_BookingDirectionTaxTrailers,IN_BC_BookingIDTrailersTax,IN_BC_CausationIDTrailers,IN_BC_ReportingSectionTrailers,IN_BC_TrailersIPT,IN_BC_BookingIDTrailersCommission,IN_BC_BookingDirectionCommTrailers,IN_BC_TrailersCommissionAmount" | split: "," -%}
+{%- assign TrailersRequired= content.IN_BC_HasTrailersSectionYesNo  | downcase -%}
+{%- if TrailersRequired == "yes" -%}
+    {%- for field in TrailersRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+               {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign MotorcyclesRequired_fields = "IN_BC_BookingIDMotorcycles,IN_BC_BookingDirectionPremiumMotorcycles,IN_BC_NetPremiumIncCommMotorcycles,IN_BC_BookingDirectionTaxMotorcycles,IN_BC_BookingIDMotorcyclesTax,IN_BC_CausationIDMotorcycles,IN_BC_ReportingSectionMotorcycles,IN_BC_MotorcyclesIPT,IN_BC_BookingIDMotorcyclesCommission,IN_BC_BookingDirectionCommMotorcycles,IN_BC_MotorcyclesCommissionAmount" | split: "," -%}
+{%- assign MotorcyclesRequired= content.IN_BC_HasMotorcyclesSectionYesNo  | downcase -%}
+{%- if MotorcyclesRequired == "yes" -%}
+    {%- for field in MotorcyclesRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+               {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign CarJockeyingRequired_fields = "IN_BC_BookingIDCarJockeying,IN_BC_BookingDirectionPremiumCarJockeying,IN_BC_NetPremiumIncCommCarJockeying,IN_BC_BookingDirectionTaxCarJockeying,IN_BC_BookingIDCarJockeyingTax,IN_BC_CausationIDCarJockeying,IN_BC_ReportingSectionCarJockeying,IN_BC_CarJockeyingIPT,IN_BC_BookingIDCarJockeyingCommission,IN_BC_BookingDirectionCommCarJockeying,IN_BC_CarJockeyingCommissionAmount" | split: "," -%}
+{%- assign CarJockeyingRequired= content.IN_BC_HasCarJockeyingSectionYesNo  | downcase -%}
+{%- if CarJockeyingRequired == "yes" -%}
+    {%- for field in CarJockeyingRequired_fields -%}
+     {%- assign field_value = content[field] -%}
+     {%- if field_value == null -%}
+       {%- assign errors = errors | append: field | append: " is missing. " -%}
+               {%- elsif field_value == "" -%}
+      {%- assign errors = errors | append: field | append: " is empty. " -%}
+     {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+
+{%- assign newPolicyId = "" -%}
+{%- if content.IsReinstatement == true -%}
+    {%- assign policyIdParts = content.PolicyId | remove_first: '.' | split: '.' -%}
+    {%- assign first = policyIdParts[0] -%}
+    {%- assign middle = content.MTACancellationReinstatement_COUNT | abs | plus: 2 -%}
+    {%- assign last = policyIdParts[2] -%}
+    {%- assign newPolicyId = content.PolicyNumber | append: '.' | append: first | append: '.' | append: middle | append: '.' | append: last -%}
+{%- else -%}
+    {%- assign newPolicyId = content.PolicyNumber | append: content.PolicyId -%}
+{%- endif -%} 
+
+{%- if errors != "" -%}
+    {
+      "status": "error",
+      "message": "{{ errors | strip }}"
+    }
+{%- else -%}
+{
+    "status": "success",
+    "specversion": "{{ content.IN_BC_Specversion }}",
+    "correlationId": "{{ correlationId }}",
+    "data": {
+        "specversion": "{{ content.IN_BC_DataSpecversion }}",
+        "type": "{{ content.IN_BC_DataType }}",
+        "installmentPlan": {
+            "policyRef": "{{ newPolicyId }}",
+            "paymentFrequency": "{{ content.IN_BC_PaymentFrequency }}",
+            "policyInstallments": [
+                {
+                    "installmentId": {{ content.IN_BC_InstallmentRef }},
+                    "installmentType": "{{ content.IN_BC_InstallmentType }}",
+                    "installmentIntervalStartDate": "{{ content.IN_BC_InstallmentIntervalStartDate }}",
+                    "installmentIntervalEndDate": "{{ content.IN_BC_InstallmentIntervalEndDate }}"
+                }
+            ]
+        },
+        "bookingLineList": [
+			{% comment %} PrivateCars  with Premium (include Commission but Net Tax) - Optional based on the PrivateCarsRequired {% endcomment %}
+			{%- if PrivateCarsRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDPrivateCars }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumPrivateCars }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionPrivateCars }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommPrivateCars }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextPrivateCars }}"
+                },
+                {% comment %} PrivateCars  with Premium Tax - Optional based on the PrivateCarsRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDPrivateCarsTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDPrivateCars }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxPrivateCars }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionPrivateCars }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_PrivateCarsIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_TaxPostingTextPrivateCars }}"
+                },
+                {% comment %}  PrivateCars with Commission - Optional based on the PrivateCarsRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDPrivateCarsCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDPrivateCars }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommPrivateCars }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionPrivateCars }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_PrivateCarsCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextPrivateCars }}"
+                },
+                {%- endif -%}
+            {% comment %} CommercialVehiclesOG  with Premium (include Commission but Net Tax) - Optional based on the CommercialVehiclesOGRequired {% endcomment %}
+            {%- if CommercialVehiclesOGRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDCommercialVehiclesOG }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumCommercialVehiclesOG }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesOG }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommCommercialVehiclesOG }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextCommercialVehiclesOG }}"
+                },
+                {% comment %} CommercialVehiclesOG  with Premium Tax - Optional based on the CommercialVehiclesOGRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDCommercialVehiclesOGTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDCommercialVehiclesOG }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxCommercialVehiclesOG }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesOG }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_CommercialVehiclesOGIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_TaxPostingTextCommercialVehiclesOG }}"
+                },
+                {% comment %}  CommercialVehiclesOG with Commission - Optional based on the CommercialVehiclesOGRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDCommercialVehiclesOGCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDCommercialVehiclesOG }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommCommercialVehiclesOG }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesOG }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_CommercialVehiclesOGCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextCommercialVehiclesOG }}"
+                },
+                {%- endif -%}
+			{% comment %} CommercialVehiclesHR with Premium (include Commission but Net Tax) - Optional based on the CommercialVehiclesHRRequired {% endcomment %}
+            {%- if CommercialVehiclesHRRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDCommercialVehiclesHR }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumCommercialVehiclesHR }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesHR }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommCommercialVehiclesHR }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextCommercialVehiclesHR }}"
+                },
+                {% comment %} CommercialVehiclesHR  with Premium Tax - Optional based on the CommercialVehiclesHRRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDCommercialVehiclesHRTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDCommercialVehiclesHR }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxCommercialVehiclesHR }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesHR }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_CommercialVehiclesHRIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_TaxPostingTextCommercialVehiclesHR }}"
+                },
+                {% comment %}  CommercialVehiclesHR with Commission - Optional based on the CommercialVehiclesHRRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDCommercialVehiclesHRCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDCommercialVehiclesHR }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommCommercialVehiclesHR }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionCommercialVehiclesHR }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_CommercialVehiclesHRCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextCommercialVehiclesHR }}"
+                },
+               {%- endif -%}
+			{% comment %} MinibusesCoaches with Premium (include Commission but Net Tax) - Optional based on the MinibusesCoachesRequired {% endcomment %}
+            {%- if MinibusesCoachesRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDMinibusesCoaches }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumMinibusesCoaches }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionMinibusesCoaches }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommMinibusesCoaches }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextMinibusesCoaches }}"
+                },
+                {% comment %} MinibusesCoaches  with Premium Tax - Optional based on the MinibusesCoachesRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDMinibusesCoachesTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDMinibusesCoaches }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxMinibusesCoaches }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionMinibusesCoaches }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_MinibusesCoachesIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_TaxPostingTextMinibusesCoaches }}"
+                },
+                {% comment %}  MinibusesCoaches with Commission - Optional based on the MinibusesCoachesRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDMinibusesCoachesCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDMinibusesCoaches }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommMinibusesCoaches }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionMinibusesCoaches }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_MinibusesCoachesCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextMinibusesCoaches }}"
+                },
+               {%- endif -%}
+
+            {% comment %} PrivatePublicHire with Premium (include Commission but Net Tax) - Optional based on the PrivatePublicHireRequired {% endcomment %}
+            {%- if PrivatePublicHireRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDPrivatePublicHire }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumPrivatePublicHire }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionPublicPrivateHire }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommPrivatePublicHire }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextPrivatePublicHire }}"
+                },
+                {% comment %} PrivatePublicHire  with Premium Tax - Optional based on the PrivatePublicHireRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDPrivatePublicHireTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDPrivatePublicHire }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxPrivatePublicHire }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionPublicPrivateHire }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_PrivatePublicHireIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{IN_BC_TaxPostingTextPrivatePublicHire }}"
+                },
+                {% comment %}  PrivatePublicHire with Commission - Optional based on the PrivatePublicHireRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDPrivatePublicHireCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDPrivatePublicHire }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommPrivatePublicHire }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionPublicPrivateHire }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_PrivatePublicHireCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextPrivatePublicHire }}"
+                },
+               {%- endif -%}
+          {% comment %} SpecialTypes with Premium (include Commission but Net Tax) - Optional based on the SpecialTypesRequired {% endcomment %}
+          {%- if SpecialTypesRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDSpecialTypes }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumSpecialTypes }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionSpecialTypes }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommSpecialTypes }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextSpecialTypes }}"
+                },
+                {% comment %} SpecialTypes  with Premium Tax - Optional based on the SpecialTypesRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDSpecialTypesTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDSpecialTypes }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxSpecialTypes }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionSpecialTypes }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_SpecialTypesIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{IN_BC_TaxPostingTextSpecialTypes }}"
+                },
+                {% comment %}  SpecialTypes with Commission - Optional based on the SpecialTypesRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDSpecialTypesCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDSpecialTypes }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommSpecialTypes }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionSpecialTypes }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_SpecialTypesCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextSpecialTypes }}"
+                },
+               {%- endif -%}
+
+          {% comment %} AgriculturalVehicles with Premium (include Commission but Net Tax) - Optional based on the AgriculturalVehiclesRequired {% endcomment %}
+           {%- if AgriculturalVehiclesRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDAgriculturalVehicles }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumAgriculturalVehicles }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionAgriculturalVehicles }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommAgriculturalVehicles }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextAgriculturalVehicles }}"
+                },
+                {% comment %} AgriculturalVehicles  with Premium Tax - Optional based on the AgriculturalVehiclesRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDAgriculturalVehiclesTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDAgriculturalVehicles }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxAgriculturalVehicles }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionAgriculturalVehicles }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_AgriculturalVehiclesIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{IN_BC_TaxPostingTextAgriculturalVehicles }}"
+                },
+                {% comment %}  AgriculturalVehicles with Commission - Optional based on the AgriculturalVehiclesRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDAgriculturalVehiclesCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDAgriculturalVehicles }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommAgriculturalVehicles }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionAgriculturalVehicles }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_AgriculturalVehiclesCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextAgriculturalVehicles }}"
+                },
+               {%- endif -%}
+          {% comment %} TradePlate with Premium (include Commission but Net Tax) - Optional based on the TradePlateRequired {% endcomment %}
+          {%- if TradePlateRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDTradePlate }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumTradePlate }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionTradePlate }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommTradePlate }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextTradePlate }}"
+                },
+                {% comment %} TradePlate  with Premium Tax - Optional based on the TradePlateRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDTradePlateTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDTradePlate }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxTradePlate }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionTradePlate }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_TradePlateIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{IN_BC_TaxPostingTextTradePlate }}"
+                },
+                {% comment %}  TradePlate with Commission - Optional based on the TradePlateRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDTradePlateCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDTradePlate }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommTradePlate }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionTradePlate }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_TradePlateCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextTradePlate }}"
+                },
+               {%- endif -%}
+          {% comment %} Trailers with Premium (include Commission but Net Tax) - Optional based on the TrailersRequired {% endcomment %}
+          {%- if TrailersRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDTrailers }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumTrailers }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionTrailers }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommTrailers }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextTrailers }}"
+                },
+                {% comment %} Trailers  with Premium Tax - Optional based on the TrailersRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDTrailersTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDTrailers }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxTrailers }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionTrailers }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_TrailersIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{IN_BC_TaxPostingTextTrailers }}"
+                },
+                {% comment %}  Trailers with Commission - Optional based on the TrailersRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDTrailersCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDTrailers }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommTrailers }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionTrailers }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_TrailersCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextTrailers }}"
+                },
+               {%- endif -%}
+          {% comment %} Motorcycles with Premium (include Commission but Net Tax) - Optional based on the MotorcyclesRequired {% endcomment %}
+          {%- if MotorcyclesRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDMotorcycles }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumMotorcycles }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionMotorcycles }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommMotorcycles }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextMotorcycles }}"
+                },
+                {% comment %} Motorcycles  with Premium Tax - Optional based on the MotorcyclesRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDMotorcyclesTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDMotorcycles }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxMotorcycles }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionMotorcycles }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_MotorcyclesIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{IN_BC_TaxPostingTextMotorcycles }}"
+                },
+                {% comment %}  Motorcycles with Commission - Optional based on the MotorcyclesRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDMotorcyclesCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDMotorcycles }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommMotorcycles }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionMotorcycles }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_MotorcyclesCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextMotorcycles }}"
+                },
+               {%- endif -%}
+          {% comment %} CarJockeying with Premium (include Commission but Net Tax) - Optional based on the CarJockeyingRequired {% endcomment %}
+          {%- if CarJockeyingRequired  == "yes" -%} 
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDCarJockeying }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionPremiumCarJockeying }}",
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodePremium }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodePremium }}",
+                    "appliedPercentagePr": {{ content.IN_BC_AppliedPercentagePr }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionCarJockeying }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_NetPremiumIncCommCarJockeying }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_PremiumPostingTextCarJockeying }}"
+                },
+                {% comment %} CarJockeying  with Premium Tax - Optional based on the CarJockeyingRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDCarJockeyingTax }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDCarJockeying }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionTaxCarJockeying }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeTax }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeTax }}",
+                    "appliedPercentagePr": {{ content.IPTRate }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionCarJockeying }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_CarJockeyingIPT }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{IN_BC_TaxPostingTextCarJockeying }}"
+                },
+                {% comment %}  CarJockeying with Commission - Optional based on the CarJockeyingRequired {% endcomment %}
+                {
+                    "bookingId": "{{ content.IN_BC_BookingIDCarJockeyingCommission }}",
+                    "parentBookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                    "causationBookingId": "{{ content.IN_BC_CausationIDCarJockeying }}",
+                    "bookingDirection": "{{ content.IN_BC_BookingDirectionCommCarJockeying }}", 
+                    "aggregationLevel": "{{ content.IN_BC_AggregationLevel2 }}",
+                    "policyRef": "{{ newPolicyId }}",
+                    "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                    "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                    "deductionCode": "{{ content.IN_BC_DeductionCodeCommission }}",
+                    "appliedPercentagePr": {{ content.IN_BC_Commission }},
+                    "recipientPartyId": "{{ content.IN_ABS_SpartaAccountNumber }}",
+                    "country": "{{ content.IN_BC_BookingCallCountry }}",
+                    "reportingSection": "{{ content.IN_BC_ReportingSectionCarJockeying }}",
+                    "oe": "{{ content.AllianzOEIdentifier }}",
+                    "lob": "{{ content.IN_BC_Lob }}",
+                    "product": "{{ content.ProductLongName }}",
+                    "dueDate": "{{ content.IN_BC_DueDate }}",
+                    "currency": "{{ content.PolicyCurrency }}",
+                    "bookingValue": {{ content.IN_BC_CarJockeyingCommissionAmount }},
+                    "installmentRef": {{ content.IN_BC_InstallmentRef }},
+                    "postingText": "{{ content.IN_BC_CommissionPostingTextCarJockeying }}"
+                },
+               {%- endif -%}
+            {% comment %} Mandatory - Default parent booking if for Premium (include Commission but Net Tax) and Premium Tax {% endcomment %}
+            {
+                "bookingId": "{{ content.IN_BC_ParentBookingIDPremiumTax }}",
+                "bookingDirection": "{{ content.IN_BC_BookingDirection }}", 
+                "aggregationLevel": "{{ content.IN_BC_AggregationLevel1 }}",
+                "policyRef": "{{ newPolicyId }}",
+                "bookingCode": "{{ content.IN_BC_BookingCodePremiumCommissionTax }}",
+                "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                "country": "{{ content.IN_BC_BookingCallCountry }}",
+                "oe": "{{ content.AllianzOEIdentifier }}",
+                "lob": "{{ content.IN_BC_Lob }}",
+                "product": "{{ content.ProductLongName }}",
+                "postingText": "{{ content.IN_BC_PolicyLevelPremiumAndTaxPostingText }}",
+                "dueDate": "{{ content.IN_BC_DueDate }}",
+                "currency": "{{ content.PolicyCurrency }}",
+                "bookingValue": {{ content.IN_BC_GrossPremium }},
+                "installmentRef": {{ content.IN_BC_InstallmentRef }}
+            },
+            {% comment %}  Mandatory - Default parent booking if for Commission {% endcomment %}
+            {
+                "bookingId": "{{ content.IN_BC_ParentBookingIDCommission }}",
+                "bookingDirection": "{{ content.IN_BC_BookingDirectionCommission }}", 
+                "aggregationLevel": "{{ content.IN_BC_AggregationLevel1 }}",
+                "policyRef": "{{ newPolicyId }}",
+                "bookingCode": "{{ content.IN_BC_BookingCodeCommission }}",
+                "bookingGroupId": "{{ content.IN_BC_BookingGroupId }}",
+                "country": "{{ content.IN_BC_BookingCallCountry }}",
+                "oe": "{{ content.AllianzOEIdentifier }}",
+                "lob": "{{ content.IN_BC_Lob }}",
+                "product": "{{ content.ProductLongName }}",
+                "postingText": "{{ content.IN_BC_PolicyLevelCommissionPostingText }}",
+                "dueDate": "{{ content.IN_BC_DueDate }}",
+                "currency": "{{ content.PolicyCurrency }}",
+                "bookingValue": {{ content.IN_BC_CommissionAmount }},
+                "installmentRef": {{ content.IN_BC_InstallmentRef }}
+            }
+    
+        ]
+    }
+}
+{%- endif -%}

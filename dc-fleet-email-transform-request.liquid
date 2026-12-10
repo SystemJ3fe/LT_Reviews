@@ -1,0 +1,163 @@
+{% comment %} 
+--------------------------------------------------------------------------------
+Purpose:        DocsandComms Document Email Request Transform 
+Author:         Dharanesh
+Version:        1.0.0.1 //(Minor) //
+Last Modified:  2026-06-01
+Description:    Updated - the BlobName in the .liquid mapping to complete the DocsandComms Document Email Request transformation as required.
+-------------------------------------------------------------------------------- 
+{% endcomment %}
+{%- assign createdFrom = createdFrom | downcase -%}
+{%- assign SaleStage = SaleStage | downcase -%}
+{%- assign PolicyNumberOrQuoteRef = BusinessObjectId -%}
+{%- assign metadata = input.data.documentInfo.extEntity.metadata -%}
+{
+  "type": "allianz.events.cisl.emails.CreateElectronicMail",
+  "source": "12",
+  "id": "{{ input.id }}",
+  "time": "{{ input.time }}",
+  "correlationId": "{{ input.correlationId }}",
+  "transactionId": "{{ input.transactionId }}",
+  "data": {
+    "type": "allianz.events.cisl.emails.create.electronicmail",
+    "email": {
+      "classId": "com.allianz.cisl.core.document.Email",
+      "attachment": [
+        {%- assign allDocumentIds = "" -%}
+        {%- for doc in documents -%}
+        {%- assign name = doc.DocumentName | downcase -%}
+        {% comment %} Attach only schedule/certificate/declaration documents {% endcomment %}
+        {%- if name contains "schedule" or name contains "certificate" or name contains "declarationstatement" -%}
+          {%- if allDocumentIds == "" -%}
+            {%- assign allDocumentIds = doc.DocumentId -%}
+          {%- else -%}
+            {%- assign allDocumentIds = allDocumentIds | append: "," | append: doc.DocumentId -%}
+         {%- endif -%}
+        {%- endif -%}
+        {%- endfor -%}
+        {%- assign documentIdsArray = allDocumentIds | split: "," -%}
+        {%- for docId in documentIdsArray -%}
+             {
+                "classId": "com.allianz.cisl.core.document.Document",
+                "byteSize": 0,
+                "self": "{{ docId }}"
+             }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ],
+      "documentLink": {
+        "classId": "com.allianz.cisl.core.document.Document",
+        "byteSize": 0,
+        {% comment %} Link confirmation/cover letter document {% endcomment %}
+        {%- assign allDocumentIds = "" -%}
+        {%- for doc in documents -%}
+        {%- assign name = doc.DocumentName | downcase -%}
+        {%- if name contains "confirmation" or name contains "coverletter" -%}
+        "self": "{{ doc.DocumentId }}",
+        {%- endif -%}
+        {%- endfor -%}
+        {% if createdFrom == "newbusiness" and SaleStage == "quote" %}
+            {% assign documentClassificationDetail = 160 %}
+            {% assign SubjectLine =  InsuredName | append:" - " | append: PolicyNumberOrQuoteRef | append:" - " | append: "Motor Fleet Quote" %}
+        {% elsif createdFrom == "mta" and SaleStage == "quote" %}
+            {% assign documentClassificationDetail = 160 %}
+            {% assign SubjectLine =  InsuredName | append:" - " | append: PolicyNumberOrQuoteRef | append:" - " | append: "Motor Fleet Amendment Quote" %}
+        {% elsif createdFrom == "newbusiness"and SaleStage == "salecomplete" %}
+            {% assign documentClassificationDetail = 52 %}  
+            {% assign SubjectLine =  InsuredName | append:" - " | append: PolicyNumberOrQuoteRef | append:" - " | append: "Motor Fleet Policy" %}
+        {% elsif createdFrom == "mta" and SaleStage == "salecomplete" %}
+           {% assign documentClassificationDetail = 162 %} 
+           {% assign SubjectLine =  InsuredName | append:" - " | append: PolicyNumberOrQuoteRef | append:" - " | append: "Motor Fleet Policy Amendment" %}
+        {% elsif createdFrom == "cancellation"  %}
+          {% if  SaleStage == "cancelled" or SaleStage == "cancelscheduled" or SaleStage == "cancelfromrenewal" or SaleStage == "cancelfrominception" %}
+           {% assign documentClassificationDetail = 164 %}  
+           {% assign SubjectLine =  InsuredName | append:" - " | append: PolicyNumberOrQuoteRef | append:" - " | append: "Motor Fleet Policy Cancellation" %}
+          {% endif %}
+        {% endif %}
+        "documentClassificationDetail": "{{ documentClassificationDetail }}",
+        "extEntity": {
+          "classId": "com.allianz.cisl.ext.extdocument.ExtDocumentInfo",
+          "insuranceBrandInfo": {
+            "classId": "com.allianz.cisl.ext.extcontract.ExtInsuranceBrand",
+            "insuranceBrandName": "1",
+            "insuranceBrandOwner": "16",
+            "lineOfBusiness": "2"
+          },
+        {% comment %} Pass-through metadata from original document {% endcomment %}
+          "metadata": [
+            {
+              "label": "fileName",
+              "value": "emaildocument"
+            },
+            {
+              "label": "direction",
+              "value": "A"
+            },
+            {
+              "label": "deliveryMethod",
+              "value": "I"
+            },
+            {
+              "label": "PackageId",
+              "value": "{{ PackageId }}"
+            },
+            {
+              "label": "QuoteRef",
+              "value": "{{ QuoteRef }}"
+            },
+            {
+              "label": "isEmailSent",
+              "value": "true"
+            },
+            {
+              "label": "EmailRequired",
+              "value": "True"
+            },
+            {
+                "label": "ProductName",
+                "value": "{{ ProductName }}"
+            },
+            {
+              "label": "DocumentCorrelationId",
+              "value": "{{ DocumentCorrelationId }}"
+            },
+            {
+                "label": "DocumentReferenceID",
+                "value": "{{ EmailDocumentReferenceId }}"
+            },
+            {
+                "label": "BlobName",
+                "value": "{{ BlobName }}"
+            },
+            {
+              "label": "businessDomain",
+              "value": "{%- assign domain = "" -%}{%- for data in metadata -%}{%- if data.label == 'businessDomain' -%}{%- assign domain = data.value -%}{%- endif -%}{%- endfor -%}{{ domain }}"
+            },
+            {
+              "label": "documentType",
+              "value": "{%- assign doctype = "" -%}{%- for data in metadata -%}{%- if data.label == 'documentType' -%}{%- assign doctype = data.value -%}{%- endif -%}{%- endfor -%}{{ doctype }}"
+            },
+            {
+              "label": "businessObjectId",
+              "value": "{%- assign id = "" -%}{%- for data in metadata -%}{%- if data.label == 'businessObjectId' -%}{%- assign id = data.value -%}{%- endif -%}{%- endfor -%}{{ id }}"
+            }
+          ]
+        }
+      },
+    {% comment %} Email sender details {% endcomment %}
+      "extEntity": {
+        "classId": "com.allianz.cisl.ext.extdocument.ExtEmail",
+        "senderNames": [
+          "{{ SalespersonName }}"
+        ]
+      },
+      "subject": "{{ SubjectLine }}",
+      "to": [
+        "{{ SalespersonEmail }}"
+      ],
+      "from": [
+        "{{ EmailAddress }}"
+      ]
+    }
+  },
+  "datacontenttype": "application/json"
+}

@@ -1,0 +1,59 @@
+{%- assign errors = "" -%}
+{%- assign content = content.docsandcomms -%}
+{%- assign Fields = "PolicyCorrespondanceName,CompanyName,PolicyNumber,ProductDescription,IN_AOMS_CancellationDate,SalespersonEmail,SalespersonName" | Split: "," -%}
+    {%-  for field in Fields -%}
+     {%- assign field_value = content[field] -%}
+     {%-  if field_value == null or field_value == ""  -%}
+     {%- assign errors = errors | Append: field | Append: " is missing or empty. " -%}
+  	 {%-  endif  -%}
+    {%-  endfor  -%}
+
+{%- if errors != "" -%} 
+<Response>
+	<Status>error</Status>
+	<Message>{{ errors | Strip }}</Message>
+</Response> 
+{%- else -%}
+<Response>
+<Status>success</Status>
+  <CancellationConfirmationModel>
+    <Broker>
+        <BrokerContactName>
+            <FirstName>{{content.PolicyCorrespondanceName}}</FirstName>
+        </BrokerContactName>
+    </Broker>
+    <InsurancePolicy>
+        <PartyRoleInAgreement>
+            <Party>
+                <Organisation>
+                    <DefaultOrganisationName>{{content.CompanyName}}</DefaultOrganisationName>
+                </Organisation>
+            </Party>
+        </PartyRoleInAgreement>
+    </InsurancePolicy>
+    <InsuranceAgreementDetails>
+        <AgreementReference>{{content.PolicyNumber}}</AgreementReference>
+        <InsuranceProduct>
+            <ProductDescription>{{content.ProductDescription}}</ProductDescription>
+        </InsuranceProduct>
+        <AgreementCancellationDate>{{content.IN_AOMS_CancellationDate | Date: "yyyy-MM-ddThh:mm:ss" }}</AgreementCancellationDate>
+    </InsuranceAgreementDetails>
+    {%- if content.IN_AOMS_ReturnPremium != null and content.IN_AOMS_ReturnPremium != "" -%}
+      <ReturnPremium>{{content.IN_AOMS_ReturnPremium}}</ReturnPremium>
+    {%- endif -%}
+    {%- if content.IN_AOMS_ReturnPremiumTax != null and content.IN_AOMS_ReturnPremiumTax != "" -%}
+      <ReturnPremiumTax>{{content.IN_AOMS_ReturnPremiumTax}}</ReturnPremiumTax>
+    {%- endif -%}
+    {%- if content.IN_AOMS_TotalReturnPremium != null and content.IN_AOMS_TotalReturnPremium != "" -%}
+      <TotalReturnPremium>{{ content.IN_AOMS_TotalReturnPremium }}</TotalReturnPremium> 
+    {%- endif -%} 
+    <UnderWriter>
+        <Email>{{content.SalespersonEmail}}</Email>
+        <IndividualNameBasic>
+            <FirstName>{{content.SalespersonName}}</FirstName>
+        </IndividualNameBasic>
+    </UnderWriter>
+    </CancellationConfirmationModel>
+</Response>
+{%- endif -%}
+           

@@ -1,0 +1,18 @@
+{
+  "HasPrivateCarsCluster": 0,
+  "OUT_Radar_ActualPremiumPrivateCars": 0,
+  "HasCommercialVehiclesHRCluster": 0,
+  "OUT_Radar_ActualPremiumCommercialVehiclesHR": 0,
+  "HasCarriageOfPassengersClassOfUse": 0,
+  "HasCarriageOfGoodsClassOfUse": 0,
+  "IN_AOMS_VehicleTypeGroup1": [],
+  "IN_AOMS_VehicleTypeGroup2": [],
+  "IN_AOMS_VehicleTypeGroup3": [],
+  "IN_AOMS_VehicleTypeGroup4": [],
+  "IN_AOMS_VehicleTypeGroup5": [],
+  "IN_AOMS_VehicleTypeGroup6": [],
+  "IN_AOMS_VehicleTypeGroup7": [],
+  "IN_AOMS_VehicleTypeGroup8": [],
+  "IN_AOMS_VehicleTypeGroup9": [],
+  "Declarations": []
+}

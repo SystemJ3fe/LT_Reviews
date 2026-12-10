@@ -1,0 +1,64 @@
+{%- assign Broker = content[0] -%}
+{%- assign Partner = content[1] -%}
+{%- assign Commission_Prefix = content[2] -%}
+{%- assign account_no = "" -%}
+{%- assign org_unit_code = "" -%}
+{%- assign current_identifiers_identifierType = "" -%}
+{%- assign current_identifiers_identifier = "" -%}
+{%- assign current_typeIdentifier_identifier = "" -%}
+{%- assign BrokerStandardCommission = "" -%}
+{%- assign CommissionUpperLimit = "" -%}
+{%- assign bds_id_agent_group = "" -%}
+{%- assign bds_id_agent = "" -%}
+{%- assign warning = "" -%}
+
+{%- if Broker.attributes and Broker.attributes.size > 0 and Broker.attributes[0].identifiers and Broker.attributes[0].identifiers.size > 0 -%}
+  {%- assign current_identifiers_identifierType = Broker.attributes[0].identifiers[0].identifierType -%}
+  {%- assign current_identifiers_identifier = Broker.attributes[0].identifiers[0].identifier -%}
+{%- endif -%}
+
+{%- for orgUnit in Broker.orgUnits -%}
+	{%- for requiredIdentifier in orgUnit.requiredIdentifiers -%}
+		{%- if requiredIdentifier.identifierType == "ORG_UNIT_CODE" -%}
+			{%- assign org_unit_code = requiredIdentifier.identifier | Strip -%}
+		{%- endif -%}
+	{%- endfor -%}
+{%- endfor -%}
+
+{%- for identifier in Broker.identifiers -%}
+	{%- if identifier.identifierType == "ACCOUNT_NO" -%}
+		{%- assign account_no = identifier.identifier | Strip -%}
+	{%- endif -%}
+	{%- if identifier.identifierType == "BDS_ID_AGENT" -%}
+		{%- assign bds_id_agent = identifier.identifier | Strip -%}
+	{%- endif -%}
+	{%- if identifier.identifierType == "BDS_ID_AGENT_GROUP" -%}
+		{%- assign bds_id_agent_group = identifier.identifier | Strip -%}
+	{%- endif -%}
+{%- endfor -%}
+{	
+    "SpartaPartnerID": {{ Partner.id }},
+    "BrokerAccountNumber": {{ account_no }},
+    "BrokerName": "{{ Partner.name }}",
+    "BrokerGroupNumber": {{ bds_id_agent_group }},
+    "AgentNumber": {{ bds_id_agent }},
+    "Out_Sparta_BranchCode": {{ org_unit_code }},
+    "BrokerAddressLine1": "{{ Partner.addresses[0].street }}",
+    "BrokerAddressLine2": "{{ Partner.addresses[0].houseNo }}",
+    "BrokerCity": "{{ Partner.addresses[0].city }}",
+    "BrokerPostcode": "{{ Partner.addresses[0].postCode }}",
+    {%- if current_identifiers_identifierType == "PREFIX" And current_identifiers_identifier == Commission_Prefix -%}
+      {%- for attributeValue in Broker.attributes[0].attributeValues -%}
+        {%- assign current_typeIdentifier_identifier = attributeValue.typeIdentifiers[0].identifier -%}
+        {%- if current_typeIdentifier_identifier == "NEW_BUSINESS" -%}
+          "CommissionUpperLimit": {{ attributeValue.high }},
+          "BrokerStandardCommission": {{ attributeValue.assignedValue }},
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      "warning_message": "No commission value identified for the provided prefix code: {{ Commission_Prefix }}.",
+    {%- endif -%}
+    "AccountValidFrom": "{{ Broker.accountBegin }}",
+    "AccountValidUntil": "{{ Broker.accountEnd }}",
+    "Out_Sparta_AccountName": "{{ Broker.name }}"
+}

@@ -1,0 +1,17 @@
+{
+  "Vehicle": [
+    {%- for vehicle in Content %}
+    {
+      {%- for vehicle in vehicle.Vehicles -%}
+        "{{ vehicle[0] }}" : "{{ vehicle[1] }}",
+      {%- endfor -%}
+      {%- for PEDetails in vehicle.PEVehicles -%}
+        {%- if PEDetails[0] != "ItemId" and PEDetails[0] != "EnrichmentState" -%}
+        "_PE_{{ PEDetails[0] }}" : "{{ PEDetails[1] }}"{% unless forloop.last %},{% endunless %}
+        {%- endif -%}
+      {%- endfor -%}
+    }
+    {%- unless forloop.last %}, {% endunless %}
+    {% endfor %}
+  ]
+}

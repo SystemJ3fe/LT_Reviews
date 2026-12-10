@@ -1,0 +1,51 @@
+{%- assign certvalue = content.certificatevalue | Downcase -%}
+{%- assign createdfrom = content.docsandcomms.CreatedFrom | Downcase -%}
+{%- assign errors = "" -%}
+{% comment %} Assigning the mandatory fields for validation {% endcomment %}
+{%- assign Fields = "IN_AOMS_PolicyEffectiveDate,IN_AOMS_PolicyLapseDateCustom,PolicyNumber,CompanyName" | Split: "," -%}
+{%- for field in Fields -%}
+  {%- assign field_value = content.docsandcomms[field] -%}
+  {%- if field_value == null or field_value == "" -%}
+    {%- assign errors = errors | Append: field | Append: " is missing or empty. " -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if errors != "" -%}
+<Response>
+  <Status>error</Status>
+  <Message>{{ errors | Strip }}</Message>
+</Response>
+{%- else -%}
+<Response>
+  <Status>success</Status>
+  <InsurancePolicy>
+    {% comment %} Prints vehicle registration number based on dynamic certificate key  {% endcomment %}
+    {%- if certvalue == "certificate600s" or certvalue == "certificate601s" or certvalue == "certificate602s" or certvalue == "certificate603s" or certvalue == "certificate604s" or certvalue == "certificate605s" or certvalue == "certificate680" -%}
+      {%- assign var = content.certificatevalue | Append: "VehicleRegistration" -%}
+      <VehicleRegistrationNumber>{{ content.docsandcomms[var] }}</VehicleRegistrationNumber> 
+    {%- endif -%}
+    <EffectiveFromDate>{{ content.docsandcomms.IN_AOMS_PolicyEffectiveDate | Date: "yyyy-MM-ddThh:mm:ss"  }}</EffectiveFromDate>
+    {%- if createdfrom == "mta" -%}
+    <EffectiveFromTime>{{ content.docsandcomms.IN_AOMS_EffectiveChangeDateTime }}</EffectiveFromTime>
+    {%- elsif createdfrom == "newbusiness" -%}
+    <EffectiveFromTime>{{ content.docsandcomms.IN_AOMS_InceptionDateTime }}</EffectiveFromTime>
+    {%- endif -%}
+    <EffectiveToDate>{{ content.docsandcomms.IN_AOMS_PolicyLapseDateCustom | Date: "yyyy-MM-ddThh:mm:ss"  }}</EffectiveToDate> 
+    <EffectiveToTime>{{ content.docsandcomms.IN_AOMS_PolicyLapseDateTime }}</EffectiveToTime>
+    <Certificate>
+      <CertificateReferenceNumber>{{ content.docsandcomms.PolicyNumber }}</CertificateReferenceNumber>
+    </Certificate>
+    <Party>
+      <Organisation>
+        <DefaultOrganisationName>{{ content.docsandcomms.CompanyName }}</DefaultOrganisationName>
+      </Organisation>
+    </Party>
+    {% comment %} Loops through DriversInformation and prints dynamic driver name field based on certificate {% endcomment %}
+    {%- if certvalue == "certificate603s" or certvalue == "certificate604s" or certvalue == "certificate605s" -%}
+    <DriverName>
+      <FirstName>Max</FirstName>
+    </DriverName>
+    {%- endif -%}
+  </InsurancePolicy>
+</Response>
+{%- endif -%}
+ 

@@ -1,0 +1,31 @@
+{
+"VLSVehicles":[
+{
+    "ItemId": "{{ content.ItemId }}",
+    "VLSBodyType": "{{ content.characteristics.bodyType }}",
+    "VLSDateOfManufacture": "{{ content.characteristics.constructionDate }}",
+    "VLSCubicCapacity": "{{ content.characteristics.cubicCapacity }}",
+    "VLSFuelType": "{{ content.characteristics.fuelType }}",
+    "VLSModelDetail": "{{ content.characteristics.modelDetail}}",
+	
+    {%- if content.characteristics.numberOfSeats == null or content.characteristics.numberOfSeats == "" -%}
+    "VLSNumberOfSeats":0,
+        {%- else -%}
+    "VLSNumberOfSeats":"{{ content.characteristics.numberOfSeats }}",
+    {%- endif -%}
+
+    {%- if content.characteristics.tare == null or content.characteristics.tare == "" -%}
+    "VLSTare":0,
+        {%- else -%}
+    "VLSTare":"{{ content.characteristics.tare}}",
+    {%- endif -%}
+
+    "VLSVehicleBrand": "{{ content.characteristics.vehicleBrand}}",
+    "VLSDescription": "{{ content.description }}",
+    "VLSABIGroup": "{{ content.extEntity.insuranceGroupRating }}",
+    "VLSABICode": "{{ content.extEntity.insuranceVehicleCode }}",
+    "VLSDateFirstRegistered": "{{ content.registrationInformation.firstRegistrationDate }}",
+    "VLSRegistrationNumber":"{{ content.VehicleRegistrationNumber }}"
+}
+]
+}

@@ -1,0 +1,197 @@
+{%- assign errors = "" -%}
+{% comment %}Validate Mandatory Fields for Declaration {% endcomment %}
+{% assign docsandcomms = content.docsandcomms %}
+{%- assign Fields = "CompanyName,PolicyNumber,IN_AOMS_PolicyEffectiveDate,IN_AOMS_PolicyLapseDateCustom,DeclarationFrequency,BrokerName,FutureAnnualPremExcIPT,IPTAmount,FutureAnnualPremIncIPT,DeclarationStartDate,DeclarationEndDate" | Split: "," -%}
+{%- for field in Fields -%}
+  {%- assign field_value = docsandcomms[field] -%}
+  {%- if field_value == null or field_value == "" -%}
+    {%- assign errors = errors | Append: field | Append: " is missing or empty. " -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if errors != "" -%}
+{% comment %} If errors exist, return an error response {% endcomment %}
+<Response>
+  <Status>error</Status>
+  <Message>{{ errors | Strip }}</Message>
+</Response>
+{%- else -%}
+{% comment %} Otherwise, returns a success XML response based on Declaration Type {% endcomment %}
+<Response>
+  <Status>success</Status>
+  {% comment %} Map the Declaration Fields {% endcomment %}
+  <PolicyDocumentModel>
+    <Header>
+      <EventTimeStamp>{{ "now" | Date: "yyyy-MM-ddThh:mm:ss" | Escape }}</EventTimeStamp>
+    </Header>
+    <InsurancePolicy>
+      <MarketableProduct>
+        <ProductDescription>{{ docsandcomms.ProductDescription }}</ProductDescription>
+      </MarketableProduct>
+      <PartyRoleInAgreement>
+        <Party>
+          <Organisation>
+            <DefaultOrganisationName>{{ docsandcomms.CompanyName }}</DefaultOrganisationName>
+          </Organisation>
+        </Party>
+      </PartyRoleInAgreement>
+      <AgreementReferenceNumber>{{ docsandcomms.PolicyNumber }}</AgreementReferenceNumber>
+      <DeclarationDetail>
+        <DeclarationFrequency>{{ docsandcomms.DeclarationFrequency }}</DeclarationFrequency>
+        <EffectiveFromDate>{{ docsandcomms.IN_AOMS_PolicyEffectiveDate | Date: "yyyy-MM-dd" }}</EffectiveFromDate>
+        <EffectiveToDate>{{ docsandcomms.IN_AOMS_PolicyLapseDateCustom | Date: "yyyy-MM-dd" }}</EffectiveToDate>
+      </DeclarationDetail>
+      <Broker>
+        <BrokerName>{{ docsandcomms.BrokerName }}</BrokerName>
+      </Broker>
+      <RatingAdjustmentCondition>
+        <ClauseReference>{{ docsandcomms.IN_AOMS_AdjustmentClauseReference }}</ClauseReference>
+        <ApplicableRateType>{{ docsandcomms.TempVehicleChargeBasis }}</ApplicableRateType>
+        {%- if docsandcomms.TempVehicleChargeBasis == "Pro rata" -%}
+          <ApplicableRates>
+            <ApplicableRate>{{ docsandcomms.ExposurePremiumAdjustmentMinimumRateProRata }}</ApplicableRate>
+          </ApplicableRates>
+        {%- else -%}
+          <ApplicableRates>
+            <ApplicableRate>{{ docsandcomms.ExpoPremAdjustDailyRateUpToFiveDays }}</ApplicableRate>
+            <ApplicableRate>{{ docsandcomms.ExpoPremAdjustDailyRateAfterFiveDays }}</ApplicableRate>
+            <ApplicableRate>{{ docsandcomms.ExposurePremiumAdjustmentMinimumRateVehRate }}</ApplicableRate>
+          </ApplicableRates>
+        {%- endif -%}
+      </RatingAdjustmentCondition>
+      <AdditionalPremium>{{ docsandcomms.IN_AOMS_AdditionalPremium }}</AdditionalPremium>
+      <AdditionalPremiumTax>{{ docsandcomms.IN_AOMS_AdditionalPremiumTax }}</AdditionalPremiumTax>
+      <TotalAdditionalPremium>{{ docsandcomms.IN_AOMS_TotalAdditionalPremium }}</TotalAdditionalPremium>
+      <ReturnPremium>{{ docsandcomms.IN_AOMS_ReturnPremium }}</ReturnPremium>
+      <ReturnPremiumTax>{{ docsandcomms.IN_AOMS_ReturnPremiumTax }}</ReturnPremiumTax>
+      <TotalReturnPremium>{{ docsandcomms.IN_AOMS_TotalReturnPremium }}</TotalReturnPremium>
+      <AnnualPremium>{{ docsandcomms.FutureAnnualPremExcIPT }}</AnnualPremium>
+      <AnnualPremiumTax>{{ docsandcomms.IPTAmount }}</AnnualPremiumTax>
+      <TotalAnnualPremium>{{ docsandcomms.FutureAnnualPremIncIPT }}</TotalAnnualPremium>
+      <Note>
+        <NoteDetail>{{ docsandcomms.PolicySubjectivities }}</NoteDetail>
+      </Note>
+
+      {% comment %} Calculate and Validate input Declarations array size {% endcomment %}
+      {%- assign DeclarationsSize = docsandcomms.Declarations | Size -%}
+      {%- if DeclarationsSize != 0 -%}
+      <Cover>
+        {%- assign allPolicyDecsChange = '' -%}
+        {%- for PolicyDecsChange in docsandcomms.Declarations -%}
+          {%- assign type = PolicyDecsChange.IN_AOMS_PolicyDecsChange | Strip -%}
+          {%- if type != '' -%}
+            {%- assign allPolicyDecsChange = allPolicyDecsChange | Append: type | Append: ',' -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- assign unique_PolicyDecsChange = allPolicyDecsChange | Split: ',' | Uniq | Reject: '' -%}
+        {% comment %} Loop through the Declaration Data {% endcomment %}
+        {%- for item in unique_PolicyDecsChange -%}
+          <StructuralComponent>
+            <Exposure>
+              <ExposureType>{{ item }}</ExposureType>
+              {%- if item == "Addition" or item == "Deletion" or docsandcomms.TempVehicleChargeBasis == "Pro rata" -%}
+                {%- for PolicyDecsChange in docsandcomms.Declarations -%}
+                  {%- if PolicyDecsChange.IN_AOMS_PolicyDecsChange == "Addition" and item == PolicyDecsChange.IN_AOMS_PolicyDecsChange -%}
+                    <VehicleGroup>
+                      <VehicleType>{{ PolicyDecsChange.IN_AOMS_PolicyDecsVehicleType }}</VehicleType>
+                      <NumberOfVehicles>{{ PolicyDecsChange.IN_AOMS_PolicyDecsCountVehicles }}</NumberOfVehicles>
+                      <AnnualRatePerVehicle>{{ PolicyDecsChange.IN_AOMS_PolicyDecsAdjustedRatePerVehicle }}</AnnualRatePerVehicle>
+                      <RateAdjustmentPercentage>{{ PolicyDecsChange.IN_AOMS_PolicyDecsAdjustment }}</RateAdjustmentPercentage>
+                      <AdjustedAnnualPremiumPerVehicle>{{ PolicyDecsChange.IN_AOMS_PolicyDecsActualPremium }}</AdjustedAnnualPremiumPerVehicle>
+                      <TotalAmount>{{ PolicyDecsChange.IN_AOMS_PolicyDecsTotalExIPT }}</TotalAmount>
+                    </VehicleGroup>
+                  {%- elsif PolicyDecsChange.IN_AOMS_PolicyDecsChange == "Deletion" and item == PolicyDecsChange.IN_AOMS_PolicyDecsChange -%}
+                    <VehicleGroup>
+                      <VehicleType>{{ PolicyDecsChange.IN_AOMS_PolicyDecsVehicleType }}</VehicleType>
+                      <NumberOfVehicles>{{ PolicyDecsChange.IN_AOMS_PolicyDecsCountVehicles }}</NumberOfVehicles>
+                      <AnnualRatePerVehicle>{{ PolicyDecsChange.IN_AOMS_PolicyDecsActualPremium }}</AnnualRatePerVehicle>
+                      <RateAdjustmentPercentage>{{ PolicyDecsChange.IN_AOMS_PolicyDecsAdjustment }}</RateAdjustmentPercentage>
+                      <AdjustedAnnualPremiumPerVehicle>{{ PolicyDecsChange.IN_AOMS_PolicyDecsAdjustedRatePerVehicle }}</AdjustedAnnualPremiumPerVehicle>
+                      <TotalAmount>{{ PolicyDecsChange.IN_AOMS_PolicyDecsTotalExIPT }}</TotalAmount>
+                    </VehicleGroup>
+                  {%- elsif docsandcomms.TempVehicleChargeBasis == "Pro rata" and item != "Addition" and item != "Deletion" and PolicyDecsChange.IN_AOMS_PolicyDecsChange != "Addition" and PolicyDecsChange.IN_AOMS_PolicyDecsChange != "Deletion" -%}
+                    <VehicleGroup>
+                      <VehicleType>{{ PolicyDecsChange.IN_AOMS_PolicyDecsVehicleType }}</VehicleType>
+                      <NumberOfDays>{{ PolicyDecsChange.IN_AOMS_PolicyDecsTAVNoOfDays }}</NumberOfDays>
+                      <AnnualRatePerVehicle>{{ PolicyDecsChange.IN_AOMS_PolicyDecsActualPremium }}</AnnualRatePerVehicle>
+                      <DailyRate>{{ PolicyDecsChange.IN_AOMS_PolicyDecsTAVDailyRate }}</DailyRate>
+                      <TotalAmount>{{ PolicyDecsChange.IN_AOMS_PolicyDecsTotalExIPT }}</TotalAmount>
+                    </VehicleGroup>
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- else -%}
+                <VehicleGroup>
+                  <NumberOfDays>{{ docsandcomms.IN_AOMS_PolicyDecsDailyRateUpToFiveNoOfDays }}</NumberOfDays>
+                  <TAVHireRate>{{ docsandcomms.ExposurePremiumAdjustmentDailyRateUpToFiveDays }}</TAVHireRate>
+                  <TotalAmount>{{ docsandcomms.IN_AOMS_PolicyDecsUpToFiveDaysTotalExIPT }}</TotalAmount>
+                </VehicleGroup>
+                <VehicleGroup>
+                  <NumberOfDays>{{ docsandcomms.IN_AOMS_PolicyDecsDailyRateAfterFiveNoOfDays }}</NumberOfDays>
+                  <TAVHireRate>{{ docsandcomms.ExposurePremiumAdjustmentDailyRateAfterFiveDays }}</TAVHireRate>
+                  <TotalAmount>{{ docsandcomms.IN_AOMS_PolicyDecsAfterFiveDaysTotalExIPT }}</TotalAmount>
+                </VehicleGroup>
+              {%- endif -%}
+
+              {%- if item == "Addition" -%}
+                <TotalExposureAmount>{{ docsandcomms.IN_AOMS_PolicyDecsAddTotalExIPTSum }}</TotalExposureAmount>
+              {%- elsif item == "Deletion" -%}
+                <TotalExposureAmount>{{ docsandcomms.IN_AOMS_PolicyDecsTotalExIPTSum }}</TotalExposureAmount>
+              {%- elsif docsandcomms.TempVehicleChargeBasis == "Pro rata" and item != "Addition" and item != "Deletion" -%}
+                <TotalExposureAmount>{{ docsandcomms.IN_AOMS_PolicyDecsTAVTotalExIPTSum }}</TotalExposureAmount>
+              {%- else -%}
+                <TotalExposureAmount>{{ docsandcomms.IN_AOMS_PolicyDecsDailyRateTotalExIPTSum }}</TotalExposureAmount>
+              {%- endif -%}
+            </Exposure>
+          </StructuralComponent>
+        {%- endfor -%}
+
+        {% comment %} Loop through the Vehicle Data {% endcomment %}
+        {%- for coverPeriod in content.CoverPeriod -%}
+          {%- for vehicle_item in docsandcomms.Vehicle -%}
+            {%- if coverPeriod.VehicleId == vehicle_item.itemId -%}
+              <StructuralComponent>
+                <Exposure>
+                  <Vehicle>
+                    <VehicleType>{{ coverPeriod.Vehicle_vehicleType }}</VehicleType>
+                    <CoverTypeCode>{{ coverPeriod.coverType }}</CoverTypeCode>
+                    {%- assign coverStartDate = coverPeriod.coverStartDate | Date: "yyyy-MM-ddTHH:mm:ss" -%}
+                    {%- assign coverEndDate = coverPeriod.coverEndDate | Date: "yyyy-MM-ddTHH:mm:ss" -%}
+                    {%- assign DeclarationStartDate = docsandcomms.DeclarationStartDate | Date: "yyyy-MM-ddTHH:mm:ss" -%}
+                    {%- assign DeclarationEndDate = docsandcomms.DeclarationEndDate | Date: "yyyy-MM-ddTHH:mm:ss" -%}
+
+                    {%- assign TransactionType = "" -%}
+                    {%- if ((coverStartDate > DeclarationStartDate) and (coverEndDate > DeclarationEndDate)) or ((coverEndDate == null or coverEndDate == "") and (coverStartDate > DeclarationStartDate)) -%}
+                      {%- assign TransactionType = "Add" -%}
+                    {%- elsif (coverStartDate < DeclarationStartDate) and (coverEndDate < DeclarationEndDate) -%}
+                      {%- assign TransactionType = "Del" -%}
+                    {%- else -%}
+                      {%- assign TransactionType = "Temp" -%}
+                    {%- endif -%}
+
+                    <TransactionType>{{ TransactionType }}</TransactionType>
+                    <NumberOfDays>{{ coverPeriod.DateDifference }}</NumberOfDays>
+                    <VehicleRegistrationNumber>{{ coverPeriod.Vehicle_registration }}</VehicleRegistrationNumber>
+                    <ValidFromDate>{{ coverStartDate | Date: "yyyy-MM-dd" }}</ValidFromDate>
+                    {%- if coverEndDate != null and coverEndDate != "" -%}
+                    <ValidToDate>{{ coverEndDate | Date: "yyyy-MM-dd" }}</ValidToDate>
+                    {%- endif -%}
+                    <VehicleMake>{{ coverPeriod.Vehicle_make }}</VehicleMake>
+                    <VehicleModel>{{ coverPeriod.Vehicle_model }}</VehicleModel>
+                    {%- if vehicle_item.ExceptionDate != null and vehicle_item.ExceptionDate != "" -%}
+                      <ExceptionDate>{{ vehicle_item.ExceptionDate }}</ExceptionDate>
+                    {%- endif -%}
+                    <ABIGroup>{{ coverPeriod.Vehicle_abiCode }}</ABIGroup>
+                    <VehicleWeight>{{ coverPeriod.Vehicle_weight }}</VehicleWeight>
+                    <SeatingCapacity>{{ coverPeriod.Vehicle_seats }}</SeatingCapacity>
+                  </Vehicle>
+                </Exposure>
+              </StructuralComponent>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </Cover>
+      {%- endif -%}
+    </InsurancePolicy>
+  </PolicyDocumentModel>
+</Response>
+{%- endif -%}
