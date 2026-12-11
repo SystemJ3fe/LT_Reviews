@@ -1,0 +1,3720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J-elf's Xmas Quest — OpsIT 2026 Townhall</title>
+  <style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #050811;
+  color: #e0fbfc;
+  font-family: "Courier New", Courier, monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.stage-wrapper {
+  position: relative;
+  width: min(96vw, calc((100vh - 68px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: #000000;
+  border: 4px solid #2b2d42;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85), 0 0 0 2px #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.clean-capture .stage-wrapper {
+  width: min(100vw, calc(100vh * 16 / 9));
+  border: none;
+  box-shadow: none;
+}
+
+canvas#gameCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  outline: none;
+}
+
+/* ==========================================================================
+   1989 NES / RIVER CITY RANSOM "START GAME" POP-UP OVERLAY
+   ========================================================================== */
+.retro-start-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 7, 18, 0.42);
+}
+
+.retro-start-overlay.hidden {
+  display: none;
+}
+
+.nes-popup {
+  width: min(90%, 560px);
+  background: #0b1026;
+  padding: clamp(14px, 2.4vw, 24px) clamp(16px, 2.8vw, 28px);
+  text-align: center;
+  /* Stepped 1989 NES double-pixel border (zero rounded corners) */
+  border: 4px solid #ffd166;
+  outline: 4px solid #000000;
+  box-shadow:
+    inset 0 0 0 3px #000000,
+    inset 0 0 0 5px #ffffff,
+    0 12px 0 #000000,
+    0 16px 36px rgba(0, 0, 0, 0.9);
+  position: relative;
+}
+
+/* Festive 8-bit holly corner pixels */
+.nes-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #2b9348;
+  box-shadow: 4px 4px 0 #d62828;
+}
+.nes-corner.tl { top: 10px; left: 10px; }
+.nes-corner.tr { top: 10px; right: 14px; }
+.nes-corner.bl { bottom: 14px; left: 10px; }
+.nes-corner.br { bottom: 14px; right: 14px; }
+
+.nes-edition-tag {
+  display: inline-block;
+  background: #780000;
+  color: #ffd166;
+  border: 2px solid #ffd166;
+  padding: 2px 10px;
+  font-size: clamp(9px, 1.1vw, 12px);
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.nes-title {
+  font-size: clamp(20px, 3.3vw, 36px);
+  font-weight: 900;
+  color: #ffd166;
+  letter-spacing: 2px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  /* Iconic 1989 3D arcade pixel block shadow */
+  text-shadow:
+    2px 2px 0 #d62828,
+    4px 4px 0 #780000,
+    6px 6px 0 #000000;
+  margin-bottom: 6px;
+}
+
+.nes-subtitle {
+  font-size: clamp(10px, 1.25vw, 14px);
+  font-weight: bold;
+  color: #4cc9f0;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+  text-shadow: 2px 2px 0 #000000;
+}
+
+.nes-push-start {
+  font-size: clamp(11px, 1.35vw, 15px);
+  font-weight: bold;
+  color: #80ffdb;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  text-shadow: 2px 2px 0 #000000;
+  animation: nesBlink 0.9s steps(2, start) infinite;
+}
+
+@keyframes nesBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.nes-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 310px;
+  margin: 0 auto 16px auto;
+}
+
+.nes-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  background: #060a18;
+  border: 2px solid #2b3a67;
+  padding: 10px 18px;
+  color: #e0fbfc;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: none;
+}
+
+.nes-menu-option:hover,
+.nes-menu-option.selected {
+  background: #14213d;
+  border-color: #52b788;
+  box-shadow: inset 0 0 0 1px #80ffdb;
+}
+
+.nes-cursor {
+  font-size: clamp(13px, 1.6vw, 18px);
+  color: #ffd166;
+  width: 18px;
+  flex-shrink: 0;
+  visibility: hidden;
+  text-shadow: 2px 2px 0 #d62828;
+}
+
+.nes-menu-option.selected .nes-cursor {
+  visibility: visible;
+  animation: cursorBounce 0.45s steps(2, start) infinite;
+}
+
+@keyframes cursorBounce {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+.nes-opt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nes-opt-title {
+  font-size: clamp(12px, 1.45vw, 16px);
+  font-weight: bold;
+  color: #ffd166;
+  letter-spacing: 0.5px;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.nes-menu-option.selected .nes-opt-title {
+  color: #80ffdb;
+}
+
+.nes-opt-desc {
+  font-size: clamp(9px, 1.05vw, 11px);
+  color: #adb5bd;
+  font-weight: bold;
+}
+
+.nes-start-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.nes-start-btn {
+  background: #d62828;
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 0 #000000;
+  padding: 8px 22px;
+  font-family: inherit;
+  font-size: clamp(12px, 1.5vw, 16px);
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000000;
+}
+
+.nes-start-btn:hover {
+  background: #38b000;
+  color: #ffffff;
+  border-color: #ffd166;
+}
+
+.nes-start-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #000000;
+}
+
+.nes-copyright {
+  font-size: clamp(8px, 0.95vw, 11px);
+  color: #8d99ae;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+/* Subtle CRT scanline overlay across canvas AND 1989 pop-up */
+.scanlines {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, 0.12) 3px,
+    rgba(0, 0, 0, 0.12) 4px
+  );
+}
+
+.toolbar {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  background: #0d1b2a;
+  border: 2px solid #415a77;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+body.clean-capture .toolbar {
+  display: none;
+}
+
+.btn {
+  background: #1b263b;
+  color: #e0fbfc;
+  border: 2px solid #52b788;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.05s ease, background 0.1s ease;
+}
+
+.btn:hover {
+  background: #2b9348;
+  color: #ffffff;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn.secondary {
+  border-color: #ffd166;
+  color: #ffd166;
+}
+
+.btn.secondary:hover {
+  background: #780000;
+  color: #ffd166;
+}
+
+.btn.record-active {
+  background: #d62828;
+  border-color: #ffccd5;
+  color: #ffffff;
+}
+
+.timer-pill {
+  padding: 4px 10px;
+  background: #071019;
+  border: 1px solid #415a77;
+  color: #80ffdb;
+  font-weight: bold;
+  min-width: 118px;
+  text-align: center;
+}
+
+.timer-pill.warn {
+  color: #ffd166;
+  border-color: #ffd166;
+}
+
+  </style>
+</head>
+<body>
+  <div class="stage-wrapper" id="stageWrapper">
+    <canvas id="gameCanvas" width="640" height="360" tabindex="0"></canvas>
+
+    <!-- Authentic 1989 NES / River City Ransom Start Game Pop-Up -->
+    <div class="retro-start-overlay" id="startOverlay" role="dialog" aria-label="Start Game Menu">
+      <div class="nes-popup">
+        <span class="nes-corner tl"></span>
+        <span class="nes-corner tr"></span>
+        <span class="nes-corner bl"></span>
+        <span class="nes-corner br"></span>
+
+        <div class="nes-edition-tag">★ RIVER CITY NORTH POLE EDITION ★</div>
+        <h1 class="nes-title">J-ELF'S XMAS QUEST</h1>
+        <div class="nes-subtitle">AN OpsIT 2026 TOWNHALL STORY</div>
+
+        <div class="nes-push-start">— PUSH START BUTTON —</div>
+
+        <div class="nes-menu-list">
+          <button
+            type="button"
+            class="nes-menu-option selected"
+            id="optAuto"
+            onmouseenter="hoverMenuOption(0)"
+            onclick="launchGame('auto')"
+          >
+            <span class="nes-cursor">▶</span>
+            <span class="nes-opt-body">
+              <span class="nes-opt-title">1P  STORY MODE</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="nes-menu-option"
+            id="optManual"
+            onmouseenter="hoverMenuOption(1)"
+            onclick="launchGame('manual')"
+          >
+            <span class="nes-cursor">▶</span>
+            <span class="nes-opt-body">
+              <span class="nes-opt-title">1P  ARCADE MODE</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="nes-start-cta-row">
+          <button type="button" class="nes-start-btn" onclick="launchSelectedMode()">
+            ★ START GAME ★
+          </button>
+        </div>
+
+        <div class="nes-copyright">
+          © 1989-2026 OPSIT CORP. • LICENSED BY theRealSanta76
+        </div>
+      </div>
+    </div>
+
+    <div class="scanlines" id="scanlinesOverlay"></div>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <button class="btn" type="button" onclick="launchGame('auto')">▶ 1P Story</button>
+    <button class="btn secondary" type="button" onclick="launchGame('manual')">🎮 1P Arcade (Arrows + Space)</button>
+    <button class="btn" type="button" id="modeBtn" onclick="safeToggleMode()">Mode: AUTO [M]</button>
+    <button class="btn" type="button" id="muteBtn" onclick="safeToggleMute()">🔊 SFX: ON [0]</button>
+    <button class="btn" type="button" onclick="safeResetGame()">↺ Start Menu [R]</button>
+    <button class="btn" type="button" id="recBtn" onclick="toggleDirectRecord()">⏺ Export Video</button>
+    <button class="btn" type="button" onclick="toggleCleanFullscreen()">⛶ Clean Frame [H]</button>
+    <span class="timer-pill" id="timerPill">TIME: 00:00</span>
+  </div>
+
+  <script data-inlined-from="js/config.js">
+// ============================================================================
+// J-ELF'S XMAS QUEST — OpsIT Townhall Configuration
+// ============================================================================
+
+window.TOWNHALL_CONFIG = {
+  title: "J-ELF'S XMAS QUEST",
+  subtitle: "AN OpsIT 2026 STORY",
+  outroTitle: "MERRY XMAS OPSIT!",
+  outroSubtitle: "SEE YOU IN 2027!",
+
+  // --------------------------------------------------------------------------
+  // ALL 8 SEPT–DEC ACHIEVEMENTS (Option B Split)
+  // Flow per item:
+  //   1) Jelf slow-types `chatText` to Santa in the IM window
+  //   2) Pop-up close-up animation of Santa ticking [✓] on his "NICE LIST"
+  //   3) Clean "QUEST COMPLETE" pop-up (Title + Description only) held for 5.0s
+  // --------------------------------------------------------------------------
+  septAchievements: [
+    {
+      chatText: "I've been planning a separated Instanda core platform evolution away from product delivery.",
+      title: "Instanda Core Platform Foundations",
+      detail: "Planning a separated core platform evolution from product delivery & structured backlog governance."
+    },
+    {
+      chatText: "I audited our Liquid middleware templates & 6+ integrations, logging 263 findings with a remediation pack.",
+      title: "Middleware Code Review: 263 Findings",
+      detail: "Audited Liquid templates & 6+ system integrations, delivering a prioritised remediation pack."
+    },
+    {
+      chatText: "I progressed clear Azure Logic & Function Apps ownership, monitoring, and BAU operational readiness.",
+      title: "Middleware Resilience & BAU Readiness",
+      detail: "Progressed Azure Logic/Function Apps ownership, resilience, monitoring & operational readiness."
+    },
+    {
+      chatText: "I improved visibility of upcoming Guidewire releases and platform roadmap opportunities for stakeholders.",
+      title: "Guidewire Releases & Roadmap Visibility",
+      detail: "Improved visibility of upcoming Guidewire releases, platform capabilities & roadmap opportunities."
+    },
+    {
+      chatText: "I progressed the InsuranceSuite Accelerator audit PoC and started exploring Data Studio for root data gaps.",
+      title: "Guidewire Data Extraction & Audit PoC",
+      detail: "Progressed InsuranceSuite Accelerator audit PoC & exploring Data Studio to address root data gaps."
+    },
+    {
+      chatText: "I pushed stronger cross-LOB change controls across our shared APIs, schemas, and integrations.",
+      title: "Shared Integration & Cross-LOB Controls",
+      detail: "Progressed stronger change control & impact coordination for shared APIs and platform integrations."
+    },
+    {
+      chatText: "I'm helping shape the OpsIT, Transformation & Instanda change-to-run responsibilities into BAU support.",
+      title: "OpsIT, Transformation & Instanda Change to Run Model",
+      detail: "Shaping platform responsibilities, demand governance & sustainable transition into BAU support."
+    },
+    {
+      chatText: "And I applied AI to categorise & match defect findings to Jira while supporting OpsIT Agile adoption!",
+      title: "AI-Assisted Triage & Agile Ways of Working",
+      detail: "Applied AI to categorise & match defect findings to Jira + supporting OpsIT Agile adoption."
+    }
+  ],
+
+  // --------------------------------------------------------------------------
+  // SINGLE STREET OBSTACLE ("SCOPE CREEP")
+  // --------------------------------------------------------------------------
+  streetEnemies: [
+    {
+      name: "SCOPE CREEP",
+      x: 820,
+      colorPrimary: "#ff5e3a",
+      colorSecondary: "#ffd200",
+      barfText: 'Barf - "It\'s just one more feature!" - lol',
+      hp: 2
+    }
+  ],
+
+  // --------------------------------------------------------------------------
+  // WORKSHOP CHAT SCRIPT (Human-readable pacing audited for large screens)
+  // --------------------------------------------------------------------------
+  dialogue: [
+    {
+      speaker: "jelf",
+      text: "Hi",
+      mood: "happy",
+      santaMood: "jolly",
+      pauseAfterMs: 1000
+    },
+    {
+      speaker: "santa",
+      text: "Ho Ho Ho - I haven't seen you here before, are you new to the team?",
+      mood: "happy",
+      santaMood: "laugh",
+      typingDelayMs: 1100,
+      pauseAfterMs: 3600
+    },
+    {
+      speaker: "jelf",
+      text: "Yes",
+      mood: "happy",
+      santaMood: "jolly",
+      pauseAfterMs: 950
+    },
+    {
+      speaker: "jelf",
+      text: "My name is J-elf",
+      italic: true,
+      mood: "proud",
+      santaMood: "jolly",
+      pauseAfterMs: 1400
+    },
+    {
+      speaker: "santa",
+      text: "J-elf? - I haven't had any J-elfs on my Xmas list since the 80's.",
+      mood: "neutral",
+      santaMood: "thinking",
+      typingDelayMs: 1200,
+      pauseAfterMs: 3600
+    },
+    {
+      speaker: "jelf",
+      text: ":(",
+      mood: "sad",
+      santaMood: "jolly",
+      pauseAfterMs: 1800
+    },
+    {
+      speaker: "jelf",
+      text: "anywhoo, I wanted to check if you got my Christmas list.",
+      mood: "neutral",
+      santaMood: "jolly",
+      pauseAfterMs: 1600
+    },
+    {
+      speaker: "santa",
+      text: "I did, but a Lamborghini isn't really something that I can fit in my sleigh. Is there anything else you would like that I could bring you?",
+      mood: "neutral",
+      santaMood: "laugh",
+      typingDelayMs: 1400,
+      pauseAfterMs: 5600
+    },
+    {
+      speaker: "jelf",
+      text: "Well actually, this year I've been extra good...",
+      mood: "proud",
+      santaMood: "jolly",
+      pauseAfterMs: 1600
+    },
+    {
+      speaker: "quests",
+      niceListDurationMs: 1850,
+      cardDurationMs: 5000,
+      postChatPauseMs: 1300
+    },
+    {
+      speaker: "jelf",
+      text: "So in light of that, I was hoping I could get all my requirements from the business already DoR, their capacity estimates spot on, and our vendors' system deliveries shipped on time and in budget?",
+      mood: "proud",
+      santaMood: "shocked",
+      pauseAfterMs: 3800
+    },
+    {
+      speaker: "santa",
+      text: ".....",
+      mood: "proud",
+      santaMood: "stunned",
+      silenceMusic: true,
+      typingDelayMs: 1600,
+      pauseAfterMs: 2800
+    },
+    {
+      speaker: "santa",
+      text: "what colour Lambo were you thinking?",
+      mood: "excited",
+      santaMood: "cool",
+      punchline: true,
+      typingDelayMs: 1400,
+      pauseAfterMs: 8000
+    }
+  ]
+};
+
+  </script>
+  <script data-inlined-from="js/audio.js">
+// ============================================================================
+// 8-BIT NES CHIPTUNE & RETRO SFX ENGINE (Pure WebAudio API — zero assets needed)
+// ============================================================================
+
+(function () {
+class RetroAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.streamDest = null; // For optional direct WebM recording with audio
+    this.muted = false;
+    this.currentTheme = null;
+    this.musicTimer = null;
+    this.stepIndex = 0;
+    this.musicPausedForEffect = false;
+    this.noiseBuffer = null;
+  }
+
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume();
+      }
+      return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    this.ctx = new AudioCtx();
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = this.muted ? 0 : 0.35;
+    this.masterGain.connect(this.ctx.destination);
+
+    // MediaStreamDestination lets built-in recorder capture crisp game audio too
+    if (this.ctx.createMediaStreamDestination) {
+      this.streamDest = this.ctx.createMediaStreamDestination();
+      this.masterGain.connect(this.streamDest);
+    }
+
+    // Pre-generate 1-second NES retro stepped noise buffer
+    const sr = this.ctx.sampleRate;
+    this.noiseBuffer = this.ctx.createBuffer(1, sr, sr);
+    const data = this.noiseBuffer.getChannelData(0);
+    let lastVal = 0;
+    for (let i = 0; i < sr; i++) {
+      if (i % 6 === 0) lastVal = Math.random() * 2 - 1;
+      data[i] = lastVal;
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setValueAtTime(
+        this.muted ? 0 : 0.35,
+        this.ctx.currentTime
+      );
+    }
+    return this.muted;
+  }
+
+  noteToFreq(note) {
+    if (!note || note === "-") return 0;
+    const notes = {
+      C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3,
+      E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8,
+      Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11
+    };
+    const match = note.match(/^([A-G][#b]?)(\d)$/);
+    if (!match) return 0;
+    const semitone = notes[match[1]];
+    const octave = parseInt(match[2], 10);
+    const midi = (octave + 1) * 12 + semitone;
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  playTone(freq, duration, type = "square", volume = 0.2, delay = 0, slideTo = null) {
+    if (!this.ctx || freq <= 0) return;
+    const t0 = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + duration);
+    }
+
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(volume, t0 + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  }
+
+  playNoise(duration, volume = 0.2, delay = 0, filterFreq = 1800) {
+    if (!this.ctx || !this.noiseBuffer) return;
+    const t0 = this.ctx.currentTime + delay;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(filterFreq, t0);
+    filter.Q.value = 1.2;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(volume, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+
+    src.start(t0);
+    src.stop(t0 + duration + 0.02);
+  }
+
+  // --------------------------------------------------------------------------
+  // RETRO SOUND EFFECTS
+  // --------------------------------------------------------------------------
+  playStartJingle() {
+    this.init();
+    const seq = ["C5", "E5", "G5", "C6"];
+    seq.forEach((n, i) => {
+      this.playTone(this.noteToFreq(n), 0.11, "square", 0.24, i * 0.08);
+    });
+  }
+
+  playMenuBlip() {
+    this.init();
+    this.playTone(this.noteToFreq("A5"), 0.045, "square", 0.14, 0);
+  }
+
+  playPunch() {
+    this.init();
+    this.playNoise(0.11, 0.35, 0, 950);
+    this.playTone(190, 0.12, "square", 0.28, 0, 65);
+  }
+
+  playKO() {
+    this.init();
+    this.playNoise(0.24, 0.38, 0, 700);
+    this.playTone(340, 0.28, "sawtooth", 0.26, 0, 55);
+    this.playTone(240, 0.22, "square", 0.22, 0.12, 48);
+  }
+
+  playCoin() {
+    this.init();
+    this.playTone(this.noteToFreq("B5"), 0.07, "square", 0.22, 0);
+    this.playTone(this.noteToFreq("E6"), 0.24, "square", 0.22, 0.07);
+  }
+
+  playDoor() {
+    this.init();
+    const notes = ["G4", "B4", "D5", "G5"];
+    notes.forEach((n, i) => {
+      this.playTone(this.noteToFreq(n), 0.1, "triangle", 0.28, i * 0.07);
+    });
+  }
+
+  playExcitedHop() {
+    this.init();
+    this.playTone(this.noteToFreq("E5"), 0.05, "square", 0.15, 0, this.noteToFreq("B5"));
+  }
+
+  playKeystroke(char = "a") {
+    this.init();
+    // Subtle authentic mechanical/8-bit typing tick with slight pitch variation
+    const jitter = ((char.charCodeAt(0) || 65) % 7) * 28;
+    this.playTone(760 + jitter, 0.028, "square", 0.085, 0);
+    this.playNoise(0.018, 0.04, 0, 3200);
+  }
+
+  playSend() {
+    this.init();
+    this.playTone(this.noteToFreq("C6"), 0.06, "square", 0.16, 0);
+    this.playTone(this.noteToFreq("G6"), 0.11, "square", 0.16, 0.055);
+  }
+
+  playSantaMsg() {
+    this.init();
+    // Jolly sleigh-bell IM chime
+    this.playTone(this.noteToFreq("E5"), 0.07, "triangle", 0.24, 0);
+    this.playTone(this.noteToFreq("G5"), 0.07, "triangle", 0.24, 0.065);
+    this.playTone(this.noteToFreq("C6"), 0.14, "square", 0.15, 0.13);
+  }
+
+  playSad() {
+    this.init();
+    this.playTone(this.noteToFreq("E4"), 0.18, "square", 0.18, 0, this.noteToFreq("Eb4"));
+    this.playTone(this.noteToFreq("D4"), 0.28, "square", 0.18, 0.19, this.noteToFreq("C4"));
+  }
+
+  playNiceListTick() {
+    this.init();
+    // Quill scratch + crisp 8-bit green checkmark ding!
+    this.playNoise(0.045, 0.12, 0, 2800);
+    this.playTone(this.noteToFreq("A5"), 0.07, "square", 0.2, 0.03);
+    this.playTone(this.noteToFreq("E6"), 0.16, "square", 0.22, 0.09);
+  }
+
+  playQuestComplete() {
+    this.init();
+    // Classic 8-bit RPG "QUEST COMPLETE!" fanfare
+    const melody = [
+      { n: "C5", d: 0.09, t: 0.0 },
+      { n: "E5", d: 0.09, t: 0.09 },
+      { n: "G5", d: 0.09, t: 0.18 },
+      { n: "C6", d: 0.18, t: 0.27 },
+      { n: "G5", d: 0.09, t: 0.46 },
+      { n: "C6", d: 0.34, t: 0.56 }
+    ];
+    melody.forEach((m) => {
+      this.playTone(this.noteToFreq(m.n), m.d, "square", 0.22, m.t);
+      this.playTone(this.noteToFreq(m.n) * 0.5, m.d, "triangle", 0.22, m.t);
+    });
+  }
+
+  playPunchline() {
+    this.init();
+    // 8-bit Ba-Dum-Tss + victory sparkle!
+    this.playTone(130, 0.09, "triangle", 0.35, 0, 85);
+    this.playTone(165, 0.11, "triangle", 0.35, 0.13, 95);
+    this.playNoise(0.32, 0.28, 0.28, 4200);
+    this.playTone(this.noteToFreq("G5"), 0.1, "square", 0.18, 0.32);
+    this.playTone(this.noteToFreq("C6"), 0.28, "square", 0.2, 0.42);
+  }
+
+  // --------------------------------------------------------------------------
+  // 8-BIT BACKGROUND CHIPTUNE SEQUENCER
+  // --------------------------------------------------------------------------
+  stopMusic() {
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+    this.currentTheme = null;
+  }
+
+  setMusicSilence(silent) {
+    this.musicPausedForEffect = silent;
+  }
+
+  startTheme(themeName) {
+    this.init();
+    if (!this.ctx) return;
+    if (this.currentTheme === themeName && this.musicTimer) return;
+    this.stopMusic();
+    this.currentTheme = themeName;
+    this.stepIndex = 0;
+    this.musicPausedForEffect = false;
+
+    if (themeName === "street") {
+      // Bouncy River City Ransom x Jingle Bells 8-bit street beat (150ms / 16th-ish step)
+      const lead = [
+        "E5", "E5", "E5", "-", "E5", "E5", "E5", "-",
+        "E5", "G5", "C5", "D5", "E5", "-", "-", "-",
+        "F5", "F5", "F5", "F5", "F5", "E5", "E5", "E5",
+        "E5", "D5", "D5", "E5", "D5", "-", "G5", "-"
+      ];
+      const bass = [
+        "C3", "-", "G3", "-", "C3", "-", "G3", "-",
+        "C3", "-", "G3", "-", "C3", "E3", "G3", "-",
+        "F3", "-", "C3", "-", "C3", "-", "G3", "-",
+        "D3", "-", "A3", "-", "G3", "-", "G2", "-"
+      ];
+      this.musicTimer = setInterval(() => {
+        if (this.musicPausedForEffect) return;
+        const idx = this.stepIndex % lead.length;
+        const lNote = lead[idx];
+        const bNote = bass[idx];
+        if (lNote !== "-") {
+          this.playTone(this.noteToFreq(lNote), 0.12, "square", 0.12);
+        }
+        if (bNote !== "-") {
+          this.playTone(this.noteToFreq(bNote), 0.15, "triangle", 0.18);
+        }
+        if (idx % 4 === 2) {
+          this.playNoise(0.04, 0.06, 0, 2600);
+        }
+        this.stepIndex++;
+      }, 155);
+    } else if (themeName === "workshop") {
+      // Cozy, gentle 8-bit Deck the Halls background groove (low volume under chat)
+      const lead = [
+        "G5", "F5", "E5", "D5", "C5", "D5", "E5", "C5",
+        "D5", "E5", "F5", "D5", "E5", "-", "D5", "-",
+        "C5", "-", "-", "-", "G4", "A4", "B4", "C5",
+        "D5", "E5", "F5", "D5", "C5", "-", "-", "-"
+      ];
+      const bass = [
+        "C3", "-", "G3", "-", "A3", "-", "E3", "-",
+        "F3", "-", "G3", "-", "C3", "-", "G3", "-",
+        "C3", "-", "E3", "-", "G3", "-", "E3", "-",
+        "F3", "-", "G3", "-", "C3", "-", "-", "-"
+      ];
+      this.musicTimer = setInterval(() => {
+        if (this.musicPausedForEffect) return;
+        const idx = this.stepIndex % lead.length;
+        const lNote = lead[idx];
+        const bNote = bass[idx];
+        if (lNote !== "-") {
+          this.playTone(this.noteToFreq(lNote), 0.16, "triangle", 0.085);
+          this.playTone(this.noteToFreq(lNote), 0.11, "square", 0.045);
+        }
+        if (bNote !== "-") {
+          this.playTone(this.noteToFreq(bNote), 0.18, "triangle", 0.11);
+        }
+        this.stepIndex++;
+      }, 190);
+    } else if (themeName === "outro") {
+      // Festive "We Wish You a Merry Christmas" 8-bit finale celebration!
+      const lead = [
+        "G4", "-", "C5", "-", "C5", "D5", "C5", "B4",
+        "A4", "-", "A4", "-", "A4", "-", "D5", "-",
+        "D5", "E5", "D5", "C5", "B4", "-", "G4", "-",
+        "E5", "-", "E5", "F5", "E5", "D5", "C5", "-"
+      ];
+      const bass = [
+        "G3", "-", "C3", "-", "E3", "-", "C3", "-",
+        "F3", "-", "F3", "-", "D3", "-", "F#3", "-",
+        "G3", "-", "B3", "-", "E3", "-", "G3", "-",
+        "C3", "-", "A3", "-", "F3", "G3", "C3", "-"
+      ];
+      this.musicTimer = setInterval(() => {
+        const idx = this.stepIndex % lead.length;
+        if (lead[idx] !== "-") {
+          this.playTone(this.noteToFreq(lead[idx]), 0.15, "square", 0.14);
+        }
+        if (bass[idx] !== "-") {
+          this.playTone(this.noteToFreq(bass[idx]), 0.18, "triangle", 0.18);
+        }
+        if (idx % 2 === 0) {
+          this.playNoise(0.03, 0.05, 0, 3800);
+        }
+        this.stepIndex++;
+      }, 145);
+    }
+  }
+}
+
+window.RetroAudio = new RetroAudioEngine();
+})();
+
+  </script>
+  <script data-inlined-from="js/sprites.js">
+// ============================================================================
+// RIVER CITY RANSOM PIXEL ART RENDERER — Sprites, Portraits & Scenes
+// Native virtual canvas: 640 x 360 (integer pixel scaling to 1080p / fullscreen)
+// ============================================================================
+
+(function () {
+const PixelArt = {
+  rect(ctx, x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  },
+
+  borderBox(ctx, x, y, w, h, bg, borderOuter = "#ffffff", borderInner = "#000000") {
+    x = Math.round(x);
+    y = Math.round(y);
+    w = Math.round(w);
+    h = Math.round(h);
+    this.rect(ctx, x, y, w, h, borderInner);
+    this.rect(ctx, x + 2, y + 2, w - 4, h - 4, borderOuter);
+    this.rect(ctx, x + 4, y + 4, w - 8, h - 8, borderInner);
+    this.rect(ctx, x + 6, y + 6, w - 12, h - 12, bg);
+  },
+
+  text(ctx, str, x, y, size = 10, color = "#ffffff", align = "left", shadow = "#000000", italic = false) {
+    ctx.save();
+    ctx.font = `${italic ? "italic " : ""}bold ${size}px "Courier New", Courier, monospace`;
+    ctx.textAlign = align;
+    ctx.textBaseline = "top";
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    if (shadow) {
+      ctx.fillStyle = shadow;
+      ctx.fillText(str, rx + 1, ry + 1);
+      ctx.fillText(str, rx + 2, ry + 1);
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(str, rx, ry);
+    ctx.restore();
+  },
+
+  // Word-wrap helper returning array of lines
+  wrapText(ctx, text, maxWidth, size = 11) {
+    ctx.save();
+    ctx.font = `bold ${size}px "Courier New", Courier, monospace`;
+    const words = text.split(" ");
+    const lines = [];
+    let current = "";
+    for (let i = 0; i < words.length; i++) {
+      const test = current ? current + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = words[i];
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    ctx.restore();
+    return lines;
+  },
+
+  // --------------------------------------------------------------------------
+  // J-ELF — River City Ransom (Kunio-kun) Chunky Chibi Elf Sprite (Shaved Head)
+  // Drawn at pixel scale `s = 2` around feet anchor (x, y)
+  // --------------------------------------------------------------------------
+  drawJelf(ctx, x, y, state = {}) {
+    const {
+      facing = 1,
+      animFrame = 0,
+      action = "idle", // idle | walk | punch | kick | excited_jump | audience_shock | happy_dance
+      mood = "happy",  // happy | neutral | sad | proud | excited | audience_shock | happy_dance
+      jumpOffset = 0   // vertical sprite-pixel lift for rapid excited jumping
+    } = state;
+
+    const isFrontShock = action === "audience_shock" || mood === "audience_shock";
+    const isDance = action === "happy_dance";
+    const isFrontFacing = isFrontShock || isDance || mood === "happy_dance";
+
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (!isFrontFacing) {
+      ctx.scale(facing, 1);
+    }
+
+    const s = 2; // 2x2 virtual pixels per sprite pixel for authentic chunky NES look
+    const p = (px, py, pw, ph, col) => this.rect(ctx, px * s, py * s, pw * s, ph * s, col);
+
+    // Subtle ground shadow (stays on the floor even while jumping!)
+    const shadowW = jumpOffset < -3 ? 16 : 22;
+    this.rect(ctx, -(shadowW / 2) * s, -2 * s, shadowW * s, 3 * s, "rgba(0,0,0,0.38)");
+
+    const danceStep = animFrame % 4;
+    const danceShiftX = isDance ? (danceStep === 0 ? -2 : danceStep === 2 ? 2 : 0) : 0;
+    const danceBobY = isDance ? (danceStep === 1 ? -2 : danceStep === 3 ? 1 : 0) : 0;
+
+    const bob = action === "walk" ? (animFrame % 2 === 0 ? -1 : 0) : 0;
+    const kickLift = action === "kick" ? -4 : 0;
+    const oy = bob + kickLift + jumpOffset + danceBobY;
+    const ox = danceShiftX;
+
+    // --- LEGS & CURLED ELF BOOTS ---
+    if (isDance) {
+      // Geeky-cool 8-bit happy dance footwork!
+      if (danceStep === 0) {
+        // Left knee kicked out, right leg planted
+        p(-8 + ox, -9 + oy, 5, 4, "#d62828");
+        p(-9 + ox, -6 + oy, 6, 3, "#1b4332");
+        p(2 + ox, -7 + oy, 4, 5, "#d62828");
+        p(2 + ox, -5 + oy, 4, 2, "#ffffff");
+        p(2 + ox, -3 + oy, 6, 3, "#143625");
+      } else if (danceStep === 2) {
+        // Right knee kicked out, left leg planted
+        p(-6 + ox, -7 + oy, 4, 5, "#d62828");
+        p(-6 + ox, -5 + oy, 4, 2, "#ffffff");
+        p(-7 + ox, -3 + oy, 6, 3, "#143625");
+        p(3 + ox, -9 + oy, 5, 4, "#d62828");
+        p(3 + ox, -6 + oy, 6, 3, "#1b4332");
+      } else {
+        // Center shuffle bounce!
+        p(-6 + ox, -7 + oy, 4, 5, "#d62828");
+        p(-6 + ox, -5 + oy, 4, 2, "#ffffff");
+        p(-7 + ox, -3 + oy, 6, 3, "#1b4332");
+        p(2 + ox, -7 + oy, 4, 5, "#d62828");
+        p(2 + ox, -5 + oy, 4, 2, "#ffffff");
+        p(2 + ox, -3 + oy, 6, 3, "#1b4332");
+      }
+    } else if (action === "excited_jump") {
+      // Bouncy mid-air tucked elf boots!
+      p(-6, -8 + oy, 4, 5, "#d62828");
+      p(-6, -6 + oy, 4, 2, "#ffffff");
+      p(-7, -4 + oy, 6, 3, "#1b4332");
+      p(2, -8 + oy, 4, 5, "#d62828");
+      p(2, -6 + oy, 4, 2, "#ffffff");
+      p(2, -4 + oy, 6, 3, "#1b4332");
+      p(8, -5 + oy, 2, 2, "#ffd166");
+    } else if (action === "kick") {
+      // Standing leg
+      p(-4, -7 + oy, 4, 5, "#d62828");
+      p(-4, -5 + oy, 4, 2, "#ffffff");
+      p(-5, -3 + oy, 6, 3, "#1b4332");
+      // Extended flying kick leg!
+      p(3, -10 + oy, 7, 4, "#d62828");
+      p(5, -10 + oy, 2, 4, "#ffffff");
+      p(9, -11 + oy, 5, 4, "#1b4332");
+      p(13, -13 + oy, 2, 2, "#ffd166");
+    } else if (action === "walk") {
+      const step = animFrame % 4;
+      const lOff = step === 0 ? -3 : step === 2 ? 3 : 0;
+      const rOff = -lOff;
+      p(-5 + lOff, -7, 4, 5, "#d62828");
+      p(-5 + lOff, -5, 4, 2, "#ffffff");
+      p(-5 + lOff, -3, 6, 3, "#143625");
+      p(1 + lOff, -4, 2, 2, "#2d6a4f");
+      p(1 + rOff, -7, 4, 5, "#d62828");
+      p(1 + rOff, -5, 4, 2, "#ffffff");
+      p(1 + rOff, -3, 6, 3, "#1b4332");
+      p(7 + rOff, -4, 2, 2, "#40916c");
+    } else {
+      // Idle stance
+      p(-5, -7, 4, 5, "#d62828");
+      p(-5, -5, 4, 2, "#ffffff");
+      p(-5, -3, 6, 3, "#143625");
+      p(2, -7, 4, 5, "#d62828");
+      p(2, -5, 4, 2, "#ffffff");
+      p(2, -3, 6, 3, "#1b4332");
+      if (!isFrontFacing) p(8, -4, 2, 2, "#ffd166");
+    }
+
+    // --- CHUNKY ELF TUNIC & GOLD BELT ---
+    p(-7 + ox, -17 + oy, 15, 10, "#111111");
+    p(-6 + ox, -16 + oy, 13, 8, "#2b9348");
+    p(-6 + ox, -16 + oy, 13, 2, "#d62828");
+    p(-4 + ox, -14 + oy, 2, 1, "#d62828");
+    p(0 + ox, -14 + oy, 2, 1, "#d62828");
+    p(4 + ox, -14 + oy, 2, 1, "#d62828");
+    p(-6 + ox, -10 + oy, 13, 2, "#1a1a1a");
+    p(-1 + ox, -10 + oy, 3, 2, "#ffd166");
+
+    // --- ARMS & ICONIC CHUNKY RCR FISTS ---
+    if (isFrontShock) {
+      // Hands clapped up toward both cheeks in cartoon Home Alone / RCR disbelief!
+      p(-11, -21 + oy, 4, 6, "#2b9348");
+      p(-10, -23 + oy, 4, 4, "#ffcdb2");
+      p(8, -21 + oy, 4, 6, "#2b9348");
+      p(7, -23 + oy, 4, 4, "#ffcdb2");
+    } else if (isDance) {
+      if (danceStep === 0) {
+        // Carlton / Disco pump right arm UP, left hand on hip!
+        p(-10 + ox, -15 + oy, 4, 5, "#2b9348");
+        p(-10 + ox, -12 + oy, 4, 3, "#ffcdb2");
+        p(7 + ox, -24 + oy, 4, 8, "#2b9348");
+        p(8 + ox, -28 + oy, 4, 4, "#ffcdb2");
+      } else if (danceStep === 1) {
+        // Geeky-cool double finger-guns out to the sides!
+        p(-13 + ox, -16 + oy, 6, 4, "#2b9348");
+        p(-16 + ox, -16 + oy, 4, 3, "#ffcdb2");
+        p(8 + ox, -16 + oy, 6, 4, "#2b9348");
+        p(13 + ox, -16 + oy, 4, 3, "#ffcdb2");
+      } else if (danceStep === 2) {
+        // Carlton / Disco pump left arm UP, right hand on hip!
+        p(-10 + ox, -24 + oy, 4, 8, "#2b9348");
+        p(-11 + ox, -28 + oy, 4, 4, "#ffcdb2");
+        p(7 + ox, -15 + oy, 4, 5, "#2b9348");
+        p(7 + ox, -12 + oy, 4, 3, "#ffcdb2");
+      } else {
+        // 80s Robot / Running-Man elbows bent!
+        p(-11 + ox, -17 + oy, 4, 5, "#2b9348");
+        p(-8 + ox, -14 + oy, 4, 3, "#ffcdb2");
+        p(8 + ox, -17 + oy, 4, 5, "#2b9348");
+        p(5 + ox, -14 + oy, 4, 3, "#ffcdb2");
+      }
+    } else if (action === "excited_jump") {
+      // Both arms thrown high in pure excitement! \o/
+      p(-10, -23 + oy, 4, 7, "#2b9348");
+      p(-11, -26 + oy, 4, 4, "#ffcdb2");
+      p(7, -23 + oy, 4, 7, "#2b9348");
+      p(8, -26 + oy, 4, 4, "#ffcdb2");
+    } else if (action === "punch") {
+      p(-9, -15 + oy, 4, 5, "#2b9348");
+      p(-10, -13 + oy, 4, 4, "#ffcdb2");
+      p(6, -16 + oy, 6, 4, "#2b9348");
+      p(11, -17 + oy, 7, 6, "#111111");
+      p(12, -16 + oy, 5, 4, "#ffcdb2");
+      p(10, -19 + oy, 7, 1, "#ffffff");
+      p(12, -10 + oy, 6, 1, "#ffffff");
+    } else {
+      const swing = action === "walk" ? (animFrame % 4 === 0 ? 2 : animFrame % 4 === 2 ? -2 : 0) : 0;
+      p(-9 + swing, -15 + oy, 3, 5, "#1e6f35");
+      p(-9 + swing, -12 + oy, 4, 4, "#111111");
+      p(-8 + swing, -11 + oy, 3, 3, "#ffcdb2");
+      p(6 - swing, -15 + oy, 3, 5, "#2b9348");
+      p(6 - swing, -12 + oy, 5, 5, "#111111");
+      p(7 - swing, -11 + oy, 3, 3, "#ffcdb2");
+    }
+
+    // --- OVERSIZED KUNIO-KUN CHIBI HEAD (CLEAN-SHAVEN UNDER ELF HAT!) ---
+    const jawDropExtra = isFrontShock ? 2 : 0;
+    p(-8 + ox, -30 + oy, 17, 14 + jawDropExtra, "#111111");
+    p(-7 + ox, -29 + oy, 15, 12 + jawDropExtra, "#ffcdb2");
+
+    // Clean-shaven temple shine (no brown sideburns or fringe tufts!)
+    p(-6 + ox, -28 + oy, 3, 1, "#ffe5d9");
+    p(4 + ox, -28 + oy, 3, 1, "#ffe5d9");
+
+    // Pointed Elf Ears (both sides when facing the audience, back side in profile!)
+    p(-11 + ox, -25 + oy, 3, 4, "#111111");
+    p(-10 + ox, -24 + oy, 3, 2, "#ffcdb2");
+    p(-11 + ox, -25 + oy, 1, 1, "#ffcdb2");
+    if (isFrontFacing) {
+      p(9 + ox, -25 + oy, 3, 4, "#111111");
+      p(8 + ox, -24 + oy, 3, 2, "#ffcdb2");
+      p(11 + ox, -25 + oy, 1, 1, "#ffcdb2");
+    }
+
+    // --- EXPRESSIVE RCR EYES & MOUTH ---
+    if (isFrontShock) {
+      // LOOKING STRAIGHT AT THE AUDIENCE: HUGE BUG-EYES & DROPPED JAW!
+      p(-6 + ox, -28 + oy, 4, 1, "#111111"); // high arched eyebrows
+      p(3 + ox, -28 + oy, 4, 1, "#111111");
+      // Giant white bulging eyes
+      p(-6 + ox, -26 + oy, 5, 5, "#ffffff");
+      p(-4 + ox, -24 + oy, 2, 2, "#111111");
+      p(2 + ox, -26 + oy, 5, 5, "#ffffff");
+      p(4 + ox, -24 + oy, 2, 2, "#111111");
+      // Huge dropped O-mouth!
+      p(-2 + ox, -20 + oy, 5, 5, "#111111");
+      p(-1 + ox, -19 + oy, 3, 3, "#780000");
+      p(-1 + ox, -17 + oy, 3, 1, "#ff758f");
+    } else if (isFrontFacing) {
+      // Front-facing Geeky-Cool Happy Dance Grin!
+      p(-5 + ox, -26 + oy, 3, 4, "#111111");
+      p(-4 + ox, -26 + oy, 1, 2, "#ffffff");
+      p(3 + ox, -26 + oy, 3, 4, "#111111");
+      p(4 + ox, -26 + oy, 1, 2, "#ffffff");
+      // Big beaming arcade smile
+      p(-3 + ox, -21 + oy, 7, 3, "#9b2226");
+      p(-2 + ox, -21 + oy, 5, 1, "#ffffff");
+    } else if (mood === "sad") {
+      p(-2, -25 + oy, 3, 2, "#111111");
+      p(4, -25 + oy, 3, 2, "#111111");
+      p(-2, -23 + oy, 2, 5, "#4cc9f0");
+      p(5, -23 + oy, 2, 5, "#4cc9f0");
+      p(0, -20 + oy, 5, 1, "#111111");
+      p(-1, -19 + oy, 1, 1, "#111111");
+      p(5, -19 + oy, 1, 1, "#111111");
+    } else if (mood === "excited") {
+      p(-2, -26 + oy, 3, 4, "#111111");
+      p(-1, -26 + oy, 1, 2, "#ffffff");
+      p(4, -26 + oy, 3, 4, "#111111");
+      p(5, -26 + oy, 1, 2, "#ffffff");
+      p(0, -21 + oy, 5, 3, "#9b2226");
+      p(0, -21 + oy, 5, 1, "#ffffff");
+    } else {
+      p(-1, -26 + oy, 2, 4, "#111111");
+      p(-2, -26 + oy, 1, 4, "#ffffff");
+      p(5, -26 + oy, 2, 4, "#111111");
+      p(4, -26 + oy, 1, 4, "#ffffff");
+
+      if (action === "punch" || action === "kick" || mood === "proud") {
+        p(-2, -27 + oy, 3, 1, "#111111");
+        p(4, -27 + oy, 3, 1, "#111111");
+        p(0, -20 + oy, 4, 2, "#111111");
+        p(0, -20 + oy, 3, 1, "#ffffff");
+      } else {
+        p(1, -20 + oy, 3, 1, "#111111");
+      }
+    }
+
+    // --- POINTY FESTIVE ELF HAT ---
+    p(-9 + ox, -31 + oy, 19, 3, "#111111");
+    p(-8 + ox, -30 + oy, 17, 2, "#d62828");
+    p(-6 + ox, -30 + oy, 2, 1, "#ffffff");
+    p(-1 + ox, -30 + oy, 2, 1, "#ffffff");
+    p(4 + ox, -30 + oy, 2, 1, "#ffffff");
+    p(-7 + ox, -34 + oy, 14, 4, "#111111");
+    p(-6 + ox, -33 + oy, 12, 3, "#2b9348");
+    p(-9 + ox, -37 + oy, 11, 4, "#111111");
+    p(-8 + ox, -36 + oy, 9, 3, "#2b9348");
+    p(-12 + ox, -38 + oy, 6, 3, "#2b9348");
+    p(-15 + ox, -39 + oy, 4, 4, "#111111");
+    p(-14 + ox, -38 + oy, 3, 3, "#ffffff");
+
+    // Floating 8-bit groove sparkles during Geeky-Cool Happy Dance!
+    if (isDance) {
+      const spCol = danceStep % 2 === 0 ? "#ffd166" : "#80ffdb";
+      p(-16, -34 + (danceStep % 2) * -3, 2, 2, spCol);
+      p(15, -31 + ((danceStep + 1) % 2) * -3, 2, 2, "#ff4d6d");
+    }
+
+    ctx.restore();
+  },
+
+  // --------------------------------------------------------------------------
+  // 8-BIT COMIC SPEECH BUBBLE OVER A CHARACTER (e.g. "IT'S SANTA")
+  // --------------------------------------------------------------------------
+  drawSpeechBubble(ctx, x, y, label) {
+    const padX = 14;
+    const bw = Math.max(96, label.length * 9 + padX * 2);
+    const bh = 28;
+    const bx = Math.round(x - bw / 2);
+    const by = Math.round(y - bh);
+
+    // Outer black pixel border + crisp white comic bubble
+    this.rect(ctx, bx - 2, by - 2, bw + 4, bh + 4, "#000000");
+    this.rect(ctx, bx, by, bw, bh, "#ffffff");
+    this.rect(ctx, bx + 2, by + 2, bw - 4, bh - 4, "#fff3b0");
+
+    // Pointer tail pointing down to J-elf
+    this.rect(ctx, Math.round(x - 5), by + bh, 10, 6, "#000000");
+    this.rect(ctx, Math.round(x - 3), by + bh - 2, 6, 6, "#fff3b0");
+    this.rect(ctx, Math.round(x - 3), by + bh + 4, 6, 3, "#000000");
+
+    this.text(ctx, label, bx + bw / 2, by + 8, 12, "#9b2226", "center", null);
+  },
+
+  // --------------------------------------------------------------------------
+  // STREET ENEMY — Classic RCR Brawler / Bug Punk
+  // --------------------------------------------------------------------------
+  drawEnemy(ctx, enemy) {
+    const {
+      x, y, facing = -1, animFrame = 0,
+      state = "patrol", // patrol | hit | ko
+      colorPrimary = "#9b30ff",
+      colorSecondary = "#38ef7d",
+      flashTimer = 0
+    } = enemy;
+
+    if (state === "ko" && Math.floor(flashTimer * 16) % 2 === 1) {
+      return; // Classic NES sprite flicker before disappearing into coins!
+    }
+
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+
+    const s = 2;
+    const p = (px, py, pw, ph, col) => this.rect(ctx, px * s, py * s, pw * s, ph * s, col);
+
+    if (state === "ko") {
+      // Knocked flat on the snowy street RCR-style!
+      this.rect(ctx, -18 * s, -2 * s, 36 * s, 3 * s, "rgba(0,0,0,0.35)");
+      p(-16, -7, 32, 7, "#111111");
+      p(-15, -6, 12, 5, colorPrimary); // torso flat
+      p(-3, -5, 10, 4, "#2b2d42");     // legs flat
+      p(-22, -8, 9, 7, "#111111");
+      p(-21, -7, 7, 5, colorSecondary); // head flat with X eyes
+      p(-19, -6, 2, 2, "#111111");
+      ctx.restore();
+      return;
+    }
+
+    ctx.scale(facing, 1);
+    this.rect(ctx, -11 * s, -2 * s, 22 * s, 3 * s, "rgba(0,0,0,0.35)");
+
+    const bob = state === "patrol" && animFrame % 2 === 0 ? -1 : 0;
+
+    // Legs
+    const step = state === "patrol" ? (animFrame % 4 === 0 ? -2 : animFrame % 4 === 2 ? 2 : 0) : 0;
+    p(-5 + step, -7, 4, 7, "#1f2421");
+    p(2 - step, -7, 4, 7, "#2b2d42");
+
+    // Punk Jacket
+    p(-7, -17 + bob, 15, 10, "#111111");
+    p(-6, -16 + bob, 13, 8, colorPrimary);
+    p(-2, -16 + bob, 4, 8, colorSecondary);
+
+    // Chunky Fists
+    p(-9, -14 + bob, 4, 5, colorSecondary);
+    p(6, -14 + bob, 5, 5, "#111111");
+    p(7, -13 + bob, 3, 3, colorSecondary);
+
+    // Chibi Head
+    p(-8, -29 + bob, 17, 13, "#111111");
+    p(-7, -28 + bob, 15, 11, colorSecondary);
+
+    // Punk Mohawk / Bug Antennae
+    p(-4, -33 + bob, 9, 5, "#111111");
+    p(-3, -32 + bob, 7, 4, colorPrimary);
+
+    if (state === "hit") {
+      // CLASSIC RIVER CITY RANSOM BUG-EYED JAW-DROP HIT FACE!!
+      p(-2, -26 + bob, 4, 4, "#ffffff");
+      p(0, -25 + bob, 2, 2, "#111111");
+      p(4, -26 + bob, 4, 4, "#ffffff");
+      p(5, -25 + bob, 2, 2, "#111111");
+      // Giant shocked O-mouth!
+      p(0, -21 + bob, 5, 4, "#111111");
+      p(1, -20 + bob, 3, 2, "#ff4d6d");
+    } else {
+      // Mean RCR slanted punk eyebrows & scowl
+      p(-2, -26 + bob, 3, 1, "#111111");
+      p(4, -26 + bob, 3, 1, "#111111");
+      p(-1, -25 + bob, 2, 3, "#111111");
+      p(5, -25 + bob, 2, 3, "#111111");
+      p(0, -20 + bob, 4, 2, "#111111");
+    }
+
+    ctx.restore();
+  },
+
+  // --------------------------------------------------------------------------
+  // SANTA ("theRealSanta76") IN HIS GRAND WORKSHOP ARMCHAIR
+  // --------------------------------------------------------------------------
+  drawSantaInChair(ctx, x, y, mood = "jolly", tick = 0) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    const s = 2;
+    const p = (px, py, pw, ph, col) => this.rect(ctx, px * s, py * s, pw * s, ph * s, col);
+
+    // Shadow under grand chair
+    this.rect(ctx, -24 * s, -3 * s, 48 * s, 5 * s, "rgba(0,0,0,0.4)");
+
+    // Grand Velvet & Gold Armchair Backrest
+    p(-20, -48, 40, 46, "#111111");
+    p(-18, -46, 36, 42, "#780000"); // deep royal crimson
+    p(-16, -44, 32, 38, "#9b2226");
+    // Gold finials on top of throne
+    p(-20, -52, 6, 5, "#ffd166");
+    p(14, -52, 6, 5, "#ffd166");
+    p(-18, -46, 36, 2, "#ffd166");
+
+    const laughBob = mood === "laugh" && Math.floor(tick * 8) % 2 === 0 ? -1 : 0;
+
+    // Santa's Boots & Suit seated facing left toward Jelf
+    p(-14, -8, 7, 8, "#111111");
+    p(-6, -8, 7, 8, "#111111");
+    p(-13, -13, 14, 6, "#d62828");
+    p(-14, -9, 16, 2, "#ffffff"); // white fur boot cuffs
+
+    // Jolly Santa Belly & Coat
+    p(-15, -27 + laughBob, 26, 15, "#111111");
+    p(-14, -26 + laughBob, 24, 13, "#d62828");
+    p(-7, -26 + laughBob, 5, 13, "#ffffff"); // vertical white fur trim
+    p(-14, -17 + laughBob, 24, 3, "#1a1a1a"); // belt
+    p(-8, -17 + laughBob, 6, 3, "#ffd166");  // gold buckle
+
+    // Chair plush armrest
+    p(-22, -22, 10, 18, "#660708");
+    p(12, -22, 10, 18, "#660708");
+    p(-22, -23, 10, 3, "#ffd166");
+    p(12, -23, 10, 3, "#ffd166");
+
+    // Little glowing North Pole tablet/laptop on Santa's lap ('theRealSanta76')
+    p(-21, -26 + laughBob, 9, 7, "#2b2d42");
+    p(-20, -25 + laughBob, 7, 5, "#4cc9f0");
+
+    // Santa's Chibi Head (facing left!)
+    p(-12, -41 + laughBob, 20, 15, "#111111");
+    p(-11, -40 + laughBob, 18, 13, "#ffcdb2");
+
+    // Fluffy White Beard & Mustache
+    p(-13, -32 + laughBob, 18, 10, "#ffffff");
+    p(-11, -23 + laughBob, 13, 3, "#ffffff");
+    p(-12, -33 + laughBob, 14, 3, "#f1faee");
+
+    // Rosy nose
+    p(-10, -35 + laughBob, 3, 2, "#ff758f");
+
+    // Eyes / Expression facing left
+    if (mood === "cool") {
+      // PIXEL "DEAL WITH IT" SUNGLASSES FOR THE LAMBO PUNCHLINE!!
+      p(-12, -38 + laughBob, 15, 4, "#111111");
+      p(-10, -37 + laughBob, 2, 1, "#ffffff"); // cool glint
+      p(-4, -37 + laughBob, 2, 1, "#ffffff");
+    } else if (mood === "stunned" || mood === "shocked") {
+      // Wide stunned disbelief eyes on "....."
+      p(-10, -39 + laughBob, 4, 4, "#ffffff");
+      p(-9, -38 + laughBob, 2, 2, "#111111");
+      p(-4, -39 + laughBob, 4, 4, "#ffffff");
+      p(-3, -38 + laughBob, 2, 2, "#111111");
+    } else {
+      // Jolly twinkling eyes + gold half-moon spectacles
+      p(-9, -38 + laughBob, 2, 3, "#111111");
+      p(-3, -38 + laughBob, 2, 3, "#111111");
+      p(-10, -36 + laughBob, 4, 1, "#ffd166");
+      p(-4, -36 + laughBob, 4, 1, "#ffd166");
+    }
+
+    // Santa Hat
+    p(-13, -43 + laughBob, 22, 4, "#ffffff"); // fluffy white brim
+    p(-10, -48 + laughBob, 17, 5, "#d62828");
+    p(-4, -51 + laughBob, 13, 4, "#d62828");
+    p(8, -50 + laughBob, 5, 5, "#ffffff");   // pom-pom
+
+    ctx.restore();
+  },
+
+  // --------------------------------------------------------------------------
+  // 44x44 PIXEL CHAT PORTRAITS FOR RETRO IM WINDOW
+  // --------------------------------------------------------------------------
+  drawPortrait(ctx, x, y, who, mood) {
+    this.borderBox(ctx, x, y, 48, 48, who === "jelf" ? "#1b4332" : "#540b0e", "#ffd166", "#000000");
+    const cx = x + 24;
+    const cy = y + 44;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 6, y + 6, 36, 36);
+    ctx.clip();
+
+    if (who === "jelf") {
+      this.drawJelf(ctx, cx, cy + 16, { facing: 1, action: "idle", mood });
+    } else {
+      // Mini close-up Santa portrait
+      const s = 2;
+      const p = (px, py, pw, ph, col) => this.rect(ctx, cx + px * s, y + 26 + py * s, pw * s, ph * s, col);
+      p(-7, -7, 14, 11, "#ffcdb2");
+      p(-8, 0, 16, 9, "#ffffff"); // beard
+      p(-8, -10, 16, 3, "#ffffff"); // hat brim
+      p(-6, -13, 12, 3, "#d62828");
+      if (mood === "cool") {
+        p(-7, -5, 13, 3, "#111111");
+        p(-5, -4, 2, 1, "#ffffff");
+        p(1, -4, 2, 1, "#ffffff");
+      } else if (mood === "stunned" || mood === "shocked") {
+        p(-5, -6, 4, 4, "#ffffff");
+        p(-4, -5, 2, 2, "#111111");
+        p(1, -6, 4, 4, "#ffffff");
+        p(2, -5, 2, 2, "#111111");
+      } else {
+        p(-4, -5, 2, 2, "#111111");
+        p(2, -5, 2, 2, "#111111");
+        p(-1, -2, 2, 2, "#ff758f");
+      }
+    }
+    ctx.restore();
+  },
+
+  // --------------------------------------------------------------------------
+  // ACT 1 BACKGROUND: SANTA'S VILLAGE STREET + CHEEKY OpsIT SHOPFRONTS
+  // World width: ~1600px, Camera scrolls smoothly following Jelf
+  // --------------------------------------------------------------------------
+  drawStreetScene(ctx, cameraX, tick) {
+    const W = 640;
+    const H = 360;
+
+    // 1. Winter Night Sky Gradient Bands (authentic NES banded sky)
+    this.rect(ctx, 0, 0, W, 80, "#0b132b");
+    this.rect(ctx, 0, 80, W, 65, "#1c2541");
+    this.rect(ctx, 0, 145, W, 75, "#2b3a67");
+
+    // Crescent Moon & Twinkling Pixel Stars (slow parallax)
+    this.rect(ctx, 530 - cameraX * 0.05, 28, 26, 26, "#fff3b0");
+    this.rect(ctx, 540 - cameraX * 0.05, 24, 20, 20, "#0b132b");
+
+    for (let i = 0; i < 28; i++) {
+      const sx = ((i * 97) % 760) - (cameraX * 0.08) % 760;
+      const sy = 14 + ((i * 43) % 105);
+      const twinkle = (Math.floor(tick * 3 + i) % 4 === 0) ? 3 : 2;
+      this.rect(ctx, (sx + 760) % 760, sy, twinkle, twinkle, i % 3 === 0 ? "#ffd166" : "#ffffff");
+    }
+
+    // 2. Parallax Snow-Capped Mountains & Distant Pine Trees
+    for (let m = -1; m < 6; m++) {
+      const mx = m * 220 - (cameraX * 0.22) % 220;
+      this.rect(ctx, mx + 40, 130, 140, 80, "#1d2d50");
+      this.rect(ctx, mx + 65, 110, 90, 25, "#253b6e");
+      this.rect(ctx, mx + 80, 102, 60, 14, "#e0fbfc"); // snow peak
+    }
+
+    for (let t = -1; t < 18; t++) {
+      const tx = t * 72 - (cameraX * 0.45) % 72;
+      this.drawPineTree(ctx, tx, 212, 0.85);
+    }
+
+    // 3. Snowy Sidewalk & River City Ransom Beat-'Em-Up Cobblestone Street
+    this.rect(ctx, 0, 210, W, 32, "#dbe7f0"); // upper snowy curb
+    this.rect(ctx, 0, 238, W, 6, "#98c1d9");  // curb edge
+    this.rect(ctx, 0, 244, W, 116, "#3d405b"); // walkable street lane
+
+    // Cobblestone pixel pattern scrolling with cameraX
+    const brickOffset = Math.round(cameraX) % 32;
+    for (let row = 0; row < 5; row++) {
+      const ry = 252 + row * 22;
+      this.rect(ctx, 0, ry, W, 1, "#2b2d42");
+      for (let col = -1; col < 22; col++) {
+        const bx = col * 32 - brickOffset + (row % 2) * 16;
+        this.rect(ctx, bx, ry + 1, 2, 21, "#2b2d42");
+      }
+    }
+    // Snowbanks along bottom foreground
+    this.rect(ctx, 0, 348, W, 12, "#edf6f9");
+
+    // 4. CHEEKY OpsIT SHOPFRONTS IN WORLD COORDINATES
+    ctx.save();
+    ctx.translate(-Math.round(cameraX), 0);
+
+    // Overhead festive fairy lights strung between shops!
+    for (let lx = 20; lx < 1560; lx += 28) {
+      const sag = Math.sin((lx % 160) / 160 * Math.PI) * 10;
+      const ly = 72 + sag;
+      this.rect(ctx, lx, ly, 28, 2, "#1b263b");
+      const bulbColors = ["#ff4d6d", "#ffd166", "#06d6a0", "#4cc9f0"];
+      const c = bulbColors[(Math.floor(lx / 28) + Math.floor(tick * 4)) % 4];
+      this.rect(ctx, lx + 12, ly + 2, 4, 5, c);
+    }
+
+    // SHOP 1: OpsIT ARCADE (x: 70)
+    this.drawShopBuilding(ctx, 70, 88, 220, 130, {
+      wallColor: "#240046",
+      trimColor: "#ff007f",
+      roofSnow: true,
+      title: "OpsIT ARCADE",
+      titleBg: "#10002b",
+      titleColor: "#00f5d4",
+      subtitle: "8-BIT UPTIME CHAMPS",
+      type: "arcade",
+      tick
+    });
+
+    // SHOP 2: SHELF-LIFE — Elf Coffee Shop & Pub (x: 350)
+    this.drawShopBuilding(ctx, 350, 82, 240, 136, {
+      wallColor: "#432818",
+      trimColor: "#bb9457",
+      roofSnow: true,
+      title: "SHELF-LIFE",
+      titleBg: "#261409",
+      titleColor: "#ffd166",
+      subtitle: "ELF COFFEE & PUB",
+      type: "pub",
+      tick
+    });
+
+    // SHOP 3: ALL DAY QA (x: 660)
+    this.drawShopBuilding(ctx, 660, 88, 225, 130, {
+      wallColor: "#134e4a",
+      trimColor: "#52b788",
+      roofSnow: true,
+      title: "ALL DAY QA",
+      titleBg: "#081c15",
+      titleColor: "#74c69d",
+      subtitle: "BUG-FREE GUARANTEED*",
+      type: "qa",
+      tick
+    });
+
+    // SHOP 4: SLEIGH SLA SHOP (x: 955)
+    this.drawShopBuilding(ctx, 955, 86, 235, 132, {
+      wallColor: "#6a040f",
+      trimColor: "#faa307",
+      roofSnow: true,
+      title: "SLEIGH SLA SHOP",
+      titleBg: "#370617",
+      titleColor: "#ffba08",
+      subtitle: "99.999% DELIVERY UPTIME",
+      type: "sla",
+      tick
+    });
+
+    // GRAND DESTINATION: SANTA'S WORKSHOP (x: 1265)
+    this.drawWorkshopExterior(ctx, 1265, 56, tick);
+
+    // Candy-Cane Streetlamps along sidewalk
+    [45, 320, 625, 920, 1225].forEach((lx) => this.drawCandyLamp(ctx, lx, 132, tick));
+
+    ctx.restore();
+  },
+
+  drawPineTree(ctx, x, baseY, scale = 1) {
+    const w = Math.round(36 * scale);
+    const h = Math.round(58 * scale);
+    this.rect(ctx, x + w * 0.4, baseY - 12, w * 0.2, 12, "#4a2c11");
+    // 3 snowy tiers
+    for (let tier = 0; tier < 3; tier++) {
+      const tw = w - tier * 8;
+      const tx = x + (w - tw) / 2;
+      const ty = baseY - 24 - tier * 14;
+      this.rect(ctx, tx, ty, tw, 16, "#1b4332");
+      this.rect(ctx, tx + 2, ty, tw - 4, 4, "#e0fbfc"); // snow cap
+    }
+  },
+
+  drawCandyLamp(ctx, x, y, tick) {
+    // Striped red & white candy cane pole
+    this.rect(ctx, x, y, 6, 86, "#ffffff");
+    for (let sy = y; sy < y + 84; sy += 10) {
+      this.rect(ctx, x, sy, 6, 5, "#d62828");
+    }
+    this.rect(ctx, x - 3, y + 82, 12, 5, "#2b2d42");
+    // Glowing golden lantern top
+    const glow = Math.floor(tick * 4) % 2 === 0 ? "#fff3b0" : "#ffd166";
+    this.rect(ctx, x - 5, y - 14, 16, 15, "#111111");
+    this.rect(ctx, x - 3, y - 12, 12, 11, glow);
+  },
+
+  drawShopBuilding(ctx, x, y, w, h, cfg) {
+    // Building body
+    this.rect(ctx, x - 3, y, w + 6, h, "#111111");
+    this.rect(ctx, x, y + 3, w, h - 3, cfg.wallColor);
+
+    // Snow-covered roof ledge
+    this.rect(ctx, x - 8, y - 10, w + 16, 12, "#ffffff");
+    this.rect(ctx, x - 6, y, w + 12, 4, "#bde0fe");
+
+    // Signboard Marquee
+    this.borderBox(ctx, x + 12, y + 10, w - 24, 34, cfg.titleBg, cfg.trimColor, "#000000");
+    this.text(ctx, cfg.title, x + w / 2, y + 16, 14, cfg.titleColor, "center");
+    this.text(ctx, cfg.subtitle, x + w / 2, y + 31, 8, "#ffffff", "center");
+
+    // Doorway on left of shop
+    this.rect(ctx, x + 18, y + 58, 42, h - 58, "#111111");
+    this.rect(ctx, x + 21, y + 61, 36, h - 61, "#5c3a21");
+    this.rect(ctx, x + 26, y + 68, 26, 28, "#ffea9f"); // warm glass pane
+    // Little Christmas wreath on shop door
+    this.rect(ctx, x + 33, y + 75, 12, 12, "#2b9348");
+    this.rect(ctx, x + 37, y + 79, 4, 4, "#ffea9f");
+    this.rect(ctx, x + 37, y + 73, 4, 3, "#d62828");
+
+    // Big Display Window on right of shop
+    const wx = x + 74;
+    const wy = y + 56;
+    const ww = w - 90;
+    const wh = 56;
+    this.rect(ctx, wx, wy, ww, wh, "#111111");
+    this.rect(ctx, wx + 3, wy + 3, ww - 6, wh - 6, "#1d3557");
+
+    // Custom cheeky window interiors!
+    if (cfg.type === "arcade") {
+      // Glowing arcade cabinets inside window
+      this.rect(ctx, wx + 14, wy + 14, 24, 36, "#7209b7");
+      this.rect(ctx, wx + 17, wy + 18, 18, 13, Math.floor(cfg.tick * 5) % 2 ? "#4cc9f0" : "#f72585");
+      this.rect(ctx, wx + 52, wy + 14, 24, 36, "#3a0ca3");
+      this.rect(ctx, wx + 55, wy + 18, 18, 13, "#06d6a0");
+      this.text(ctx, "1UP", wx + 92, wy + 22, 11, "#ffd166", "left");
+    } else if (cfg.type === "pub") {
+      // Warm golden pub interior + steaming coffee mug & frothy pint!
+      this.rect(ctx, wx + 3, wy + 3, ww - 6, wh - 6, "#7f4f24");
+      // Coffee mug
+      this.rect(ctx, wx + 22, wy + 26, 18, 18, "#ffffff");
+      this.rect(ctx, wx + 40, wy + 30, 5, 10, "#ffffff");
+      // Animated steam wisps
+      const sOff = Math.floor(cfg.tick * 3) % 4;
+      this.rect(ctx, wx + 26, wy + 15 - sOff, 3, 7, "#e0fbfc");
+      this.rect(ctx, wx + 33, wy + 17 - sOff, 3, 6, "#e0fbfc");
+      // Frothy pint glass
+      this.rect(ctx, wx + 66, wy + 24, 18, 22, "#f4a261");
+      this.rect(ctx, wx + 64, wy + 19, 22, 7, "#ffffff");
+      // Oak barrel outside pub!
+      this.rect(ctx, x + w - 10, y + h - 28, 22, 28, "#7f4f24");
+      this.rect(ctx, x + w - 10, y + h - 22, 22, 3, "#2b2d42");
+      this.rect(ctx, x + w - 10, y + h - 10, 22, 3, "#2b2d42");
+    } else if (cfg.type === "qa") {
+      // Green checkmarks & bug-free gauge
+      this.rect(ctx, wx + 12, wy + 12, 28, 28, "#06d6a0");
+      this.text(ctx, "OK", wx + 26, wy + 20, 12, "#000000", "center", null);
+      this.text(ctx, "PASS:100%", wx + 48, wy + 18, 10, "#80ffdb", "left");
+      this.text(ctx, "BUGS: 0*", wx + 48, wy + 32, 10, "#ffd166", "left");
+    } else if (cfg.type === "sla") {
+      // Golden sleigh & 99.99% uptime bars
+      this.rect(ctx, wx + 14, wy + 26, 44, 14, "#d62828");
+      this.rect(ctx, wx + 10, wy + 40, 54, 4, "#ffd166"); // golden sleigh runner
+      this.rect(ctx, wx + 76, wy + 16, 10, 30, "#06d6a0");
+      this.rect(ctx, wx + 92, wy + 12, 10, 34, "#06d6a0");
+      this.rect(ctx, wx + 108, wy + 10, 10, 36, "#06d6a0");
+    }
+
+    // Window sill snow
+    this.rect(ctx, wx - 2, wy + wh, ww + 4, 5, "#ffffff");
+  },
+
+  drawWorkshopExterior(ctx, x, y, tick) {
+    const w = 270;
+    const h = 162;
+    // Grand pitched snowy North Pole roof
+    this.rect(ctx, x - 12, y + 18, w + 24, 16, "#ffffff");
+    this.rect(ctx, x + 16, y + 4, w - 32, 16, "#ffffff");
+    this.rect(ctx, x + 20, y + 10, w - 40, 14, "#780000");
+
+    // Main workshop log & crimson brick facade
+    this.rect(ctx, x - 3, y + 32, w + 6, h - 32, "#111111");
+    this.rect(ctx, x, y + 34, w, h - 34, "#6a040f");
+
+    // Candy-cane columns flanking the entrance
+    [x + 12, x + w - 24].forEach((cx) => {
+      this.rect(ctx, cx, y + 36, 12, h - 36, "#ffffff");
+      for (let sy = y + 38; sy < y + h; sy += 14) {
+        this.rect(ctx, cx, sy, 12, 7, "#d62828");
+      }
+    });
+
+    // Big Golden Banner: SANTA'S WORKSHOP
+    this.borderBox(ctx, x + 32, y + 38, w - 64, 36, "#1b4332", "#ffd166", "#000000");
+    this.text(ctx, "SANTA'S WORKSHOP", x + w / 2, y + 46, 14, "#ffd166", "center");
+    this.text(ctx, "NORTH POLE HQ", x + w / 2, y + 60, 8, "#ffffff", "center");
+
+    // Warm Glowing Open Double Doors (Jelf walks into here!)
+    const dx = x + 95;
+    const dy = y + 86;
+    this.rect(ctx, dx - 4, dy - 4, 80, h - 82, "#ffd166");
+    const glow = Math.floor(tick * 4) % 2 === 0 ? "#ffe66d" : "#ffd166";
+    this.rect(ctx, dx, dy, 72, h - 86, glow);
+    this.text(ctx, "ENTER", dx + 36, dy + 26, 11, "#780000", "center", null);
+
+    // Festive pine trees flanking entrance
+    this.drawPineTree(ctx, x - 34, y + h, 1.0);
+    this.drawPineTree(ctx, x + w + 4, y + h, 1.0);
+  },
+
+  // --------------------------------------------------------------------------
+  // ACT 2 BACKGROUND: COZY SANTA'S WORKSHOP INTERIOR
+  // --------------------------------------------------------------------------
+  drawWorkshopScene(ctx, tick) {
+    const W = 640;
+    const H = 360;
+
+    // Warm timber cabin walls
+    this.rect(ctx, 0, 0, W, 236, "#582f0e");
+    for (let ly = 24; ly < 236; ly += 24) {
+      this.rect(ctx, 0, ly, W, 3, "#3d1e05");
+    }
+
+    // Wainscoting & Golden Trim
+    this.rect(ctx, 0, 198, W, 38, "#3b1f0b");
+    this.rect(ctx, 0, 196, W, 4, "#bb9457");
+
+    // Wooden Plank Floor + Royal Festive Rug
+    this.rect(ctx, 0, 236, W, 124, "#7f4f24");
+    for (let fy = 256; fy < H; fy += 22) {
+      this.rect(ctx, 0, fy, W, 2, "#582f0e");
+    }
+    // Plush Crimson & Gold Carpet Runner leading to Santa's chair
+    this.rect(ctx, 60, 266, 510, 68, "#ffd166");
+    this.rect(ctx, 64, 270, 502, 60, "#9b2226");
+    this.rect(ctx, 72, 278, 486, 44, "#780000");
+
+    // Frosted Workshop Window looking out on falling snow
+    this.borderBox(ctx, 42, 36, 98, 86, "#1d3557", "#bb9457", "#111111");
+    for (let s = 0; s < 8; s++) {
+      const sx = 54 + ((s * 23) % 72);
+      const sy = 46 + ((Math.floor(tick * 22) + s * 17) % 64);
+      this.rect(ctx, sx, sy, 3, 3, "#ffffff");
+    }
+    this.rect(ctx, 89, 42, 4, 74, "#bb9457");
+    this.rect(ctx, 48, 77, 86, 4, "#bb9457");
+
+    // ROARING BRICK FIREPLACE + OPS / IT / JELF STOCKINGS (x: 180)
+    const fx = 180;
+    const fy = 104;
+    this.rect(ctx, fx, fy, 136, 132, "#111111");
+    this.rect(ctx, fx + 3, fy + 3, 130, 129, "#8d2b24"); // brick
+    this.rect(ctx, fx - 10, fy - 10, 156, 14, "#3d1e05"); // mantlepiece
+    // Holly garland on mantle
+    this.rect(ctx, fx - 4, fy + 2, 144, 6, "#2b9348");
+    // 3 Stockings (`OPS`, `IT`, `J-ELF`)
+    const stockings = ["OPS", "IT", "J-ELF"];
+    stockings.forEach((lbl, idx) => {
+      const stx = fx + 12 + idx * 42;
+      const cuffW = idx === 2 ? 28 : 22;
+      this.rect(ctx, stx, fy + 6, cuffW, 9, "#ffffff");
+      this.rect(ctx, stx + 3, fy + 15, 16, 17, "#d62828");
+      this.rect(ctx, stx + 3, fy + 26, 22, 8, "#d62828");
+      this.text(ctx, lbl, stx + cuffW / 2, fy + 7, 7, "#111111", "center", null);
+    });
+
+    // Animated Crackling Firebox
+    this.rect(ctx, fx + 28, fy + 56, 80, 76, "#1a1110");
+    const fPhase = Math.floor(tick * 8) % 3;
+    this.rect(ctx, fx + 38, fy + 114, 60, 10, "#4a2c11"); // log
+    this.rect(ctx, fx + 42, fy + 86 + fPhase * 3, 52, 30, "#e85d04");
+    this.rect(ctx, fx + 50, fy + 76 + ((fPhase + 1) % 3) * 4, 36, 36, "#faa307");
+    this.rect(ctx, fx + 58, fy + 92, 20, 20, "#fff3b0");
+
+    // BACKGROUND TOY & PROD DEPLOY CONVEYOR BELT (x: 344)
+    this.rect(ctx, 344, 182, 146, 14, "#2b2d42");
+    this.rect(ctx, 352, 196, 10, 40, "#1f2421");
+    this.rect(ctx, 472, 196, 10, 40, "#1f2421");
+    for (let r = 0; r < 7; r++) {
+      this.rect(ctx, 352 + r * 20, 186, 6, 6, "#8d99ae");
+    }
+    // Moving wrapped present boxes on belt
+    for (let b = 0; b < 3; b++) {
+      const bx = 350 + ((Math.floor(tick * 20) + b * 46) % 120);
+      const colors = ["#06d6a0", "#4cc9f0", "#ff4d6d"];
+      this.rect(ctx, bx, 160, 22, 22, colors[b]);
+      this.rect(ctx, bx + 9, 160, 4, 22, "#ffd166");
+      this.rect(ctx, bx, 169, 22, 4, "#ffd166");
+    }
+    this.text(ctx, "Q4 SHIP BELT", 417, 144, 9, "#ffd166", "center");
+
+    // GIANT TWINKLING CHRISTMAS TREE (right background x: 515)
+    const tx = 530;
+    this.rect(ctx, tx + 32, 212, 20, 26, "#4a2c11");
+    for (let tier = 0; tier < 4; tier++) {
+      const tw = 88 - tier * 18;
+      const lx = tx + (88 - tw) / 2;
+      const ly = 176 - tier * 34;
+      this.rect(ctx, lx, ly, tw, 40, "#1b4332");
+      this.rect(ctx, lx + 6, ly + 4, tw - 12, 30, "#2d6a4f");
+      // Twinkling ornaments
+      const ornCols = ["#ff4d6d", "#ffd166", "#4cc9f0", "#ffffff"];
+      for (let o = 0; o < 3; o++) {
+        const oc = ornCols[(tier + o + Math.floor(tick * 4)) % 4];
+        this.rect(ctx, lx + 10 + o * Math.max(10, (tw - 24) / 2), ly + 16 + (o % 2) * 8, 5, 5, oc);
+      }
+    }
+    // Glowing Star Topper
+    this.rect(ctx, tx + 37, 56, 14, 14, "#fff3b0");
+    this.rect(ctx, tx + 40, 52, 8, 22, "#ffd166");
+    this.rect(ctx, tx + 33, 59, 22, 8, "#ffd166");
+  },
+
+  // --------------------------------------------------------------------------
+  // SLEEK 8-BIT PIXEL LAMBORGHINI FOR THE "MERRY XMAS OPSIT!" FINALE CARD
+  // --------------------------------------------------------------------------
+  drawPixelLambo(ctx, x, y, color = "#38b000") {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    const s = 3;
+    const p = (px, py, pw, ph, col) => this.rect(ctx, px * s, py * s, pw * s, ph * s, col);
+
+    // Ground shadow
+    p(-28, -1, 58, 3, "rgba(0,0,0,0.45)");
+
+    // Wedge supercar silhouette
+    p(-26, -8, 54, 6, "#111111");
+    p(-25, -7, 52, 5, color);           // lower wedge body
+    p(-18, -11, 34, 4, color);          // mid body
+    p(-9, -14, 19, 3, "#1d3557");       // raked cockpit glass
+    p(-11, -14, 3, 3, color);           // rear pillar
+    p(-26, -12, 5, 4, color);           // rear spoiler wing!
+    p(-13, -7, 7, 3, "#111111");        // side air intake
+    p(22, -6, 4, 2, "#fff3b0");         // LED headlight
+
+    // Giant Red Christmas Ribbon Bow on the roof!
+    p(-2, -18, 6, 4, "#d62828");
+    p(-5, -20, 4, 3, "#ff4d6d");
+    p(3, -20, 4, 3, "#ff4d6d");
+    p(0, -18, 2, 2, "#ffd166");
+
+    // Alloy Wheels
+    [-16, 14].forEach((wx) => {
+      p(wx, -7, 8, 7, "#111111");
+      p(wx + 2, -5, 4, 3, "#ffd166");
+    });
+
+    ctx.restore();
+  },
+
+  // --------------------------------------------------------------------------
+  // 8-BIT CLOSE-UP CUT-IN: SANTA TICKING A CHECKBOX ON HIS "NICE LIST"
+  // progress: 0.0 -> 1.0 (at progress >= 0.34, the checkbox gets ticked!)
+  // --------------------------------------------------------------------------
+  drawSantaNiceListPopup(ctx, progress, itemIndex = 0, tick = 0) {
+    const W = 640;
+    const cw = 412;
+    const ch = 158;
+    const cx = Math.round((W - cw) / 2);
+    const cy = 52;
+
+    // Dim backdrop over the IM window so the close-up cut-in pops cleanly
+    this.rect(ctx, 26, 34, 588, 190, "rgba(0, 0, 0, 0.72)");
+
+    // Classic 1989 NES Arcade Cut-In Frame
+    this.borderBox(ctx, cx, cy, cw, ch, "#160d29", "#ffd166", "#000000");
+
+    const ticked = progress >= 0.34;
+    const nodOffset = ticked && progress < 0.62 ? 2 : 0;
+
+    // --- LEFT HALF: CLOSE-UP SANTA PORTRAIT CHECKING THE LIST ---
+    const sx = cx + 82;
+    const sy = cy + 92 + nodOffset;
+    const s = 3;
+    const p = (px, py, pw, ph, col) =>
+      this.rect(ctx, sx + px * s, sy + py * s, pw * s, ph * s, col);
+
+    // Santa crimson shoulders
+    p(-18, 8, 36, 12, "#111111");
+    p(-16, 10, 32, 10, "#d62828");
+    p(-4, 10, 8, 10, "#ffffff"); // fur trim
+
+    // Face & Big Fluffy Beard
+    p(-13, -12, 26, 18, "#111111");
+    p(-12, -11, 24, 15, "#ffcdb2");
+    p(-15, -1, 30, 14, "#ffffff");  // wide beard
+    p(-12, 11, 24, 5, "#f1faee");
+    p(-11, -3, 22, 4, "#f1faee");   // mustache
+
+    // Rosy Nose & Cheeks
+    p(-2, -5, 5, 3, "#ff758f");
+    p(-9, -4, 3, 2, "#ffb3c1");
+    p(7, -4, 3, 2, "#ffb3c1");
+
+    // Eyes glancing right toward the Nice List scroll + Gold Spectacles
+    p(-6, -8, 3, 3, "#111111");
+    p(5, -8, 3, 3, "#111111");
+    p(-8, -6, 6, 1, "#ffd166");
+    p(3, -6, 6, 1, "#ffd166");
+    p(-2, -7, 5, 1, "#ffd166"); // glasses bridge
+
+    // Happy smile line in beard when ticked!
+    if (ticked) {
+      p(-3, 2, 7, 2, "#9b2226");
+    }
+
+    // Santa Hat
+    p(-15, -15, 30, 4, "#ffffff"); // white fur brim
+    p(-12, -21, 23, 6, "#d62828");
+    p(-7, -24, 15, 4, "#d62828");
+    p(9, -22, 5, 5, "#ffffff");    // pom-pom
+
+    // --- RIGHT HALF: PARCHMENT "NICE LIST" SCROLL & CHECKBOXES ---
+    const lx = cx + 168;
+    const ly = cy + 16;
+    const lw = 222;
+    const lh = 126;
+
+    // Wooden scroll rollers top & bottom
+    this.rect(ctx, lx - 8, ly, lw + 16, 10, "#582f0e");
+    this.rect(ctx, lx - 12, ly + 2, 6, 6, "#ffd166");
+    this.rect(ctx, lx + lw + 6, ly + 2, 6, 6, "#ffd166");
+
+    this.rect(ctx, lx - 8, ly + lh - 10, lw + 16, 10, "#582f0e");
+    this.rect(ctx, lx - 12, ly + lh - 8, 6, 6, "#ffd166");
+    this.rect(ctx, lx + lw + 6, ly + lh - 8, 6, 6, "#ffd166");
+
+    // Warm parchment paper body
+    this.rect(ctx, lx, ly + 8, lw, lh - 16, "#111111");
+    this.rect(ctx, lx + 2, ly + 10, lw - 4, lh - 20, "#fff3b0");
+    this.rect(ctx, lx + 4, ly + 12, lw - 8, lh - 24, "#faedcd");
+
+    // Readable "NICE LIST" header at top of scroll
+    this.text(ctx, "NICE LIST", lx + lw / 2, ly + 15, 14, "#9b2226", "center", null);
+    this.rect(ctx, lx + 20, ly + 31, lw - 40, 2, "#d4a373");
+
+    // 4 visible checkbox rows (unreadable pixel squiggles beside each checkbox!)
+    // Active row is row 2 (or itemIndex % 4 so different rows get ticked across achievements!)
+    const activeRow = Math.min(3, itemIndex % 4);
+    const squigglePatterns = [
+      [44, 28, 36],
+      [56, 42, 20],
+      [38, 52, 26],
+      [60, 30, 32]
+    ];
+
+    let activeBoxX = 0;
+    let activeBoxY = 0;
+
+    for (let r = 0; r < 4; r++) {
+      const ry = ly + 38 + r * 19;
+      const bx = lx + 18;
+
+      // Checkbox square [ ]
+      this.rect(ctx, bx, ry, 14, 14, "#4a2c11");
+      this.rect(ctx, bx + 2, ry + 2, 10, 10, "#ffffff");
+
+      // Unreadable 8-bit pixel squiggle lines representing list entry
+      const pat = squigglePatterns[(r + itemIndex) % 4];
+      let sxCursor = bx + 22;
+      pat.forEach((segW, sIdx) => {
+        this.rect(ctx, sxCursor, ry + 4, segW, 3, "#8d775f");
+        this.rect(ctx, sxCursor + 2, ry + 8, Math.max(10, segW - 10), 2, "#b08968");
+        sxCursor += segW + (sIdx === 0 ? 8 : 6);
+      });
+
+      const isAlreadyChecked = r < activeRow || (r === activeRow && ticked);
+      if (isAlreadyChecked) {
+        // Bold green pixel checkmark ✓
+        this.rect(ctx, bx + 3, ry + 7, 2, 3, "#2b9348");
+        this.rect(ctx, bx + 5, ry + 9, 2, 3, "#2b9348");
+        this.rect(ctx, bx + 7, ry + 6, 2, 4, "#38b000");
+        this.rect(ctx, bx + 9, ry + 3, 2, 4, "#38b000");
+        this.rect(ctx, bx + 11, ry + 1, 3, 3, "#38b000");
+      }
+
+      if (r === activeRow) {
+        activeBoxX = bx;
+        activeBoxY = ry;
+      }
+    }
+
+    // Animated Quill & Santa's White-Gloved Hand Ticking the Active Box!
+    let qx, qy;
+    if (!ticked) {
+      // Approach motion from right -> down onto active checkbox
+      const t = progress / 0.34;
+      qx = activeBoxX + 34 - t * 24;
+      qy = activeBoxY - 14 + t * 18;
+    } else {
+      // Check stroke & slight lift after ticking!
+      const t = Math.min(1, (progress - 0.34) / 0.35);
+      qx = activeBoxX + 10 + t * 14;
+      qy = activeBoxY + 4 - t * 8;
+
+      // Golden pixel sparkles bursting around the newly ticked box!
+      if (progress < 0.85 && Math.floor(tick * 16) % 2 === 0) {
+        this.rect(ctx, activeBoxX - 5, activeBoxY - 4, 3, 3, "#ffd166");
+        this.rect(ctx, activeBoxX + 16, activeBoxY - 3, 3, 3, "#38b000");
+        this.rect(ctx, activeBoxX - 4, activeBoxY + 14, 3, 3, "#38b000");
+      }
+    }
+
+    // Draw nib + golden feather quill + gloved hand
+    this.rect(ctx, qx, qy, 3, 3, "#111111");          // ink nib tip
+    this.rect(ctx, qx + 2, qy - 4, 4, 4, "#ffd166");  // quill shaft
+    this.rect(ctx, qx + 5, qy - 10, 7, 7, "#ffba08"); // feather plume
+    this.rect(ctx, qx + 9, qy - 15, 8, 7, "#fff3b0"); // feather tip
+    // White glove & red Santa cuff holding quill
+    this.rect(ctx, qx + 7, qy - 3, 10, 9, "#111111");
+    this.rect(ctx, qx + 8, qy - 2, 8, 7, "#ffffff");
+    this.rect(ctx, qx + 15, qy - 1, 9, 8, "#d62828");
+  }
+};
+
+window.PixelArt = PixelArt;
+})();
+
+  </script>
+  <script data-inlined-from="js/game.js">
+// ============================================================================
+// JELF'S XMAS QUEST — Main Game Engine, Retro IM Chat & Dual Playback Modes
+// ============================================================================
+
+(function () {
+const PixelArt = window.PixelArt;
+
+class TownhallGame {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.ctx.imageSmoothingEnabled = false;
+
+    this.W = 640;
+    this.H = 360;
+
+    this.mode = "auto"; // "auto" | "manual"
+    this.scene = "title"; // "title" | "street" | "transition" | "workshop" | "outro"
+    this.menuSelection = 0; // 0 = auto, 1 = manual
+    this.tick = 0;
+    this.elapsedRunTime = 0;
+    this.isRunningTimer = false;
+    this.showControlHints = true;
+
+    // Keyboard state
+    this.keys = {};
+    this.bindInputs();
+
+    // Snowflakes pool
+    this.snowflakes = Array.from({ length: 75 }, (_, i) => ({
+      x: (i * 53) % this.W,
+      y: (i * 37) % this.H,
+      speedY: 24 + (i % 4) * 12,
+      drift: (i % 3) - 1,
+      size: i % 5 === 0 ? 3 : 2
+    }));
+
+    this.resetState();
+    this.lastTime = performance.now();
+    requestAnimationFrame((t) => this.loop(t));
+  }
+
+  resetState() {
+    const cfg = window.TOWNHALL_CONFIG;
+    this.elapsedRunTime = 0;
+    this.cameraX = 0;
+
+    this.jelf = {
+      x: 84,
+      y: 296,
+      facing: 1,
+      action: "idle",
+      actionTimer: 0,
+      animFrame: 0,
+      animTimer: 0,
+      jumpOffset: 0,
+      mood: "happy",
+      coins: 0,
+      score: 2026
+    };
+
+    // Street enemies cloned from config
+    this.enemies = (cfg.streetEnemies || []).map((e, idx) => ({
+      ...e,
+      id: idx,
+      y: 298 + (idx % 2) * 8,
+      startX: e.x,
+      facing: -1,
+      state: "patrol", // patrol | hit | ko | gone
+      hp: e.hp || 2,
+      maxHp: e.hp || 2,
+      stateTimer: 0,
+      flashTimer: 0,
+      animFrame: 0,
+      patrolDir: -1
+    }));
+
+    this.coins = [];
+    this.hitSparks = [];
+    this.activeBarf = null; // { name, text, timer }
+    this.transitionTimer = 0;
+
+    // Workshop & Chat state
+    this.santaMood = "jolly";
+    this.chatOpen = false;
+    this.chatMessages = []; // { speaker: 'jelf'|'santa'|'quest', label, text }
+    this.dialogueIndex = -1;
+    this.chatPhase = "idle";
+    // phases:
+    //   "waiting_space" (manual mode waiting for Space to trigger next turn)
+    //   "jelf_typing"   (typing character-by-character into Jelf's input box)
+    //   "jelf_sending"  (brief [SEND] highlight before pushing to history)
+    //   "santa_typing"  ("theRealSanta76 is typing..." delay)
+    //   "pause_after"   (auto-mode reading pause before advancing)
+    //   "quest_card"    (displaying QUEST COMPLETE card i of N)
+    //   "done"
+
+    this.inputDraft = "";
+    this.inputTarget = "";
+    this.typeCharTimer = 0;
+    this.phaseTimer = 0;
+    this.autoAdvanceNext = false;
+    this.inQuestsSequence = false;
+    this.questIndex = 0;
+    this.niceListElapsed = 0;
+    this.niceListDuration = 1.85;
+    this.niceListTickSoundPlayed = false;
+    this.activeQuestCard = null;
+    this.questPopProgress = 0;
+    this.hasSpottedSanta = false;
+    this.spottedSantaTimer = 0;
+    this.lastHopIndex = -1;
+    this.punchlineReactionActive = false;
+    this.punchlineElapsed = 0;
+    this.danceStarted = false;
+    this.lamboColorIndex = 0;
+  }
+
+  bindInputs() {
+    window.addEventListener("keydown", (e) => {
+      const code = e.code;
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(code)) {
+        e.preventDefault();
+      }
+
+      const wasPressed = this.keys[code];
+      this.keys[code] = true;
+      if (wasPressed) return; // ignore key-repeat for one-shot actions
+
+      // Global shortcuts
+      if (code === "KeyM") {
+        this.toggleMode();
+        return;
+      }
+      if (code === "Digit0") {
+        this.toggleMute();
+        return;
+      }
+      if (code === "KeyH") {
+        this.showControlHints = !this.showControlHints;
+        document.body.classList.toggle("clean-capture", !this.showControlHints);
+        return;
+      }
+      if (code === "KeyR") {
+        this.returnToTitle();
+        return;
+      }
+
+      // Title screen & 1989 Start Game Pop-Up keyboard navigation
+      if (this.scene === "title") {
+        if (code === "ArrowUp" || code === "ArrowDown" || code === "KeyW" || code === "KeyS") {
+          this.setMenuSelection(this.menuSelection === 0 ? 1 : 0);
+        } else if (code === "Digit1") {
+          this.setMenuSelection(0);
+          this.startGame("auto");
+        } else if (code === "Digit2") {
+          this.setMenuSelection(1);
+          this.startGame("manual");
+        } else if (code === "Enter" || code === "Space") {
+          this.startGame(this.menuSelection === 0 ? "auto" : "manual");
+        }
+        return;
+      }
+
+      // Street combat actions in Manual mode (or extra punches!)
+      if (this.scene === "street" && this.mode === "manual") {
+        if (code === "KeyZ" || code === "Space") {
+          this.triggerJelfAttack("punch");
+        } else if (code === "KeyX") {
+          this.triggerJelfAttack("kick");
+        }
+      }
+
+      // Workshop chat advancement with Space / Enter
+      if (this.scene === "workshop" && (code === "Space" || code === "Enter")) {
+        this.handleWorkshopSpacebar();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      this.keys[e.code] = false;
+    });
+
+    if (this.canvas && typeof this.canvas.addEventListener === "function") {
+      this.canvas.addEventListener("click", () => {
+        if (this.scene === "title") {
+          if (typeof window.onStartModalVisibility === "function") {
+            window.onStartModalVisibility(true);
+          }
+        } else if (this.scene === "workshop" && this.mode === "manual") {
+          this.handleWorkshopSpacebar();
+        } else if (this.scene === "outro") {
+          this.returnToTitle();
+        }
+      });
+    }
+  }
+
+  setMenuSelection(idx) {
+    this.menuSelection = idx === 1 ? 1 : 0;
+    window.RetroAudio.playMenuBlip();
+    if (typeof window.onMenuCursorChange === "function") {
+      window.onMenuCursorChange(this.menuSelection);
+    }
+  }
+
+  startGame(mode = "auto") {
+    this.mode = mode;
+    this.menuSelection = mode === "manual" ? 1 : 0;
+    this.resetState();
+    this.scene = "street";
+    this.isRunningTimer = true;
+    if (typeof window.onStartModalVisibility === "function") {
+      window.onStartModalVisibility(false);
+    }
+    if (this.canvas && typeof this.canvas.focus === "function") {
+      this.canvas.focus();
+    }
+    window.RetroAudio.playStartJingle();
+    window.RetroAudio.startTheme("street");
+    this.syncToolbarUI();
+  }
+
+  returnToTitle() {
+    window.RetroAudio.stopMusic();
+    this.resetState();
+    this.scene = "title";
+    this.isRunningTimer = false;
+    if (typeof window.onStartModalVisibility === "function") {
+      window.onStartModalVisibility(true);
+    }
+    this.syncToolbarUI();
+  }
+
+  toggleMode() {
+    this.mode = this.mode === "auto" ? "manual" : "auto";
+    if (this.scene === "workshop" && this.chatOpen && this.mode === "auto") {
+      if (this.chatPhase === "waiting_space") {
+        this.advanceDialogueStep();
+      } else if (this.chatPhase === "waiting_quest_space") {
+        this.startQuestChatTurn(this.questIndex);
+      }
+    }
+    this.syncToolbarUI();
+  }
+
+  toggleMute() {
+    window.RetroAudio.toggleMute();
+    this.syncToolbarUI();
+  }
+
+  syncToolbarUI() {
+    if (typeof window.onGameUIUpdate === "function") {
+      window.onGameUIUpdate({
+        mode: this.mode,
+        scene: this.scene,
+        muted: window.RetroAudio.muted,
+        elapsed: this.elapsedRunTime
+      });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // MAIN GAME LOOP
+  // --------------------------------------------------------------------------
+  loop(now) {
+    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    this.lastTime = now;
+    this.tick += dt;
+
+    if (this.isRunningTimer && this.scene !== "title" && this.scene !== "outro") {
+      this.elapsedRunTime += dt;
+    }
+    this.updateSnow(dt);
+
+    if (this.scene === "street") {
+      this.updateStreet(dt);
+    } else if (this.scene === "transition") {
+      this.transitionTimer += dt;
+      if (this.transitionTimer >= 0.65) {
+        this.enterWorkshop();
+      }
+    } else if (this.scene === "workshop") {
+      this.updateWorkshop(dt);
+    } else if (this.scene === "outro") {
+      this.updateOutro(dt);
+    }
+
+    this.render();
+    this.syncToolbarUI();
+    requestAnimationFrame((t) => this.loop(t));
+  }
+
+  updateSnow(dt) {
+    for (const f of this.snowflakes) {
+      f.y += f.speedY * dt;
+      f.x += (f.drift * 10 + Math.sin(this.tick * 2 + f.y * 0.05) * 8) * dt;
+      if (f.y > this.H) f.y = -4;
+      if (f.x > this.W) f.x = 0;
+      if (f.x < 0) f.x = this.W;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // ACT 1: SANTA'S VILLAGE STREET LOGIC
+  // --------------------------------------------------------------------------
+  updateStreet(dt) {
+    const j = this.jelf;
+
+    // Attack timer decay
+    if (j.actionTimer > 0) {
+      j.actionTimer -= dt;
+      if (j.actionTimer <= 0) {
+        j.action = "idle";
+      }
+    }
+
+    let moving = false;
+    const walkSpeed = this.mode === "auto" ? 105 : 130;
+
+    if (this.mode === "auto") {
+      // Check if an active enemy is right ahead in melee range
+      const targetEnemy = this.enemies.find(
+        (e) => e.state !== "ko" && e.state !== "gone" && e.x - j.x < 46 && e.x - j.x > -20
+      );
+
+      if (targetEnemy) {
+        j.facing = 1;
+        if (j.actionTimer <= 0 && targetEnemy.state === "patrol") {
+          this.triggerJelfAttack(targetEnemy.hp === 1 ? "kick" : "punch");
+        }
+      } else if (j.actionTimer <= 0) {
+        j.x += walkSpeed * dt;
+        j.facing = 1;
+        moving = true;
+      }
+    } else {
+      // MANUAL MODE: Arrow keys / WASD movement!
+      if (j.actionTimer <= 0) {
+        let dx = 0;
+        let dy = 0;
+        if (this.keys["ArrowRight"] || this.keys["KeyD"]) dx += 1;
+        if (this.keys["ArrowLeft"] || this.keys["KeyA"]) dx -= 1;
+        if (this.keys["ArrowUp"] || this.keys["KeyW"]) dy -= 1;
+        if (this.keys["ArrowDown"] || this.keys["KeyS"]) dy += 1;
+
+        if (dx !== 0 || dy !== 0) {
+          j.x += dx * walkSpeed * dt;
+          j.y += dy * 75 * dt;
+          if (dx !== 0) j.facing = dx > 0 ? 1 : -1;
+          moving = true;
+        }
+      }
+    }
+
+    // Clamp street lane bounds
+    j.x = Math.max(36, Math.min(1430, j.x));
+    j.y = Math.max(262, Math.min(338, j.y));
+
+    if (moving && j.actionTimer <= 0) {
+      j.action = "walk";
+      j.animTimer += dt;
+      if (j.animTimer >= 0.11) {
+        j.animTimer = 0;
+        j.animFrame = (j.animFrame + 1) % 4;
+      }
+    } else if (j.actionTimer <= 0) {
+      j.action = "idle";
+    }
+
+    // Smooth camera follow
+    const targetCam = Math.max(0, Math.min(1600 - this.W, j.x - 210));
+    this.cameraX += (targetCam - this.cameraX) * Math.min(1, dt * 8);
+
+    // Update RCR Enemies
+    for (const e of this.enemies) {
+      if (e.state === "gone") continue;
+
+      if (e.state === "patrol") {
+        e.animTimer = (e.animTimer || 0) + dt;
+        if (e.animTimer > 0.16) {
+          e.animTimer = 0;
+          e.animFrame = (e.animFrame + 1) % 4;
+        }
+        // Subtle street swagger back and forth near spawn point
+        e.x += e.patrolDir * 24 * dt;
+        if (e.x < e.startX - 28) e.patrolDir = 1;
+        if (e.x > e.startX + 28) e.patrolDir = -1;
+        e.facing = j.x < e.x ? -1 : 1;
+      } else if (e.state === "hit") {
+        e.stateTimer -= dt;
+        e.x += (j.facing || 1) * 35 * dt;
+        if (e.stateTimer <= 0) {
+          e.state = "patrol";
+        }
+      } else if (e.state === "ko") {
+        e.stateTimer -= dt;
+        e.flashTimer += dt;
+        if (e.stateTimer > 0.75) {
+          e.x += (j.facing || 1) * 95 * dt;
+        }
+        if (e.stateTimer <= 0) {
+          e.state = "gone";
+          // Drop classic RCR spinning gold coins!
+          for (let c = 0; c < 3; c++) {
+            this.coins.push({
+              x: e.x - 14 + c * 14,
+              y: e.y - 6,
+              vy: -95 - c * 20,
+              groundY: e.y,
+              timer: 1.4,
+              collected: false
+            });
+          }
+        }
+      }
+    }
+
+    // Update dropped coins
+    for (const c of this.coins) {
+      if (c.collected) continue;
+      c.y += c.vy * dt;
+      c.vy += 320 * dt;
+      if (c.y >= c.groundY) {
+        c.y = c.groundY;
+        c.vy = -Math.abs(c.vy) * 0.35;
+      }
+      c.timer -= dt;
+      if (Math.abs(c.x - j.x) < 42 || c.timer <= 0.4) {
+        c.collected = true;
+        j.coins += 5;
+        j.score += 250;
+        window.RetroAudio.playCoin();
+      }
+    }
+
+    // Hit sparks & BARF dialogue timer
+    this.hitSparks = this.hitSparks.filter((s) => {
+      s.timer -= dt;
+      return s.timer > 0;
+    });
+
+    if (this.activeBarf) {
+      this.activeBarf.timer -= dt;
+      if (this.activeBarf.timer <= 0) this.activeBarf = null;
+    }
+
+    // Check if Jelf reached Santa's Workshop glowing entrance! (around x = 1390)
+    if (j.x >= 1385) {
+      window.RetroAudio.playDoor();
+      this.scene = "transition";
+      this.transitionTimer = 0;
+    }
+  }
+
+  triggerJelfAttack(type = "punch") {
+    const j = this.jelf;
+    if (j.actionTimer > 0) return;
+
+    j.action = type;
+    j.actionTimer = type === "kick" ? 0.30 : 0.24;
+
+    // Check melee hit range
+    const reachX = j.x + j.facing * 42;
+    let connected = false;
+
+    for (const e of this.enemies) {
+      if (e.state !== "patrol" && e.state !== "hit") continue;
+      if (Math.abs(e.x - reachX) < 46 && Math.abs(e.y - j.y) < 36) {
+        connected = true;
+        e.hp -= 1;
+        this.hitSparks.push({
+          x: (j.x + e.x) / 2 + j.facing * 12,
+          y: e.y - 34,
+          label: e.hp <= 0 ? "SMASH!" : "POW!",
+          timer: 0.28
+        });
+
+        if (e.hp <= 0) {
+          e.state = "ko";
+          e.stateTimer = 1.05;
+          e.flashTimer = 0;
+          j.score += 500;
+          window.RetroAudio.playKO();
+          this.activeBarf = {
+            name: e.name,
+            text: e.barfText || "BARF!",
+            timer: 3.4
+          };
+        } else {
+          e.state = "hit";
+          e.stateTimer = 0.28;
+          window.RetroAudio.playPunch();
+        }
+      }
+    }
+
+    if (!connected) {
+      // Whiff whoosh
+      window.RetroAudio.playNoise(0.06, 0.1, 0, 1400);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // ACT 2: SANTA'S WORKSHOP & RETRO CHAT ENGINE
+  // --------------------------------------------------------------------------
+  enterWorkshop() {
+    this.scene = "workshop";
+    window.RetroAudio.startTheme("workshop");
+    this.jelf.x = 76;
+    this.jelf.y = 304;
+    this.jelf.facing = 1;
+    this.jelf.action = "walk";
+    this.jelf.jumpOffset = 0;
+    this.jelf.mood = "happy";
+    this.santaMood = "jolly";
+    this.chatOpen = false;
+    this.chatMessages = [];
+    this.dialogueIndex = -1;
+    this.chatPhase = "approaching";
+    this.hasSpottedSanta = false;
+    this.spottedSantaTimer = 0;
+    this.lastHopIndex = -1;
+    this.punchlineReactionActive = false;
+    this.punchlineElapsed = 0;
+    this.danceStarted = false;
+  }
+
+  openWorkshopChat() {
+    if (this.chatOpen) return;
+    this.chatOpen = true;
+    this.jelf.action = "idle";
+    this.jelf.facing = 1;
+    window.RetroAudio.playSantaMsg();
+
+    if (this.mode === "auto") {
+      this.phaseTimer = 0.45;
+      this.chatPhase = "opening_delay";
+    } else {
+      // In manual mode, wait for Spacebar or immediately let Spacebar type line 1!
+      this.chatPhase = "waiting_space";
+    }
+  }
+
+  handleWorkshopSpacebar() {
+    // If J-elf hasn't reached Santa yet in manual mode, walk him straight up & open chat
+    if (!this.chatOpen) {
+      this.spottedSantaTimer = 0;
+      this.hasSpottedSanta = true;
+      this.jelf.jumpOffset = 0;
+      this.jelf.x = 340;
+      this.openWorkshopChat();
+      return;
+    }
+
+    if (this.chatPhase === "waiting_space" || this.chatPhase === "pause_after") {
+      this.advanceDialogueStep();
+    } else if (this.chatPhase === "waiting_quest_space" || this.chatPhase === "quest_between_pause") {
+      this.startQuestChatTurn(this.questIndex);
+    } else if (this.chatPhase === "jelf_typing") {
+      // Pressing Space while J-elf is mid-typing finishes typing cleanly & sends!
+      this.inputDraft = this.inputTarget;
+      this.sendCurrentJelfDraft();
+    } else if (this.chatPhase === "quest_post_chat_pause") {
+      this.startSantaNiceList();
+    } else if (this.chatPhase === "santa_nicelist") {
+      this.showQuestCard(this.questIndex);
+    } else if (this.chatPhase === "santa_typing") {
+      // Finish Santa's typing indicator immediately
+      this.deliverCurrentSantaLine();
+    } else if (this.chatPhase === "quest_card") {
+      // Explicit Space press while card is open closes it and starts J-elf's next line immediately
+      this.advanceQuestCard(true);
+    } else if (this.chatPhase === "done" || this.chatPhase === "done_countdown") {
+      this.enterOutro();
+    }
+  }
+
+  advanceDialogueStep() {
+    const script = window.TOWNHALL_CONFIG.dialogue || [];
+    this.dialogueIndex++;
+
+    if (this.dialogueIndex >= script.length) {
+      this.enterOutro();
+      return;
+    }
+
+    const step = script[this.dialogueIndex];
+    if (step.mood) this.jelf.mood = step.mood;
+    if (step.silenceMusic) {
+      window.RetroAudio.setMusicSilence(true);
+    }
+
+    if (step.speaker === "jelf") {
+      this.inQuestsSequence = false;
+      this.inputDraft = "";
+      this.inputTarget = step.text;
+      this.typeCharTimer = 0;
+      this.chatPhase = "jelf_typing";
+    } else if (step.speaker === "santa") {
+      this.inQuestsSequence = false;
+      this.chatPhase = "santa_typing";
+      this.phaseTimer = (step.typingDelayMs || 1100) / 1000;
+    } else if (step.speaker === "quests") {
+      this.inQuestsSequence = true;
+      this.questIndex = 0;
+      this.startQuestChatTurn(0);
+    }
+  }
+
+  startQuestChatTurn(idx) {
+    const list = window.TOWNHALL_CONFIG.septAchievements || [];
+    if (idx >= list.length) {
+      this.inQuestsSequence = false;
+      this.activeQuestCard = null;
+      this.advanceDialogueStep();
+      return;
+    }
+
+    const item = list[idx];
+    this.activeQuestCard = null;
+    this.jelf.mood = "proud";
+    this.santaMood = "jolly";
+    this.inputDraft = "";
+    this.inputTarget = item.chatText || item.detail;
+    this.typeCharTimer = 0;
+    this.chatPhase = "jelf_typing";
+  }
+
+  startSantaNiceList() {
+    const step = window.TOWNHALL_CONFIG.dialogue[this.dialogueIndex] || {};
+    this.chatPhase = "santa_nicelist";
+    this.niceListDuration = (step.niceListDurationMs || 1850) / 1000;
+    this.niceListElapsed = 0;
+    this.niceListTickSoundPlayed = false;
+  }
+
+  sendCurrentJelfDraft() {
+    const step = window.TOWNHALL_CONFIG.dialogue[this.dialogueIndex] || {};
+    const isItalic = !this.inQuestsSequence && Boolean(step.italic);
+    this.pushChatMessage("jelf", "J-elf", this.inputTarget, isItalic);
+    this.inputDraft = "";
+
+    if (this.inQuestsSequence) {
+      window.RetroAudio.playSend();
+      this.chatPhase = "quest_post_chat_pause";
+      this.phaseTimer = (step.postChatPauseMs || 1300) / 1000;
+      return;
+    }
+
+    this.jelf.mood = step.mood || this.jelf.mood;
+    if (step.text === ":(") {
+      window.RetroAudio.playSad();
+    } else {
+      window.RetroAudio.playSend();
+    }
+
+    if (step.santaMood) {
+      this.santaMood = step.santaMood;
+    }
+
+    const script = window.TOWNHALL_CONFIG.dialogue || [];
+    const nextStep = script[this.dialogueIndex + 1];
+    const nextIsSanta = Boolean(nextStep && nextStep.speaker === "santa");
+
+    // In Manual Mode too, Santa answers automatically after J-elf posts!
+    if (this.mode === "auto" || nextIsSanta) {
+      this.autoAdvanceNext = true;
+      this.chatPhase = "pause_after";
+      this.phaseTimer = (step.pauseAfterMs || 1200) / 1000;
+    } else {
+      this.autoAdvanceNext = false;
+      this.chatPhase = "waiting_space";
+    }
+  }
+
+  deliverCurrentSantaLine() {
+    const script = window.TOWNHALL_CONFIG.dialogue || [];
+    const step = script[this.dialogueIndex];
+    if (!step) return;
+
+    this.santaMood = step.santaMood || "jolly";
+    if (step.mood) this.jelf.mood = step.mood;
+
+    this.pushChatMessage("santa", "theRealSanta76", step.text);
+
+    if (step.punchline) {
+      window.RetroAudio.setMusicSilence(false);
+      window.RetroAudio.playPunchline();
+      // Trigger 4th-wall audience shock (0..2.5s) -> geeky-cool happy dance (2.5..8.0s)!
+      this.punchlineReactionActive = true;
+      this.punchlineElapsed = 0;
+      this.danceStarted = false;
+      this.jelf.action = "audience_shock";
+      this.jelf.mood = "audience_shock";
+    } else if (step.text === ".....") {
+      window.RetroAudio.playTone(220, 0.08, "square", 0.12);
+    } else {
+      window.RetroAudio.playSantaMsg();
+    }
+
+    const isLast = this.dialogueIndex >= script.length - 1;
+    const nextStep = script[this.dialogueIndex + 1];
+    const nextIsSanta = Boolean(nextStep && nextStep.speaker === "santa");
+
+    if (isLast) {
+      // Final punchline holds for 8s (shock -> happy dance) then cuts automatically to MERRY XMAS OPSIT!
+      this.chatPhase = "done_countdown";
+      this.phaseTimer = (step.pauseAfterMs || 8000) / 1000;
+    } else if (this.mode === "auto" || nextIsSanta) {
+      // Consecutive Santa lines (e.g. "....." -> "what colour Lambo...") also flow automatically!
+      this.autoAdvanceNext = true;
+      this.chatPhase = "pause_after";
+      this.phaseTimer = (step.pauseAfterMs || 1400) / 1000;
+    } else {
+      // Wait quietly at "J-elf > █" for J-elf's next Spacebar input
+      this.autoAdvanceNext = false;
+      this.chatPhase = "waiting_space";
+    }
+  }
+
+  showQuestCard(idx) {
+    const list = window.TOWNHALL_CONFIG.septAchievements || [];
+    if (idx >= list.length) {
+      this.inQuestsSequence = false;
+      this.activeQuestCard = null;
+      this.advanceDialogueStep();
+      return;
+    }
+
+    const step = window.TOWNHALL_CONFIG.dialogue[this.dialogueIndex] || {};
+    const item = list[idx];
+    this.activeQuestCard = {
+      ...item,
+      index: idx + 1,
+      total: list.length
+    };
+    this.questPopProgress = 0;
+    this.chatPhase = "quest_card";
+    window.RetroAudio.playQuestComplete();
+
+    // Hold each QUEST COMPLETE pop-up for a full 5.0 seconds so it is easily readable
+    this.phaseTimer = (step.cardDurationMs || 5000) / 1000;
+  }
+
+  advanceQuestCard(triggeredBySpace = false) {
+    const list = window.TOWNHALL_CONFIG.septAchievements || [];
+    this.activeQuestCard = null;
+    this.questIndex++;
+
+    if (this.questIndex < list.length) {
+      if (this.mode === "auto") {
+        this.chatPhase = "quest_between_pause";
+        this.phaseTimer = 0.55;
+      } else if (triggeredBySpace) {
+        this.startQuestChatTurn(this.questIndex);
+      } else {
+        // Card finished its 5s display naturally; wait cleanly at J-elf > █ for Spacebar
+        this.chatPhase = "waiting_quest_space";
+      }
+    } else {
+      this.inQuestsSequence = false;
+      if (this.mode === "auto") {
+        this.autoAdvanceNext = true;
+        this.chatPhase = "pause_after";
+        this.phaseTimer = 0.7;
+      } else if (triggeredBySpace) {
+        this.advanceDialogueStep();
+      } else {
+        // All 8 cards done; wait cleanly at J-elf > █ for Spacebar to type final DoR wish!
+        this.autoAdvanceNext = false;
+        this.chatPhase = "waiting_space";
+      }
+    }
+  }
+
+  pushChatMessage(speaker, label, text, italic = false) {
+    this.chatMessages.push({ speaker, label, text, italic });
+    if (this.chatMessages.length > 18) {
+      this.chatMessages.shift();
+    }
+  }
+
+  updateWorkshop(dt) {
+    const j = this.jelf;
+
+    // 1. Approaching Santa's chair before chat opens (includes "IT'S SANTA" excited jump!)
+    if (!this.chatOpen) {
+      if (!this.hasSpottedSanta && j.x >= 112) {
+        this.hasSpottedSanta = true;
+        this.spottedSantaTimer = 2.4;
+        this.lastHopIndex = -1;
+      }
+
+      if (this.spottedSantaTimer > 0) {
+        this.spottedSantaTimer -= dt;
+        const elapsedSpot = Math.max(0, 2.4 - this.spottedSantaTimer);
+        const hopFreq = 4.2; // Rapid excited jumps!
+        const hopIndex = Math.floor(elapsedSpot * hopFreq);
+        if (hopIndex !== this.lastHopIndex) {
+          this.lastHopIndex = hopIndex;
+          window.RetroAudio.playExcitedHop();
+        }
+        const hopPhase = (elapsedSpot * hopFreq) % 1.0;
+        j.jumpOffset = -Math.round(Math.sin(hopPhase * Math.PI) * 9);
+        j.action = "excited_jump";
+        j.mood = "excited";
+        j.facing = 1;
+
+        if (this.spottedSantaTimer <= 0) {
+          j.jumpOffset = 0;
+          j.mood = "happy";
+          j.action = "idle";
+        }
+        return;
+      }
+
+      let moving = false;
+      if (this.mode === "auto") {
+        j.x += 110 * dt;
+        j.facing = 1;
+        moving = true;
+      } else {
+        // Step into the room slightly on arrival so Manual Mode also triggers "IT'S SANTA"!
+        if (!this.hasSpottedSanta && j.x < 112) {
+          j.x += 110 * dt;
+          j.facing = 1;
+          moving = true;
+        } else {
+          let dx = 0;
+          if (this.keys["ArrowRight"] || this.keys["KeyD"]) dx += 1;
+          if (this.keys["ArrowLeft"] || this.keys["KeyA"]) dx -= 1;
+          if (dx !== 0) {
+            j.x = Math.max(40, Math.min(350, j.x + dx * 125 * dt));
+            j.facing = dx > 0 ? 1 : -1;
+            moving = true;
+          }
+        }
+      }
+
+      if (moving) {
+        j.action = "walk";
+        j.animTimer += dt;
+        if (j.animTimer >= 0.11) {
+          j.animTimer = 0;
+          j.animFrame = (j.animFrame + 1) % 4;
+        }
+      } else {
+        j.action = "idle";
+      }
+
+      if (j.x >= 338) {
+        j.x = 340;
+        this.openWorkshopChat();
+      }
+      return;
+    }
+
+    // 2. Chat window active state machine
+    if (this.chatPhase === "opening_delay") {
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) {
+        this.advanceDialogueStep();
+      }
+    } else if (this.chatPhase === "jelf_typing") {
+      const step = window.TOWNHALL_CONFIG.dialogue[this.dialogueIndex] || {};
+      const speedMult = this.inQuestsSequence ? 1.0 : (step.typingSpeedMultiplier || 1.0);
+
+      this.typeCharTimer -= dt * speedMult;
+      if (this.typeCharTimer <= 0) {
+        if (this.inputDraft.length < this.inputTarget.length) {
+          const nextChar = this.inputTarget[this.inputDraft.length];
+          this.inputDraft += nextChar;
+
+          // Classic 1989 RPG / natural readable typing cadence (~18-19 chars/sec)
+          // Half the original speed — comfortable to read word-by-word on a large screen!
+          if (nextChar !== " ") {
+            window.RetroAudio.playKeystroke(nextChar);
+          }
+          if ([",", ".", "?", "!"].includes(nextChar)) {
+            this.typeCharTimer = 0.135;
+          } else if (nextChar === " ") {
+            this.typeCharTimer = 0.062;
+          } else {
+            this.typeCharTimer = 0.042 + ((this.inputDraft.length * 17) % 4) * 0.004;
+          }
+        } else {
+          // Finished typing into input box — readable beat before pressing [SEND]
+          this.chatPhase = "jelf_sending";
+          this.phaseTimer = 0.55;
+        }
+      }
+    } else if (this.chatPhase === "jelf_sending") {
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) {
+        this.sendCurrentJelfDraft();
+      }
+    } else if (this.chatPhase === "quest_post_chat_pause") {
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) {
+        this.startSantaNiceList();
+      }
+    } else if (this.chatPhase === "santa_nicelist") {
+      this.niceListElapsed += dt;
+      const progress = Math.min(1, this.niceListElapsed / this.niceListDuration);
+      if (progress >= 0.34 && !this.niceListTickSoundPlayed) {
+        this.niceListTickSoundPlayed = true;
+        window.RetroAudio.playNiceListTick();
+      }
+      if (this.niceListElapsed >= this.niceListDuration) {
+        this.showQuestCard(this.questIndex);
+      }
+    } else if (this.chatPhase === "quest_between_pause") {
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) {
+        this.startQuestChatTurn(this.questIndex);
+      }
+    } else if (this.chatPhase === "santa_typing") {
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) {
+        this.deliverCurrentSantaLine();
+      }
+    } else if (this.chatPhase === "quest_card") {
+      this.questPopProgress = Math.min(1, this.questPopProgress + dt * 6);
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) {
+        this.advanceQuestCard(false);
+      }
+    } else if (this.chatPhase === "pause_after") {
+      if (this.mode === "auto" || this.autoAdvanceNext) {
+        this.phaseTimer -= dt;
+        if (this.phaseTimer <= 0) {
+          this.advanceDialogueStep();
+        }
+      }
+    } else if (this.chatPhase === "done_countdown") {
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) {
+        this.enterOutro();
+      }
+    }
+
+    // 3. Punchline 4th-Wall Shock -> Geeky-Cool Happy Dance Choreography!
+    if (this.punchlineReactionActive) {
+      this.punchlineElapsed += dt;
+      if (this.punchlineElapsed < 2.5) {
+        j.action = "audience_shock";
+        j.mood = "audience_shock";
+      } else {
+        if (!this.danceStarted) {
+          this.danceStarted = true;
+          window.RetroAudio.playStartJingle();
+        }
+        j.action = "happy_dance";
+        j.mood = "happy_dance";
+        j.animFrame = Math.floor((this.punchlineElapsed - 2.5) * 6.5) % 4;
+      }
+    }
+  }
+
+  enterOutro() {
+    this.activeQuestCard = null;
+    this.scene = "outro";
+    this.isRunningTimer = false;
+    window.RetroAudio.setMusicSilence(false);
+    window.RetroAudio.startTheme("outro");
+  }
+
+  updateOutro(dt) {
+    // Cycle subtle festive Lambo paint colors every 1.4s ("what colour Lambo were you thinking?")
+    this.lamboColorIndex = Math.floor(this.tick / 1.4) % 4;
+  }
+
+  // --------------------------------------------------------------------------
+  // RENDER PIPELINE
+  // --------------------------------------------------------------------------
+  render() {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.W, this.H);
+
+    if (this.scene === "title") {
+      this.renderTitleScreen(ctx);
+    } else if (this.scene === "street") {
+      this.renderStreetScene(ctx);
+    } else if (this.scene === "transition") {
+      this.renderStreetScene(ctx);
+      // Classic NES black shutter wipe
+      const p = Math.min(1, this.transitionTimer / 0.65);
+      const barH = Math.ceil((this.H / 2) * p);
+      PixelArt.rect(ctx, 0, 0, this.W, barH, "#000000");
+      PixelArt.rect(ctx, 0, this.H - barH, this.W, barH, "#000000");
+    } else if (this.scene === "workshop") {
+      this.renderWorkshop(ctx);
+    } else if (this.scene === "outro") {
+      this.renderOutro(ctx);
+    }
+  }
+
+  renderSnow(ctx) {
+    for (const f of this.snowflakes) {
+      PixelArt.rect(ctx, f.x, f.y, f.size, f.size, "#ffffff");
+    }
+  }
+
+  renderRCRHud(ctx, stageName) {
+    // Classic River City Ransom Top Black Status Strip
+    PixelArt.rect(ctx, 0, 0, this.W, 28, "#000000");
+    PixelArt.rect(ctx, 0, 27, this.W, 2, "#ffd166");
+
+    // J-ELF Name + Stamina Bar
+    PixelArt.text(ctx, "J-ELF", 12, 7, 13, "#52b788", "left", null);
+    PixelArt.rect(ctx, 64, 8, 94, 11, "#333333");
+    PixelArt.rect(ctx, 66, 10, 90, 7, "#38b000");
+    PixelArt.rect(ctx, 66, 10, 90, 2, "#80ed99");
+
+    // Stage indicator center
+    PixelArt.text(ctx, stageName, this.W / 2, 8, 11, "#ffd166", "center", null);
+
+    // Xmas Spirit / Score on right
+    const scoreStr = `XP ${String(this.jelf.score).padStart(5, "0")}`;
+    PixelArt.text(ctx, scoreStr, this.W - 14, 7, 12, "#ffffff", "right", null);
+  }
+
+  renderTitleScreen(ctx) {
+    // Live animated 1989 arcade attract-mode village street behind the Start Pop-Up
+    const attractCamX = 60 + Math.sin(this.tick * 0.35) * 45;
+    PixelArt.drawStreetScene(ctx, Math.max(0, attractCamX), this.tick);
+
+    // Chibi Jelf jogging down the snowy street in attract mode
+    PixelArt.drawJelf(ctx, 136, 298, {
+      facing: 1,
+      action: "walk",
+      animFrame: Math.floor(this.tick * 6) % 4,
+      mood: "happy"
+    });
+
+    this.renderSnow(ctx);
+
+    // Classic 1989 NES Arcade Top Score Strip
+    PixelArt.rect(ctx, 0, 0, this.W, 26, "#000000");
+    PixelArt.rect(ctx, 0, 25, this.W, 2, "#ffd166");
+    PixelArt.text(ctx, "1UP  002026", 16, 7, 11, "#52b788", "left", null);
+    PixelArt.text(ctx, "HI-SCORE  198900", this.W / 2, 7, 11, "#ffd166", "center", null);
+    PixelArt.text(ctx, "CREDIT  01", this.W - 16, 7, 11, "#4cc9f0", "right", null);
+
+    // Subtle dim vignette so the 1989 Start Game Pop-Up pops crisp & bold
+    PixelArt.rect(ctx, 0, 27, this.W, this.H - 27, "rgba(5, 8, 22, 0.38)");
+  }
+
+  renderStreetScene(ctx) {
+    PixelArt.drawStreetScene(ctx, this.cameraX, this.tick);
+
+    // Sort actors by Y depth so beat-'em-up lane layering feels authentic
+    const renderList = [];
+    renderList.push({
+      y: this.jelf.y,
+      draw: () =>
+        PixelArt.drawJelf(ctx, this.jelf.x - this.cameraX, this.jelf.y, this.jelf)
+    });
+
+    for (const e of this.enemies) {
+      if (e.state === "gone") continue;
+      renderList.push({
+        y: e.y,
+        draw: () => {
+          const screenX = e.x - this.cameraX;
+          PixelArt.drawEnemy(ctx, { ...e, x: screenX });
+          // Enemy overhead name tag when nearby
+          if (e.state !== "ko" && screenX > -40 && screenX < this.W + 40) {
+            PixelArt.text(ctx, e.name, screenX, e.y - 84, 9, "#ffd166", "center");
+          }
+        }
+      });
+    }
+
+    for (const c of this.coins) {
+      if (c.collected) continue;
+      renderList.push({
+        y: c.groundY,
+        draw: () => {
+          const sx = c.x - this.cameraX;
+          const spinW = Math.floor(this.tick * 12) % 2 === 0 ? 8 : 4;
+          PixelArt.rect(ctx, sx - spinW / 2 - 1, c.y - 11, spinW + 2, 12, "#000000");
+          PixelArt.rect(ctx, sx - spinW / 2, c.y - 10, spinW, 10, "#ffd166");
+        }
+      });
+    }
+
+    renderList.sort((a, b) => a.y - b.y);
+    renderList.forEach((item) => item.draw());
+
+    // Hit sparks ("POW!" / "SMASH!")
+    for (const s of this.hitSparks) {
+      const sx = s.x - this.cameraX;
+      PixelArt.rect(ctx, sx - 18, s.y - 8, 36, 16, "#ffd166");
+      PixelArt.text(ctx, s.label, sx, s.y - 5, 10, "#d62828", "center", null);
+    }
+
+    this.renderSnow(ctx);
+    this.renderRCRHud(ctx, "SANTA'S VILLAGE ST.");
+
+    // Classic River City Ransom Bottom "BARF!" Knockout Speech Box!
+    if (this.activeBarf) {
+      PixelArt.borderBox(ctx, 72, 304, 496, 44, "#000000", "#ffffff", "#000000");
+      PixelArt.text(
+        ctx,
+        `${this.activeBarf.name}: ${this.activeBarf.text}`,
+        this.W / 2,
+        320,
+        12,
+        "#ffd166",
+        "center",
+        null
+      );
+    } else if (this.mode === "manual" && this.showControlHints) {
+      PixelArt.rect(ctx, 130, 336, 380, 18, "rgba(0,0,0,0.72)");
+      PixelArt.text(
+        ctx,
+        "ARROWS: WALK TO WORKSHOP  |  SPACE / Z: PUNCH  |  X: KICK",
+        this.W / 2,
+        340,
+        9,
+        "#e0fbfc",
+        "center",
+        null
+      );
+    }
+  }
+
+  renderWorkshop(ctx) {
+    PixelArt.drawWorkshopScene(ctx, this.tick);
+
+    // Santa sitting in his grand armchair on the right (x = 468, y = 304)
+    PixelArt.drawSantaInChair(ctx, 468, 304, this.santaMood, this.tick);
+
+    // J-elf on the royal carpet facing Santa (or facing the audience on the punchline!)
+    PixelArt.drawJelf(ctx, this.jelf.x, this.jelf.y, this.jelf);
+
+    // Excited "IT'S SANTA" speech bubble while jumping up & down upon spotting Santa!
+    if (this.spottedSantaTimer > 0) {
+      PixelArt.drawSpeechBubble(ctx, this.jelf.x + 6, this.jelf.y - 102, "IT'S SANTA");
+    }
+
+    this.renderRCRHud(ctx, "SANTA'S WORKSHOP");
+
+    if (this.chatOpen) {
+      this.renderChatWindow(ctx);
+    }
+
+    if (this.chatPhase === "santa_nicelist") {
+      const progress = Math.min(1, this.niceListElapsed / Math.max(0.1, this.niceListDuration));
+      PixelArt.drawSantaNiceListPopup(ctx, progress, this.questIndex, this.tick);
+    } else if (this.activeQuestCard) {
+      this.renderQuestCompleteCard(ctx, this.activeQuestCard);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // RETRO IM CHAT WINDOW ("theRealSanta76") + LIVE JELF TYPING INPUT BOX
+  // Positioned cleanly in upper section (y: 34..222) so Jelf & Santa remain
+  // completely visible reacting live on the workshop floor below!
+  // --------------------------------------------------------------------------
+  renderChatWindow(ctx) {
+    const wx = 26;
+    const wy = 34;
+    const ww = 588;
+    const wh = 190;
+
+    // Classic 8-bit Window Frame
+    PixelArt.borderBox(ctx, wx, wy, ww, wh, "#0d1b2a", "#ffd166", "#000000");
+
+    // Retro IM Title Bar
+    PixelArt.rect(ctx, wx + 6, wy + 6, ww - 12, 22, "#1b4332");
+    PixelArt.rect(ctx, wx + 12, wy + 13, 8, 8, "#38b000"); // online green LED
+    PixelArt.text(
+      ctx,
+      "NORTH POLE IM  —  Chat with: theRealSanta76 [ONLINE]",
+      wx + 26,
+      wy + 11,
+      11,
+      "#ffd166",
+      "left"
+    );
+
+    // Left Portrait: J-elf (live mood!) | Right Portrait: theRealSanta76 (live mood!)
+    PixelArt.drawPortrait(ctx, wx + 12, wy + 34, "jelf", this.jelf.mood);
+    PixelArt.text(ctx, "J-elf", wx + 36, wy + 85, 9, "#52b788", "center");
+
+    PixelArt.drawPortrait(ctx, wx + ww - 60, wy + 34, "santa", this.santaMood);
+    PixelArt.text(ctx, "Santa76", wx + ww - 36, wy + 85, 9, "#ff758f", "center");
+
+    // Center Chat Log Transcript Box
+    const lx = wx + 68;
+    const ly = wy + 34;
+    const lw = ww - 136;
+    const lh = 110;
+    PixelArt.rect(ctx, lx, ly, lw, lh, "#071019");
+    PixelArt.rect(ctx, lx, ly, lw, 1, "#415a77");
+    PixelArt.rect(ctx, lx, ly + lh - 1, lw, 1, "#415a77");
+
+    // Format & word-wrap recent chat lines to fit inside transcript box cleanly
+    const renderedLines = [];
+    for (const msg of this.chatMessages) {
+      let prefix = msg.speaker === "jelf"
+        ? "J-elf: "
+        : msg.speaker === "santa"
+        ? "theRealSanta76: "
+        : "★ ";
+      let color = msg.speaker === "jelf"
+        ? "#80ed99"
+        : msg.speaker === "santa"
+        ? "#ffd166"
+        : "#4cc9f0";
+
+      const wrapped = PixelArt.wrapText(ctx, prefix + msg.text, lw - 16, 11);
+      wrapped.forEach((lineStr, idx) => {
+        renderedLines.push({
+          text: lineStr,
+          prefix: idx === 0 ? prefix : "",
+          body: idx === 0 ? lineStr.slice(prefix.length) : lineStr,
+          italic: Boolean(msg.italic),
+          color: idx === 0 ? color : (msg.speaker === "santa" ? "#fff3b0" : "#e0fbfc")
+        });
+      });
+    }
+
+    // Add "theRealSanta76 is typing..." indicator at bottom of transcript when active
+    if (this.chatPhase === "santa_typing") {
+      const dots = ".".repeat((Math.floor(this.tick * 4) % 3) + 1);
+      renderedLines.push({
+        text: `theRealSanta76 is typing${dots}`,
+        color: "#ff758f"
+      });
+    }
+
+    // Keep last N visible lines inside transcript viewport
+    const lineHeight = 15;
+    const maxVisibleLines = 6;
+    const visible = renderedLines.slice(-maxVisibleLines);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(lx + 4, ly + 4, lw - 8, lh - 8);
+    ctx.clip();
+
+    visible.forEach((line, i) => {
+      const lyPos = ly + 8 + i * lineHeight;
+      if (line.italic && line.prefix) {
+        // Keep "J-elf: " upright while rendering the line body ("My name is J-elf") in crisp italics!
+        PixelArt.text(ctx, line.prefix, lx + 8, lyPos, 11, line.color, "left", null, false);
+        ctx.save();
+        ctx.font = 'bold 11px "Courier New", Courier, monospace';
+        const prefixW = ctx.measureText(line.prefix).width;
+        ctx.restore();
+        PixelArt.text(ctx, line.body, lx + 8 + prefixW, lyPos, 11, line.color, "left", null, true);
+      } else {
+        PixelArt.text(ctx, line.text, lx + 8, lyPos, 11, line.color, "left", null, Boolean(line.italic));
+      }
+    });
+    ctx.restore();
+
+    // ------------------------------------------------------------------------
+    // BOTTOM LIVE TYPING INPUT BAR ("Jelf > ...")
+    // Shows Jelf's replies actively being typed out character-by-character!
+    // ------------------------------------------------------------------------
+    const ix = wx + 12;
+    const iy = wy + 150;
+    const iw = ww - 24;
+    const ih = 32;
+
+    const isSending = this.chatPhase === "jelf_sending";
+    PixelArt.rect(ctx, ix, iy, iw, ih, "#000000");
+    PixelArt.rect(
+      ctx,
+      ix + 1,
+      iy + 1,
+      iw - 2,
+      ih - 2,
+      this.chatPhase === "jelf_typing" ? "#102538" : "#0a1520"
+    );
+
+    // Send Button badge on right
+    const btnW = 62;
+    PixelArt.rect(
+      ctx,
+      ix + iw - btnW - 4,
+      iy + 4,
+      btnW,
+      ih - 8,
+      isSending ? "#38b000" : "#1b4332"
+    );
+    PixelArt.text(
+      ctx,
+      "SEND",
+      ix + iw - btnW / 2 - 4,
+      iy + 10,
+      10,
+      isSending ? "#ffffff" : "#80ed99",
+      "center",
+      null
+    );
+
+    // Input prompt & live typed draft text (scrolls horizontally or wraps last line if long!)
+    const maxInputTextW = iw - btnW - 22;
+    const cursor =
+      (this.chatPhase === "jelf_typing" ||
+        this.chatPhase === "waiting_space" ||
+        this.chatPhase === "waiting_quest_space") &&
+      Math.floor(this.tick * 5) % 2 === 0
+        ? "█"
+        : "";
+
+    const draftColor = "#80ed99";
+
+    if (this.chatPhase === "jelf_typing" || this.chatPhase === "jelf_sending") {
+      const activeStep = window.TOWNHALL_CONFIG.dialogue[this.dialogueIndex] || {};
+      const isDraftItalic = !this.inQuestsSequence && Boolean(activeStep.italic);
+      const promptPrefix = "J-elf > ";
+      const fullStr = `${promptPrefix}${this.inputDraft}${cursor}`;
+      const wrappedInput = PixelArt.wrapText(ctx, fullStr, maxInputTextW, 10);
+      // Show up to 2 lines inside the 32px input bar so long sentences remain completely readable as you type!
+      const tailLines = wrappedInput.slice(-2);
+      if (tailLines.length === 1 && isDraftItalic) {
+        PixelArt.text(ctx, promptPrefix, ix + 8, iy + 10, 10, draftColor, "left", null, false);
+        ctx.save();
+        ctx.font = 'bold 10px "Courier New", Courier, monospace';
+        const promptW = ctx.measureText(promptPrefix).width;
+        ctx.restore();
+        PixelArt.text(ctx, `${this.inputDraft}${cursor}`, ix + 8 + promptW, iy + 10, 10, draftColor, "left", null, true);
+      } else if (tailLines.length === 1) {
+        PixelArt.text(ctx, tailLines[0], ix + 8, iy + 10, 10, draftColor, "left", null, false);
+      } else {
+        PixelArt.text(ctx, tailLines[0], ix + 8, iy + 4, 10, draftColor, "left", null, isDraftItalic);
+        PixelArt.text(ctx, tailLines[1], ix + 8, iy + 17, 10, draftColor, "left", null, isDraftItalic);
+      }
+    } else {
+      const idleColor =
+        this.chatPhase === "waiting_space" || this.chatPhase === "waiting_quest_space"
+          ? "#80ed99"
+          : "#52796f";
+      PixelArt.text(ctx, `J-elf > ${cursor}`, ix + 8, iy + 10, 10, idleColor, "left", null);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 8-BIT "QUEST COMPLETE" POP-UP CARD (Clean: Header + Title + Description Only)
+  // --------------------------------------------------------------------------
+  renderQuestCompleteCard(ctx, card) {
+    const scale = 0.88 + 0.12 * this.questPopProgress;
+    const cw = Math.round(540 * scale);
+    const ch = Math.round(148 * scale);
+    const cx = Math.round((this.W - cw) / 2);
+    const cy = Math.round(56 + (148 - ch) / 2);
+
+    // Backdrop dim behind card
+    PixelArt.rect(ctx, 26, 34, 588, 190, "rgba(0, 0, 0, 0.76)");
+
+    // Golden Festive Achievement Box
+    PixelArt.borderBox(ctx, cx, cy, cw, ch, "#10002b", "#ffd166", "#000000");
+    PixelArt.rect(ctx, cx + 6, cy + 6, cw - 12, 30, "#2b9348");
+
+    // 1. "QUEST COMPLETE" Headline
+    const sparkle = Math.floor(this.tick * 8) % 2 === 0 ? "★" : "✦";
+    PixelArt.text(
+      ctx,
+      `${sparkle}  QUEST COMPLETE  ${sparkle}`,
+      this.W / 2,
+      cy + 13,
+      17,
+      "#ffd166",
+      "center"
+    );
+
+    // 2. Achievement Title
+    const titleSize = card.title.length > 46 ? 13 : 15;
+    PixelArt.text(ctx, card.title, this.W / 2, cy + 52, titleSize, "#80ffdb", "center");
+
+    // Subtle decorative gold divider rule
+    PixelArt.rect(ctx, this.W / 2 - 70, cy + 75, 140, 2, "#ffd166");
+
+    // 3. Achievement Description (larger 12px font for easy large-screen reading)
+    if (card.detail) {
+      const detailLines = PixelArt.wrapText(ctx, card.detail, cw - 40, 12);
+      detailLines.slice(0, 3).forEach((dl, idx) => {
+        PixelArt.text(ctx, dl, this.W / 2, cy + 88 + idx * 17, 12, "#ffffff", "center");
+      });
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // OUTRO FINALE: CUT STRAIGHT TO "MERRY XMAS OPSIT!"
+  // --------------------------------------------------------------------------
+  renderOutro(ctx) {
+    const cfg = window.TOWNHALL_CONFIG;
+
+    // Deep starry winter night background
+    PixelArt.rect(ctx, 0, 0, this.W, this.H, "#0b132b");
+    PixelArt.rect(ctx, 0, 256, this.W, 104, "#e0fbfc"); // snowy ground
+    PixelArt.rect(ctx, 0, 256, this.W, 6, "#98c1d9");
+
+    // Festive twinkling Christmas light bulb border around screen!
+    const bulbCols = ["#ff4d6d", "#ffd166", "#38b000", "#4cc9f0"];
+    for (let x = 16; x < this.W - 12; x += 24) {
+      const c1 = bulbCols[(Math.floor(x / 24) + Math.floor(this.tick * 5)) % 4];
+      const c2 = bulbCols[(Math.floor(x / 24) + Math.floor(this.tick * 5) + 2) % 4];
+      PixelArt.rect(ctx, x, 10, 6, 6, c1);
+      PixelArt.rect(ctx, x, this.H - 16, 6, 6, c2);
+    }
+    for (let y = 30; y < this.H - 20; y += 24) {
+      const c1 = bulbCols[(Math.floor(y / 24) + Math.floor(this.tick * 5)) % 4];
+      PixelArt.rect(ctx, 10, y, 6, 6, c1);
+      PixelArt.rect(ctx, this.W - 16, y, 6, 6, c1);
+    }
+
+    // Giant Retro Banner: MERRY XMAS OPSIT!
+    PixelArt.borderBox(ctx, 64, 42, 512, 118, "#780000", "#ffd166", "#000000");
+    PixelArt.text(
+      ctx,
+      cfg.outroTitle || "MERRY XMAS OPSIT!",
+      this.W / 2,
+      70,
+      32,
+      "#ffd166",
+      "center"
+    );
+    PixelArt.text(
+      ctx,
+      "HERE'S TO A GREAT 2027 — DoR INCLUDED*",
+      this.W / 2,
+      118,
+      12,
+      "#80ffdb",
+      "center"
+    );
+
+    // Visual callback gag: J-elf doing his geeky-cool happy dance next to his colour-changing Pixel Lambo!
+    const lamboColors = ["#38b000", "#ffd166", "#ff0054", "#00bbf9"];
+    PixelArt.drawPixelLambo(ctx, 365, 276, lamboColors[this.lamboColorIndex]);
+    PixelArt.drawJelf(ctx, 215, 282, {
+      facing: 1,
+      action: "happy_dance",
+      mood: "happy_dance",
+      animFrame: Math.floor(this.tick * 6.5) % 4
+    });
+    PixelArt.drawSantaInChair(ctx, 525, 280, "cool", this.tick);
+
+    this.renderSnow(ctx);
+
+    if (this.showControlHints) {
+      PixelArt.text(
+        ctx,
+        "[R] REPLAY FROM START",
+        this.W / 2,
+        326,
+        9,
+        "#1d3557",
+        "center",
+        null
+      );
+    }
+  }
+}
+
+window.TownhallGame = TownhallGame;
+
+function bootTownhallGame() {
+  if (window.game) return;
+  const canvas = document.getElementById("gameCanvas");
+  if (canvas) {
+    window.game = new TownhallGame(canvas);
+  }
+}
+
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", bootTownhallGame);
+} else {
+  bootTownhallGame();
+}
+})();
+
+  </script>
+  <script id="uiControllerScript">
+    (function () {
+      const modeBtn = document.getElementById("modeBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const timerPill = document.getElementById("timerPill");
+      const startOverlay = document.getElementById("startOverlay");
+      const optAuto = document.getElementById("optAuto");
+      const optManual = document.getElementById("optManual");
+      let currentMenuIndex = 0;
+
+      window.onStartModalVisibility = function (visible) {
+        if (!startOverlay) return;
+        startOverlay.classList.toggle("hidden", !visible);
+      };
+
+      window.onMenuCursorChange = function (idx) {
+        currentMenuIndex = idx === 1 ? 1 : 0;
+        if (optAuto && optManual) {
+          optAuto.classList.toggle("selected", currentMenuIndex === 0);
+          optManual.classList.toggle("selected", currentMenuIndex === 1);
+        }
+      };
+
+      window.hoverMenuOption = function (idx) {
+        if (currentMenuIndex === idx) return;
+        if (window.game && typeof window.game.setMenuSelection === "function") {
+          window.game.setMenuSelection(idx);
+        } else {
+          window.onMenuCursorChange(idx);
+        }
+      };
+
+      window.launchGame = function (mode) {
+        if (!window.game) return;
+        window.RetroAudio.init();
+        window.onStartModalVisibility(false);
+        window.game.startGame(mode || "auto");
+      };
+
+      window.launchSelectedMode = function () {
+        window.launchGame(currentMenuIndex === 1 ? "manual" : "auto");
+      };
+
+      window.safeToggleMode = function () {
+        if (window.game) window.game.toggleMode();
+      };
+
+      window.safeToggleMute = function () {
+        if (window.game) window.game.toggleMute();
+      };
+
+      window.safeResetGame = function () {
+        if (window.game) window.game.returnToTitle();
+      };
+
+      window.onGameUIUpdate = function (state) {
+        modeBtn.textContent = `Mode: ${state.mode.toUpperCase()} [M]`;
+        muteBtn.textContent = state.muted ? "🔇 SFX: MUTED [0]" : "🔊 SFX: ON [0]";
+        const secs = Math.floor(state.elapsed);
+        const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+        const ss = String(secs % 60).padStart(2, "0");
+        timerPill.textContent = `TIME: ${mm}:${ss}`;
+      };
+
+      window.toggleCleanFullscreen = function () {
+        if (!window.game) return;
+        window.game.showControlHints = !window.game.showControlHints;
+        document.body.classList.toggle("clean-capture", !window.game.showControlHints);
+      };
+
+      // Optional built-in direct canvas + WebAudio recorder (in addition to screen recording)
+      let mediaRecorder = null;
+      let recordedChunks = [];
+
+      window.toggleDirectRecord = function () {
+        const recBtn = document.getElementById("recBtn");
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+          recBtn.classList.remove("record-active");
+          recBtn.textContent = "⏺ Export Video";
+          return;
+        }
+
+        window.RetroAudio.init();
+        if (window.game && window.game.scene === "title") {
+          window.launchGame("auto");
+        }
+
+        const canvas = document.getElementById("gameCanvas");
+        const canvasStream = canvas.captureStream(60);
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (window.RetroAudio.streamDest) {
+          tracks.push(...window.RetroAudio.streamDest.stream.getAudioTracks());
+        }
+        const combined = new MediaStream(tracks);
+
+        const mimeTypes = [
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm"
+        ];
+        const mimeType =
+          (typeof MediaRecorder !== "undefined" &&
+            mimeTypes.find((m) => MediaRecorder.isTypeSupported(m))) ||
+          "";
+
+        recordedChunks = [];
+        try {
+          mediaRecorder = new MediaRecorder(combined, mimeType ? { mimeType } : {});
+        } catch (err) {
+          mediaRecorder = new MediaRecorder(canvasStream);
+        }
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "j-elf-opsit-xmas-townhall.webm";
+          a.click();
+        };
+
+        mediaRecorder.start();
+        recBtn.classList.add("record-active");
+        recBtn.textContent = "⏹ Stop & Save .webm";
+      };
+    })();
+  </script>
+</body>
+</html>
